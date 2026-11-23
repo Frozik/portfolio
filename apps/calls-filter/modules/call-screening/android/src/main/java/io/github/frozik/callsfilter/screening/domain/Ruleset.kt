@@ -26,6 +26,11 @@ enum class SpecialMask { HIDDEN, FOREIGN, PREMIUM_RATE, VOIP, TOLL_FREE }
 sealed interface Member {
   data class Number(val regex: Regex) : Member
 
+  /** One number, or every number starting with `digits`: a pool. */
+  data class Prefix(val digits: String, val exact: Boolean) : Member {
+    fun covers(number: String): Boolean = if (exact) number == digits else number.startsWith(digits)
+  }
+
   data class Special(val mask: SpecialMask) : Member
 
   data class Contact(val numbers: List<String>, val lookupKey: String) : Member
@@ -66,8 +71,8 @@ data class PlaceRule(val id: String, val mode: PlaceMode)
 data class Group(
   val id: String,
   val kind: GroupKind,
-  val include: List<Member>,
-  val exclude: List<Member>,
+  val include: MemberSet,
+  val exclude: MemberSet,
   val excludeMyContacts: Boolean,
   /** What the group does with a call it takes, while it is in force. */
   val action: Action,
@@ -85,7 +90,7 @@ data class Group(
 
 data class GroupChoice(val id: String, val name: String)
 
-/** The book as the app compiled it: masks as regexes, schedules as windows. */
+/** The book as the app compiled it: masks as prefixes or regexes, schedules as windows. */
 data class Ruleset(
   val schema: Int,
   val compiledAtEpochMs: Long,
@@ -99,6 +104,6 @@ data class Ruleset(
 ) {
   companion object {
     /** The published language's major version this service reads. */
-    const val SCHEMA = 1
+    const val SCHEMA = 2
   }
 }

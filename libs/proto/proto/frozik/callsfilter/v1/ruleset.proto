@@ -87,11 +87,20 @@ message Member {
   reserved "name";
   string id = 1;
   oneof kind {
-    // Anchored, over the E.164 digits without the plus.
+    // Anchored, over the E.164 digits without the plus; only for masks no prefix can say.
     string number_regex = 2;
     SpecialMask special = 4;
     ContactMatch contact = 5;
+    // A number or a range of them, `+7986*`: the service finds these by the caller's prefixes.
+    NumberPrefix number_prefix = 6;
   }
+}
+
+message NumberPrefix {
+  // The E.164 digits without the plus the numbers start with.
+  string digits = 1;
+  // The whole number, not a prefix of it.
+  bool exact = 2;
 }
 
 message ContactMatch {

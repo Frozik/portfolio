@@ -21,6 +21,8 @@ private fun match(member: Member, caller: Caller, networkCountry: String?): Matc
   is Member.Number ->
     if (caller.number != null && member.regex.matches(caller.number)) MatchKind.PATTERN else null
 
+  is Member.Prefix -> if (caller.number != null && member.covers(caller.number)) MatchKind.PATTERN else null
+
   is Member.Special -> if (specialMatches(member.mask, caller, networkCountry)) MatchKind.PATTERN else null
 
   is Member.Contact -> {
@@ -30,14 +32,22 @@ private fun match(member: Member, caller: Caller, networkCountry: String?): Matc
   }
 }
 
-private fun excluded(members: List<Member>, caller: Caller, networkCountry: String?): Boolean = members.any { match(it, caller, networkCountry) != null }
+private fun excluded(members: MemberSet, caller: Caller, networkCountry: String?): Boolean =
+  members.coversByPrefix(caller.number) || members.others.any { match(it, caller, networkCountry) != null }
+
+private fun matchKinds(members: MemberSet, caller: Caller, networkCountry: String?): Set<MatchKind> = buildSet {
+  if (members.coversByPrefix(caller.number)) {
+    add(MatchKind.PATTERN)
+  }
+  members.others.mapNotNullTo(this) { match(it, caller, networkCountry) }
+}
 
 fun claims(group: Group, caller: Caller, networkCountry: String?): Boolean = when (group.kind) {
   GroupKind.CUSTOM -> {
     if (excluded(group.exclude, caller, networkCountry)) {
       false
     } else {
-      val kinds = group.include.map { match(it, caller, networkCountry) }
+      val kinds = matchKinds(group.include, caller, networkCountry)
       val cutAsContact = group.excludeMyContacts && caller.contact != null
       MatchKind.EXPLICIT in kinds || (MatchKind.PATTERN in kinds && !cutAsContact)
     }

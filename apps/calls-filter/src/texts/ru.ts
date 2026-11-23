@@ -5,6 +5,7 @@ import { RU_NUMBERING } from './numbering/ru';
 import { plural } from './plural';
 import { RU_CHECK } from './ru-check';
 import { RU_MASK } from './ru-mask';
+import { RU_NUMBERING_UPDATE } from './ru-numbering-update';
 import { RU_PLACE } from './ru-place';
 import { RU_SCHEDULE } from './ru-schedule';
 import { RU_SYNC } from './ru-sync';
@@ -319,6 +320,7 @@ export const RU: ITexts = {
   place: RU_PLACE,
   check: RU_CHECK,
   sync: RU_SYNC,
+  numberingUpdate: RU_NUMBERING_UPDATE,
   settings: {
     title: 'Настройки',
     screening: 'Проверка звонков',

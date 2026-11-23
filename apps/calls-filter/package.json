@@ -2,7 +2,7 @@
   "name": "@frozik/calls-filter",
   "version": "0.1.0",
   "private": true,
-  "description": "Calls Filter for Android: incoming calls sorted into groups by number and name masks, each group with its own policy",
+  "description": "Calls Filter for Android: incoming calls sorted into groups by number masks, contacts and kinds of number, each group with its own policy",
   "main": "./index.ts",
   "scripts": {
     "bundle-check": "expo export --platform android --output-dir dist",
@@ -13,6 +13,7 @@
     "build-apk": "../../libs/tooling/scripts/android/prebuild.sh CALLS_FILTER_SMS CALLS_FILTER_VERSION CALLS_FILTER_VERSION_CODE && cd android && ./gradlew :app:cleanCreateBundleReleaseJsAndAssets assembleRelease --no-daemon",
     "e2e-android": "./e2e-android.sh",
     "sign-apk": "./sign-apk.sh",
+    "refresh-numbering": "tsx scripts/refresh-numbering.mts",
     "kotlin-check": "../../libs/tooling/scripts/android/prebuild.sh CALLS_FILTER_SMS CALLS_FILTER_VERSION CALLS_FILTER_VERSION_CODE && cd android && ./gradlew :call-screening:ktlint :call-screening:detekt :call-screening:testDebugUnitTest --no-daemon"
   },
   "dependencies": {
@@ -37,7 +38,6 @@
     "expo-location": "catalog:",
     "expo-router": "catalog:",
     "expo-sharing": "catalog:",
-    "expo-sqlite": "catalog:",
     "expo-status-bar": "catalog:",
     "expo-system-ui": "catalog:",
     "expo-task-manager": "catalog:",
@@ -78,13 +78,7 @@
     "fast-check": "catalog:",
     "jest": "catalog:",
     "jest-expo": "catalog:",
-    "test-renderer": "catalog:"
-  },
-  "expo": {
-    "install": {
-      "exclude": [
-        "expo-sqlite"
-      ]
-    }
+    "test-renderer": "catalog:",
+    "tsx": "catalog:"
   }
 }

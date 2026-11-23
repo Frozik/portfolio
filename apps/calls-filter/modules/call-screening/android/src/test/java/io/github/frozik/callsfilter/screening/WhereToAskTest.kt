@@ -11,6 +11,7 @@ import io.github.frozik.callsfilter.screening.domain.Decision
 import io.github.frozik.callsfilter.screening.domain.Group
 import io.github.frozik.callsfilter.screening.domain.GroupChoice
 import io.github.frozik.callsfilter.screening.domain.GroupKind
+import io.github.frozik.callsfilter.screening.domain.MemberSet
 import io.github.frozik.callsfilter.screening.domain.Ruleset
 import io.github.frozik.callsfilter.screening.domain.Verdict
 import org.junit.Assert.assertEquals
@@ -21,7 +22,7 @@ private val CHOICES = listOf(GroupChoice("spam", "Spam"), GroupChoice("delivery"
 private fun ruleset(whereTo: List<GroupChoice> = CHOICES) = Ruleset(Ruleset.SCHEMA, 0L, Long.MAX_VALUE, "NL", emptyList(), whereTo)
 
 private fun decision(kind: GroupKind, verdict: Verdict) = Decision(
-  Group(kind.name, kind, emptyList(), emptyList(), false, Action.PASS, null, 5, false, 0L, ""),
+  Group(kind.name, kind, MemberSet(emptyList()), MemberSet(emptyList()), false, Action.PASS, null, 5, false, 0L, ""),
   emptyList(),
   Activity.ALWAYS,
   Action.PASS,

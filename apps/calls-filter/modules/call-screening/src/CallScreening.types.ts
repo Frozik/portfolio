@@ -41,7 +41,25 @@ interface INativeTimeZone {
   readonly offsetMinutes: number;
 }
 
+/** A value SQLite stores, as it crosses the bridge: integers come back as numbers. */
+export type TNativeSqlValue = string | number | null;
+
+/** One statement of a write: its SQL and the values of its `?`, in order. */
+export interface INativeSqlStatement {
+  readonly sql: string;
+  readonly args: readonly TNativeSqlValue[];
+}
+
 export interface ICallScreeningModule {
+  /** Reads the app's one database; the values of the `?` are text. */
+  databaseQuery(
+    sql: string,
+    args: readonly string[]
+  ): Promise<readonly Readonly<Record<string, TNativeSqlValue>>[]>;
+  /** Writes the app's one database: every statement, in one transaction. */
+  databaseRun(statements: readonly INativeSqlStatement[]): Promise<void>;
+  /** Fills the numbering catalogue from the table in the app's assets, when that one is newer. */
+  numberingPrepare(): Promise<void>;
   publishRuleset(base64: string): void;
   calls(sinceEpochMs: number, limit: number): Promise<readonly INativeCallRecord[]>;
   diagnostics(limit: number): readonly INativeDiagnosticsEntry[];

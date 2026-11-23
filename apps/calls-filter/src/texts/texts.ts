@@ -309,6 +309,25 @@ export interface ITexts {
       readonly newer: string;
     };
   };
+  readonly numberingUpdate: {
+    readonly title: string;
+    readonly what: string;
+    readonly scope: (source: string, prefixes: readonly string[]) => string;
+    readonly updated: (moment: string) => string;
+    readonly never: string;
+    readonly update: string;
+    readonly pause: string;
+    readonly resume: string;
+    readonly discard: string;
+    readonly listing: string;
+    readonly running: (done: number, total: number) => string;
+    readonly paused: (done: number, total: number) => string;
+    readonly failure: {
+      readonly offline: string;
+      readonly http: (status: number) => string;
+      readonly unreadable: (source: string) => string;
+    };
+  };
   readonly settings: {
     readonly title: string;
     readonly screening: string;

@@ -11,6 +11,7 @@ import io.github.frozik.callsfilter.screening.domain.Activity
 import io.github.frozik.callsfilter.screening.domain.Decision
 import io.github.frozik.callsfilter.screening.domain.Group
 import io.github.frozik.callsfilter.screening.domain.GroupKind
+import io.github.frozik.callsfilter.screening.domain.MemberSet
 import io.github.frozik.callsfilter.screening.domain.Ruleset
 import io.github.frozik.callsfilter.screening.domain.Verdict
 import org.junit.Assert.assertEquals
@@ -25,7 +26,7 @@ private fun record(verdict: Verdict = Verdict.REJECTED, contact: String? = "look
 private val RULESET = Ruleset(Ruleset.SCHEMA, 0L, Long.MAX_VALUE, "NL", emptyList())
 
 private fun decided(record: CallRecord, text: String) = Decision(
-  Group("work", GroupKind.CUSTOM, emptyList(), emptyList(), false, Action.BLOCK, null, 5, false, 0L, text),
+  Group("work", GroupKind.CUSTOM, MemberSet(emptyList()), MemberSet(emptyList()), false, Action.BLOCK, null, 5, false, 0L, text),
   emptyList(),
   Activity.ALWAYS,
   Action.BLOCK,

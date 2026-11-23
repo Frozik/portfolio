@@ -14,6 +14,7 @@ import io.github.frozik.callsfilter.screening.domain.Decision
 import io.github.frozik.callsfilter.screening.domain.EventFilter
 import io.github.frozik.callsfilter.screening.domain.Group
 import io.github.frozik.callsfilter.screening.domain.GroupKind
+import io.github.frozik.callsfilter.screening.domain.MemberSet
 import io.github.frozik.callsfilter.screening.domain.Moment
 import io.github.frozik.callsfilter.screening.domain.Verdict
 import io.github.frozik.callsfilter.screening.domain.Window
@@ -32,8 +33,8 @@ private val ICS_MEETINGS = CalendarRule(CalendarMode.EXCEPT_EVENTS, FILTER, Cale
 private fun group(vararg calendars: CalendarRule) = Group(
   "work",
   GroupKind.CUSTOM,
-  emptyList(),
-  emptyList(),
+  MemberSet(emptyList()),
+  MemberSet(emptyList()),
   true,
   Action.BLOCK,
   Conditions(false, emptyList(), calendars.toList()),

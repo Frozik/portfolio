@@ -14,7 +14,9 @@ import type { IGroupBookRepository } from '../../grouping/domain/ports/group-boo
 import type { TNewId } from '../../grouping/domain/ports/id-source';
 import type { ICallHistory } from '../../journal/domain/ports/call-history';
 import type { ICallJournal } from '../../journal/domain/ports/call-journal';
-import type { TLoadNumberingCatalogue } from '../../phone/domain/ports/numbering-catalogue';
+import type { INumberingLookup } from '../../phone/domain/ports/numbering-catalogue';
+import type { INumberingDownloads } from '../../phone/domain/ports/numbering-downloads';
+import type { INumberingSource } from '../../phone/domain/ports/numbering-source';
 import type { IPhoneNumbering } from '../../phone/domain/ports/phone-numbering';
 import type {
   IGeofences,
@@ -48,7 +50,12 @@ export interface IAppPorts {
   readonly contactViewer: IContactViewer;
   readonly runtime: IScreeningRuntime;
   readonly numbering: IPhoneNumbering;
-  readonly numberingCatalogue: TLoadNumberingCatalogue;
+  readonly numberingLookup: INumberingLookup;
+  /** The sites the user updates the catalogue from, each answering for its part of it. */
+  readonly numberingSources: readonly INumberingSource[];
+  readonly numberingDownloads: INumberingDownloads;
+  /** Resolves this long from now: the pause between the pages of a site. */
+  readonly wait: (milliseconds: number) => Promise<void>;
   readonly expander: IRecurrenceExpander;
   readonly appLanguage: IAppLanguage;
   readonly preferences: IPreferencesStore;

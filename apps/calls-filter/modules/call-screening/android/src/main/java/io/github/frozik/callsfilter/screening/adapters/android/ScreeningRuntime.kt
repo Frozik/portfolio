@@ -11,20 +11,22 @@ import io.github.frozik.callsfilter.screening.application.WhereToAsk
 /** The module's composition root: every adapter is built here once per process, and nowhere else. */
 class ScreeningRuntime private constructor(context: Context) {
   private val application = context.applicationContext
-  private val database = LocalDatabase.of(application)
-  val rulesets = FileRulesetStore(application.filesDir)
-  val runtimeState = PreferencesRuntimeState(application)
+  val database = LocalDatabase.of(application)
+  private val settings = SettingsTable(database)
+  val numberingSeed = NumberingSeed(application.assets, database)
+  val rulesets = RulesetStore(SqliteRulesetRow(database))
+  val runtimeState = SettingsRuntimeState(settings)
   val pause = PauseControl(application, runtimeState)
-  val pendingAsks = PreferencesPendingAsks(application) { System.currentTimeMillis() }
+  val pendingAsks = SettingsPendingAsks(settings) { System.currentTimeMillis() }
   val whereToNotification = WhereToNotification(application)
-  val country = TelephonyNetworkCountry(application)
+  val country = TelephonyNetworkCountry(application, settings)
   val journal = SqliteCallJournal(database) { runtimeState.retentionDays() }
   val diagnostics = SqliteDiagnostics(database) { System.currentTimeMillis() }
   val callLogRows = CallLogRowReport(application.contentResolver, diagnostics)
   private val calendarEvents = DeviceCalendarEvents(application.contentResolver)
   val summaries =
     RejectionSummaries(
-      PreferencesSummaryStore(application),
+      SettingsSummaryStore(settings),
       SummaryNotification(application),
       AlarmSummaryAlarm(application),
       calendarEvents,
@@ -45,7 +47,7 @@ class ScreeningRuntime private constructor(context: Context) {
         application,
         AutoReply(
           SmsManagerSender(application),
-          PreferencesAutoReplyLedger(application),
+          SettingsAutoReplyLedger(settings),
           country,
           diagnostics,
           WhereToAsk(

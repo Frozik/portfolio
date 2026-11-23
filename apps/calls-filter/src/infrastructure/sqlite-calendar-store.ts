@@ -5,8 +5,7 @@ import type { TIcsId } from '../contexts/calendars/domain/calendar-source';
 import type { IIcsSubscription } from '../contexts/calendars/domain/ics-subscription';
 import type { ICalendarStore } from '../contexts/calendars/domain/ports/calendar-store';
 import type { IDiagnosticsLog } from '../contexts/diagnostics/domain/ports/diagnostics-log';
-import type { SqliteStore } from './sqlite-store';
-import type { IStoredDocument } from './stored-document';
+import type { IDocumentStore, IStoredDocument } from './stored-document';
 import { loadDocument, saveDocument } from './stored-document';
 
 const instant = z
@@ -43,7 +42,7 @@ export const CALENDARS_DOCUMENT: IStoredDocument<readonly IIcsSubscription[]> = 
 };
 
 export function sqliteCalendarStore(
-  store: SqliteStore,
+  store: IDocumentStore,
   diagnostics: IDiagnosticsLog
 ): ICalendarStore {
   return {

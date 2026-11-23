@@ -11,6 +11,7 @@ import {
   GroupKind,
   GroupSchema,
   MemberSchema,
+  NumberPrefixSchema,
   PlaceMode,
   PlaceRuleSchema,
   PolicySchema,
@@ -75,6 +76,14 @@ function wireMember(member: TCompiledMember): Member {
       return create(MemberSchema, {
         id: member.id,
         kind: { case: 'numberRegex', value: member.regex },
+      });
+    case 'number-prefix':
+      return create(MemberSchema, {
+        id: member.id,
+        kind: {
+          case: 'numberPrefix',
+          value: create(NumberPrefixSchema, { digits: member.digits, exact: member.exact }),
+        },
       });
     case 'special':
       return create(MemberSchema, {

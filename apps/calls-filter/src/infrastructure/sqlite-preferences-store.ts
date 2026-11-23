@@ -6,8 +6,7 @@ import { DEFAULT_PREFERENCES } from '../contexts/device/domain/preferences';
 import type { IDiagnosticsLog } from '../contexts/diagnostics/domain/ports/diagnostics-log';
 import { REPEAT_OFF } from '../contexts/policy/domain/repeat-pass';
 import { repeatPassCodec } from './codecs/repeat-pass-codec';
-import type { SqliteStore } from './sqlite-store';
-import type { IStoredDocument } from './stored-document';
+import type { IDocumentStore, IStoredDocument } from './stored-document';
 import { loadDocument, saveDocument } from './stored-document';
 
 const preferences = z.object({
@@ -27,7 +26,7 @@ export const PREFERENCES_DOCUMENT: IStoredDocument<IDevicePreferences> = {
 };
 
 export function sqlitePreferencesStore(
-  store: SqliteStore,
+  store: IDocumentStore,
   diagnostics: IDiagnosticsLog
 ): IPreferencesStore {
   return {

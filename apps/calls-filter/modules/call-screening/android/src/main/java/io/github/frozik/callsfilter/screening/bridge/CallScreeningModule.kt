@@ -51,6 +51,8 @@ class CallScreeningModule : Module() {
 
     serviceFunctions { screening }
 
+    databaseFunctions({ screening.database }, { screening.numberingSeed })
+
     languageFunctions { context }
 
     phoneFunctions { context }

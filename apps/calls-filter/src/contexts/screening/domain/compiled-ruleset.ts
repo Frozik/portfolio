@@ -9,10 +9,16 @@ import type { IEventFilter } from '../../policy/domain/policy';
 import type { TWindowSet } from '../../policy/domain/window-set';
 
 /** The published language's version: Kotlin treats a ruleset of another major as absent. */
-export const RULESET_SCHEMA = 1;
+export const RULESET_SCHEMA = 2;
 
 export type TCompiledMember =
   | { readonly kind: 'number'; readonly id: TMemberId; readonly regex: string }
+  | {
+      readonly kind: 'number-prefix';
+      readonly id: TMemberId;
+      readonly digits: string;
+      readonly exact: boolean;
+    }
   | { readonly kind: 'special'; readonly id: TMemberId; readonly special: TSpecialMask }
   | {
       readonly kind: 'contact';

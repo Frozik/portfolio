@@ -1,6 +1,5 @@
 package io.github.frozik.callsfilter.screening.adapters.android
 
-import android.content.Context
 import io.github.frozik.callsfilter.screening.application.Meeting
 import io.github.frozik.callsfilter.screening.application.PendingSummary
 import io.github.frozik.callsfilter.screening.application.SummaryStore
@@ -8,17 +7,15 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-private const val PREFERENCES = "calls-filter-runtime"
 private const val PENDING_SUMMARIES = "pending-summaries"
 private const val MEETING = "meeting"
 private const val DIGEST = "digest"
 
 /** Summaries not told yet, kept across the service's process dying before they are due. */
-class PreferencesSummaryStore(context: Context) : SummaryStore {
-  private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+class SettingsSummaryStore(private val settings: SettingsTable) : SummaryStore {
 
   override fun pending(): List<PendingSummary> {
-    val stored = preferences.getString(PENDING_SUMMARIES, null) ?: return emptyList()
+    val stored = settings.text(PENDING_SUMMARIES) ?: return emptyList()
     return try {
       val array = JSONArray(stored)
       (0 until array.length()).mapNotNull { parse(array.getJSONObject(it)) }
@@ -28,7 +25,7 @@ class PreferencesSummaryStore(context: Context) : SummaryStore {
   }
 
   override fun save(pending: List<PendingSummary>) {
-    preferences.edit().putString(PENDING_SUMMARIES, JSONArray(pending.map(::json)).toString()).apply()
+    settings.putText(PENDING_SUMMARIES, JSONArray(pending.map(::json)).toString())
   }
 
   private fun json(summary: PendingSummary): JSONObject = when (summary) {

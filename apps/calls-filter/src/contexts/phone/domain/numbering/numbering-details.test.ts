@@ -1,19 +1,26 @@
-import type { INumberingMask } from './gen/numbering-codes';
 import { numberingDetailsOf } from './numbering-details';
+import type { INumberingEntry } from './numbering-entry';
 
-const RUSSIA: INumberingMask = { mask: '+7*', countryCode: 'RU' };
-const BEELINE: INumberingMask = {
-  mask: '+7963*',
-  countryCode: 'RU',
-  networkOperatorCode: 'beeline',
-  stateCodes: ['moscow', 'moscow-oblast'],
+const NOTHING = { country: null, operator: null, operatorName: null, states: [], service: null };
+const RUSSIA: INumberingEntry = { ...NOTHING, prefix: '7', country: 'RU' };
+const BEELINE: INumberingEntry = {
+  ...NOTHING,
+  prefix: '7963',
+  country: 'RU',
+  operator: 'beeline',
+  states: ['moscow', 'moscow-oblast'],
 };
-const KIROV: INumberingMask = {
-  mask: '+7963000*',
-  countryCode: 'RU',
-  stateCodes: ['kirov-oblast'],
+const KIROV: INumberingEntry = {
+  ...NOTHING,
+  prefix: '7963000',
+  country: 'RU',
+  states: ['kirov-oblast'],
 };
-const FREEPHONE: INumberingMask = { mask: '+800*', serviceCode: 'international-freephone' };
+const FREEPHONE: INumberingEntry = {
+  ...NOTHING,
+  prefix: '800',
+  service: 'international-freephone',
+};
 
 describe('what a number says about itself', () => {
   it('takes the deepest region and keeps the operator a wider mask named', () => {
@@ -21,6 +28,7 @@ describe('what a number says about itself', () => {
       country: 'RU',
       states: ['kirov-oblast'],
       operator: 'beeline',
+      operatorName: null,
       operatorPool: '7963',
       service: null,
     });
@@ -31,6 +39,7 @@ describe('what a number says about itself', () => {
       country: 'RU',
       states: [],
       operator: null,
+      operatorName: null,
       operatorPool: null,
       service: null,
     });

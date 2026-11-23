@@ -11,6 +11,7 @@ import io.github.frozik.callsfilter.screening.domain.Group
 import io.github.frozik.callsfilter.screening.domain.GroupChoice
 import io.github.frozik.callsfilter.screening.domain.GroupKind
 import io.github.frozik.callsfilter.screening.domain.Member
+import io.github.frozik.callsfilter.screening.domain.MemberSet
 import io.github.frozik.callsfilter.screening.domain.PlaceMode
 import io.github.frozik.callsfilter.screening.domain.PlaceRule
 import io.github.frozik.callsfilter.screening.domain.RepeatPass
@@ -97,6 +98,7 @@ object RulesetDecoder {
   /** A member this version cannot read matches nobody: a newer app's mask never blocks by accident. */
   private fun member(member: WireMember): Member? = when (member.kindCase) {
     WireMember.KindCase.NUMBER_REGEX -> Member.Number(Regex(member.numberRegex))
+    WireMember.KindCase.NUMBER_PREFIX -> Member.Prefix(member.numberPrefix.digits, member.numberPrefix.exact)
     WireMember.KindCase.SPECIAL -> special(member.special)?.let(Member::Special)
     WireMember.KindCase.CONTACT -> Member.Contact(member.contact.numbersList.toList(), member.contact.lookupKey)
     else -> null
@@ -147,8 +149,8 @@ object RulesetDecoder {
     return Group(
       id = group.id,
       kind = kind(group.kind),
-      include = group.includeList.mapNotNull(::member),
-      exclude = group.excludeList.mapNotNull(::member),
+      include = MemberSet(group.includeList.mapNotNull(::member)),
+      exclude = MemberSet(group.excludeList.mapNotNull(::member)),
       excludeMyContacts = group.excludeMyContacts,
       action = action(policy.action),
       conditions = conditions,

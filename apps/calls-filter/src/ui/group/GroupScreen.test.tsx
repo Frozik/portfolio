@@ -13,6 +13,7 @@ import {
   strangerWithDialerName,
 } from '../../contexts/grouping/testing/group-book-fixtures';
 import type { IJournalEntry, TJournalEntryId } from '../../contexts/journal/domain/journal-entry';
+import type { INumberingEntry } from '../../contexts/phone/domain/numbering/numbering-entry';
 import { ALWAYS_BLOCK } from '../../contexts/policy/domain/policy';
 import type { IFakePhone } from '../../testing/fake-ports';
 import { fakePhone } from '../../testing/fake-ports';
@@ -28,18 +29,17 @@ function spamIn(phone: IFakePhone) {
   return group?.kind === 'custom' ? group : null;
 }
 
-const KIROV_BEELINE = {
-  mask: '+7*',
-  countryCode: 'RU',
-  children: [
-    {
-      mask: '+7963000*',
-      countryCode: 'RU',
-      networkOperatorCode: 'beeline',
-      stateCodes: ['kirov-oblast'],
-    },
-  ],
-} as const;
+const KIROV_BEELINE: readonly INumberingEntry[] = [
+  { prefix: '7', country: 'RU', operator: null, operatorName: null, states: [], service: null },
+  {
+    prefix: '7963000',
+    country: 'RU',
+    operator: 'beeline',
+    operatorName: null,
+    states: ['kirov-oblast'],
+    service: null,
+  },
+];
 
 describe('a group, edited on its own screen', () => {
   it('is renamed with the pencil and coloured by hex', async () => {
@@ -246,7 +246,7 @@ describe('a group, edited on its own screen', () => {
     const phone = fakePhone({
       book: bookOf([SPAM]),
       journal: [call],
-      numberingCatalogue: [KIROV_BEELINE],
+      numberingCatalogue: KIROV_BEELINE,
     });
     await renderApp(ROUTES, { phone, initialUrl: `/group/${STRANGERS_ID}` });
     expect(await screen.findByTestId('call-origin-call-ru')).toBeOnTheScreen();
@@ -308,7 +308,7 @@ describe('a group, edited on its own screen', () => {
     const phone = fakePhone({
       book: bookOf([SPAM]),
       journal: [call],
-      numberingCatalogue: [KIROV_BEELINE],
+      numberingCatalogue: KIROV_BEELINE,
     });
     await renderApp(ROUTES, { phone, initialUrl: `/group/${STRANGERS_ID}` });
 
@@ -327,7 +327,7 @@ describe('a group, edited on its own screen', () => {
     const phone = fakePhone({
       book: bookOf([SPAM]),
       journal: [call],
-      numberingCatalogue: [KIROV_BEELINE],
+      numberingCatalogue: KIROV_BEELINE,
     });
     await renderApp(ROUTES, { phone, initialUrl: `/group/${STRANGERS_ID}` });
     await fireEvent.press(await screen.findByTestId('call-move-call-ru'));

@@ -5,72 +5,51 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 private const val DATABASE_NAME = "calls-filter-service.db"
-private const val DATABASE_VERSION = 1
+
+/** The schema files in assets, `001-….sql` onwards: file N takes the database to version N. */
+private const val SCHEMA_DIRECTORY = "database"
 
 /**
- * How the schema grew: each step takes the database one version up, from the version it is
- * keyed by. A change of schema bumps `DATABASE_VERSION` and adds its step here.
+ * The app's one database: the call journal and the diagnostics, the app's documents, the
+ * service's settings, the ruleset and the numbering catalogue. The service and the app's
+ * JavaScript reach it through this one connection, so two copies of SQLite never share the file.
  */
-private val MIGRATIONS: Map<Int, (SQLiteDatabase) -> Unit> = emptyMap()
-
-/** The service's own database: the call log and the diagnostics, both written only here. */
-class LocalDatabase private constructor(context: Context) : SQLiteOpenHelper(context.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
-  override fun onCreate(database: SQLiteDatabase) {
-    database.execSQL(
-      """
-      CREATE TABLE calls (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        epoch_ms INTEGER NOT NULL,
-        raw_number TEXT,
-        number TEXT,
-        network_name TEXT,
-        contact_name TEXT,
-        contact_lookup_key TEXT,
-        group_id TEXT NOT NULL,
-        verdict TEXT NOT NULL,
-        action_source TEXT NOT NULL,
-        also_claimed_by TEXT NOT NULL
-      )
-      """.trimIndent(),
-    )
-    database.execSQL("CREATE INDEX calls_by_number ON calls (number, epoch_ms)")
-    database.execSQL("CREATE INDEX calls_by_time ON calls (epoch_ms)")
-    database.execSQL(
-      """
-      CREATE TABLE diagnostics (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        epoch_ms INTEGER NOT NULL,
-        level TEXT NOT NULL,
-        category TEXT NOT NULL,
-        event TEXT NOT NULL,
-        fields TEXT NOT NULL
-      )
-      """.trimIndent(),
-    )
+class LocalDatabase private constructor(private val context: Context, private val schema: List<String>) : SQLiteOpenHelper(context, DATABASE_NAME, null, schema.size) {
+  override fun onConfigure(database: SQLiteDatabase) {
+    database.enableWriteAheadLogging()
   }
 
-  override fun onUpgrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-    val plan = migrationPlan(oldVersion, newVersion, MIGRATIONS)
-    if (plan == null) {
-      recreate(database)
-    } else {
-      plan.forEach { step -> step(database) }
-    }
-  }
+  override fun onCreate(database: SQLiteDatabase) = migrate(database, 0)
+
+  override fun onUpgrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) = migrate(database, oldVersion)
 
   /** An older app over a newer database: Android would refuse to open it, the service would stop screening. */
-  override fun onDowngrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) = recreate(database)
+  override fun onDowngrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+    val tables =
+      database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'", null).use { cursor ->
+        buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+      }
+    tables.forEach { database.execSQL("DROP TABLE IF EXISTS \"$it\"") }
+    migrate(database, 0)
+  }
 
-  /** The call log and the diagnostics are logs, not the user's data: starting afresh loses no setting. */
-  private fun recreate(database: SQLiteDatabase) {
-    database.execSQL("DROP TABLE IF EXISTS calls")
-    database.execSQL("DROP TABLE IF EXISTS diagnostics")
-    onCreate(database)
+  override fun onOpen(database: SQLiteDatabase) {
+    LegacyStores(context).moveInto(database)
+  }
+
+  private fun migrate(database: SQLiteDatabase, fromVersion: Int) {
+    schema.drop(fromVersion).flatMap(::sqlStatements).forEach(database::execSQL)
   }
 
   companion object {
     @Volatile private var instance: LocalDatabase? = null
 
-    fun of(context: Context): LocalDatabase = instance ?: synchronized(this) { instance ?: LocalDatabase(context).also { instance = it } }
+    fun of(context: Context): LocalDatabase = instance ?: synchronized(this) { instance ?: open(context.applicationContext).also { instance = it } }
+
+    private fun open(context: Context): LocalDatabase {
+      val files = context.assets.list(SCHEMA_DIRECTORY).orEmpty().sorted()
+      val schema = files.map { file -> context.assets.open("$SCHEMA_DIRECTORY/$file").bufferedReader().use { it.readText() } }
+      return LocalDatabase(context, schema)
+    }
   }
 }

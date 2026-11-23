@@ -12,6 +12,7 @@
     "jest.setup.ts",
     "app.config.ts",
     "src",
+    "scripts",
     "modules/call-screening/src"
   ],
   "exclude": ["../../libs/**/*.test.ts", "../../libs/**/*.test.tsx"]

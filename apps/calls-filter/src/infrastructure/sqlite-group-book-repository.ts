@@ -2,12 +2,12 @@ import type { IDiagnosticsLog } from '../contexts/diagnostics/domain/ports/diagn
 import type { GroupBook } from '../contexts/grouping/domain/group-book';
 import type { IGroupBookRepository } from '../contexts/grouping/domain/ports/group-book-repository';
 import { decodeGroupBook, encodeGroupBook } from './codecs/group-book-codec';
-import type { SqliteStore } from './sqlite-store';
+import type { IDocumentStore } from './stored-document';
 
 const BOOK_KEY = 'group-book';
 
 export function sqliteGroupBookRepository(
-  store: SqliteStore,
+  store: IDocumentStore,
   diagnostics: IDiagnosticsLog
 ): IGroupBookRepository {
   return {

@@ -6,6 +6,7 @@ import type { GroupBook } from '../../grouping/domain/group-book';
 import type { IMatchingEnvironment } from '../../grouping/domain/matching-environment';
 import type { TMember } from '../../grouping/domain/member';
 import { canonicalNumberPattern } from '../../masks/domain/number-mask-canonical';
+import { patternPrefix } from '../../masks/domain/pattern-prefix';
 import { patternRegexSource } from '../../masks/domain/pattern-regex';
 import { floatingDateStart } from '../../policy/domain/floating-time';
 import type { TRepeatPass } from '../../policy/domain/repeat-pass';
@@ -25,9 +26,13 @@ function compileMember(member: TMember, environment: IMatchingEnvironment): TCom
   switch (member.kind) {
     case 'number-mask': {
       const canonical = canonicalNumberPattern(member.mask, environment.home);
-      return canonical.ok
+      if (!canonical.ok) {
+        return null;
+      }
+      const prefix = patternPrefix(canonical.value);
+      return prefix === null
         ? { kind: 'number', id: member.id, regex: patternRegexSource(canonical.value) }
-        : null;
+        : { kind: 'number-prefix', id: member.id, ...prefix };
     }
     case 'special':
       return { kind: 'special', id: member.id, special: member.special };

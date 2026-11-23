@@ -3,6 +3,7 @@ import { assertNever } from '@frozik/utils/assert/assertNever';
 import type { TWeekday } from '../contexts/policy/domain/schedule';
 import { EN_CHECK } from './en-check';
 import { EN_MASK } from './en-mask';
+import { EN_NUMBERING_UPDATE } from './en-numbering-update';
 import { EN_PLACE } from './en-place';
 import { EN_SCHEDULE } from './en-schedule';
 import { EN_SYNC } from './en-sync';
@@ -302,6 +303,7 @@ export const EN: ITexts = {
   place: EN_PLACE,
   check: EN_CHECK,
   sync: EN_SYNC,
+  numberingUpdate: EN_NUMBERING_UPDATE,
   settings: {
     title: 'Settings',
     screening: 'Call screening',

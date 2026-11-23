@@ -8,13 +8,16 @@ import type { GroupBook } from '../contexts/grouping/domain/group-book';
 import type { IJournalEntry } from '../contexts/journal/domain/journal-entry';
 import type { ICaller } from '../contexts/phone/domain/caller';
 import type { TCountryCode } from '../contexts/phone/domain/dialing-region';
-import type { INumberingMask } from '../contexts/phone/domain/numbering/gen/numbering-codes';
+import type { INumberingEntry } from '../contexts/phone/domain/numbering/numbering-entry';
 import type { ICompiledRuleset } from '../contexts/screening/domain/compiled-ruleset';
 import type { IAppPorts } from '../contexts/shell/application/app-ports';
 import type { ISyncMemory } from '../contexts/sync/domain/ports/sync-store';
 import { ICS_HTTP_FEED } from '../infrastructure/ics-http-feed';
 import { LIBPHONENUMBER_NUMBERING } from '../infrastructure/libphonenumber-numbering';
+import { nodeDatabase } from '../infrastructure/node-database';
+import { fillNumbering } from '../infrastructure/numbering-table-file';
 import { RRULE_RECURRENCE_EXPANDER } from '../infrastructure/rrule-recurrence-expander';
+import { sqliteNumbering } from '../infrastructure/sqlite-numbering';
 
 const PHONE_ZONE = 'Europe/Amsterdam';
 /** A Monday morning in Amsterdam: inside working hours, outside the weekend. */
@@ -53,8 +56,8 @@ export function fakePhone({
   readonly contacts?: readonly ICaller[];
   /** iCal links the phone can reach, with what each serves; any other link is offline. */
   readonly icsFeeds?: Readonly<Record<string, string>>;
-  /** The masks the phone's numbering catalogue holds; none by default. */
-  readonly numberingCatalogue?: readonly INumberingMask[];
+  /** The rows the phone's numbering catalogue holds; none by default. */
+  readonly numberingCatalogue?: readonly INumberingEntry[];
   /** False for the edition built without SMS. */
   readonly smsReply?: boolean;
 } = {}): IFakePhone {
@@ -65,6 +68,13 @@ export function fakePhone({
   let retentionDays: number | null = null;
   const published: ICompiledRuleset[] = [];
   const diagnostics: IDiagnosticsEntry[] = [];
+  const numberingDatabase = nodeDatabase();
+  const numbering = sqliteNumbering(numberingDatabase, () =>
+    fillNumbering(numberingDatabase, {
+      sources: [],
+      rows: numberingCatalogue.map(entry => ({ ...entry, source: 'shipped' })),
+    })
+  );
   const ports: IAppPorts = {
     geofences: { watch: async () => {}, settle: async () => {}, atPlace: () => null },
     searchAddress: async () => [],
@@ -129,7 +139,17 @@ export function fakePhone({
       requestScreeningRole: async () => true,
     },
     numbering: LIBPHONENUMBER_NUMBERING,
-    numberingCatalogue: async () => numberingCatalogue,
+    numberingLookup: numbering,
+    numberingSources: [
+      {
+        name: 'kody.su',
+        scope: ['79'],
+        codes: async () => err({ kind: 'offline' }),
+        block: async () => err({ kind: 'offline' }),
+      },
+    ],
+    numberingDownloads: numbering,
+    wait: async () => {},
     expander: RRULE_RECURRENCE_EXPANDER,
     appLanguage: {
       choice: () => ({ kind: 'system' }),

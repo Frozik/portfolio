@@ -10,6 +10,7 @@ describe('where a call is from, in one line', () => {
         country: 'RU',
         states: ['kirov-oblast'],
         operator: 'beeline',
+        operatorName: null,
         operatorPool: '7963',
         service: null,
       })
@@ -22,6 +23,7 @@ describe('where a call is from, in one line', () => {
         country: 'RU',
         states: ['moscow', 'moscow-oblast', 'kirov-oblast'],
         operator: 'mts',
+        operatorName: null,
         operatorPool: '7916',
         service: null,
       })
@@ -34,6 +36,7 @@ describe('where a call is from, in one line', () => {
         country: null,
         states: [],
         operator: null,
+        operatorName: null,
         operatorPool: null,
         service: 'inmarsat',
       })

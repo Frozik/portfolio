@@ -1,61 +1,37 @@
 import type { TE164Digits } from '../caller';
-import type { INumberingMask } from './gen/numbering-codes';
-import { numberingOf } from './numbering-lookup';
+import type { INumberingEntry } from './numbering-entry';
+import { numberingPathOf, prefixesOf } from './numbering-lookup';
 
-const KIROV: INumberingMask = {
-  mask: '+7963000*',
-  countryCode: 'RU',
-  networkOperatorCode: 'beeline',
-  stateCodes: ['kirov-oblast'],
-};
-const KURGAN: INumberingMask = {
-  mask: '+796300*',
-  countryCode: 'RU',
-  networkOperatorCode: 'beeline',
-  stateCodes: ['kurgan-oblast'],
-  children: [KIROV],
-};
-const PERM: INumberingMask = {
-  mask: '+796301*',
-  countryCode: 'RU',
-  networkOperatorCode: 'beeline',
-  stateCodes: ['perm-krai'],
-};
-const BEELINE: INumberingMask = {
-  mask: '+7963*',
-  countryCode: 'RU',
-  networkOperatorCode: 'beeline',
-  stateCodes: ['moscow', 'moscow-oblast'],
-  children: [KURGAN, PERM],
-};
-const KAZAKHSTAN: INumberingMask = { mask: '+77*', countryCode: 'KZ' };
-const RUSSIA: INumberingMask = { mask: '+7*', countryCode: 'RU', children: [BEELINE, KAZAKHSTAN] };
-const NETHERLANDS: INumberingMask = { mask: '+31*', countryCode: 'NL' };
-
-const ROOTS: readonly INumberingMask[] = [NETHERLANDS, RUSSIA];
-
-function lookup(digits: string): INumberingMask | null {
-  return numberingOf(ROOTS, digits as TE164Digits);
+function entry(prefix: string): INumberingEntry {
+  return { prefix, country: null, operator: null, operatorName: null, states: [], service: null };
 }
 
+const ENTRIES = ['31', '7', '7963', '796300', '7963000', '796301', '77'].map(entry);
+
+const pathOf = (digits: string) =>
+  numberingPathOf(ENTRIES, digits as TE164Digits).map(({ prefix }) => prefix);
+
 describe('telling a number by the numbering catalogue', () => {
-  it('descends to the deepest mask that covers the number', () => {
-    expect(lookup('79630001234')).toBe(KIROV);
+  it('reads every row the number starts with, the shortest first', () => {
+    expect(pathOf('79630001234')).toEqual(['7', '7963', '796300', '7963000']);
   });
 
-  it('stops at the parent when none of its children covers the number', () => {
-    expect(lookup('79630051234')).toBe(KURGAN);
-    expect(lookup('79639991234')).toBe(BEELINE);
-    expect(lookup('74951234567')).toBe(RUSSIA);
+  it('stops at the longest row that covers the number', () => {
+    expect([pathOf('79630051234'), pathOf('74951234567')]).toEqual([
+      ['7', '7963', '796300'],
+      ['7'],
+    ]);
   });
 
-  it('takes the sibling that covers the number', () => {
-    expect(lookup('79630101234')).toBe(PERM);
-    expect(lookup('77011234567')).toBe(KAZAKHSTAN);
-    expect(lookup('31612345678')).toBe(NETHERLANDS);
+  it('tells a country apart from another under the same calling code', () => {
+    expect(pathOf('77011234567')).toEqual(['7', '77']);
   });
 
-  it('answers nothing for a number no country code covers', () => {
-    expect(lookup('4915112345678')).toBeNull();
+  it('knows nothing of a number no row covers', () => {
+    expect(pathOf('4930123456')).toEqual([]);
+  });
+
+  it('asks for every prefix of the number, its first digit to the last', () => {
+    expect(prefixesOf('7963' as TE164Digits)).toEqual(['7', '79', '796', '7963']);
   });
 });

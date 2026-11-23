@@ -14,6 +14,7 @@ import io.github.frozik.callsfilter.screening.domain.Caller
 import io.github.frozik.callsfilter.screening.domain.Group
 import io.github.frozik.callsfilter.screening.domain.GroupKind
 import io.github.frozik.callsfilter.screening.domain.Member
+import io.github.frozik.callsfilter.screening.domain.MemberSet
 import io.github.frozik.callsfilter.screening.domain.Moment
 import io.github.frozik.callsfilter.screening.domain.RepeatPass
 import io.github.frozik.callsfilter.screening.domain.Ruleset
@@ -25,7 +26,7 @@ private const val NOW = 1_800_000_000_000L
 private const val HOUR_MS = 3_600_000L
 
 private fun group(id: String, kind: GroupKind, include: List<Member> = emptyList(), action: Action = Action.PASS, off: Boolean = false) =
-  Group(id, kind, include, emptyList(), true, action, null, 5, off, 0L, "")
+  Group(id, kind, MemberSet(include), MemberSet(emptyList()), true, action, null, 5, off, 0L, "")
 
 private fun ruleset(vararg custom: Group) =
   Ruleset(Ruleset.SCHEMA, 0L, Long.MAX_VALUE, "NL", custom.toList() + group("my-contacts", GroupKind.MY_CONTACTS) + group("strangers", GroupKind.STRANGERS))

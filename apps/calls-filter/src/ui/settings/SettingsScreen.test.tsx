@@ -33,6 +33,17 @@ describe('the settings', () => {
     expect(screen.queryByTestId('settings-conflicts-attention')).not.toBeOnTheScreen();
   });
 
+  it('update the number ranges from the site, and say why the update stopped', async () => {
+    await renderApp(ROUTES, { initialUrl: '/settings' });
+
+    expect(await screen.findByTestId('numbering-kody.su-idle')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('numbering-kody.su-resume'));
+
+    expect(await screen.findByTestId('numbering-kody.su-failure')).toBeOnTheScreen();
+    expect(screen.getByTestId('numbering-kody.su-failed')).toBeOnTheScreen();
+    expect(screen.getByTestId('numbering-kody.su-resume')).toBeOnTheScreen();
+  });
+
   it('list the SMS permission where the app can reply by SMS', async () => {
     await renderApp(ROUTES, { initialUrl: '/settings' });
 

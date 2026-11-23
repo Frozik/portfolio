@@ -3,8 +3,7 @@ import { z } from 'zod';
 import type { IDiagnosticsLog } from '../contexts/diagnostics/domain/ports/diagnostics-log';
 import type { ISyncMemory, ISyncStore } from '../contexts/sync/domain/ports/sync-store';
 import { decodeGroupBook, encodeGroupBook } from './codecs/group-book-codec';
-import type { SqliteStore } from './sqlite-store';
-import type { IStoredDocument } from './stored-document';
+import type { IDocumentStore, IStoredDocument } from './stored-document';
 import { loadDocument, saveDocument } from './stored-document';
 
 const NOTHING: ISyncMemory = { connection: null, base: null };
@@ -32,7 +31,7 @@ export const SYNC_DOCUMENT: IStoredDocument<ISyncMemory> = {
 };
 
 /** The sync connection and the last synced book, beside the book itself. */
-export function sqliteSyncStore(store: SqliteStore, diagnostics: IDiagnosticsLog): ISyncStore {
+export function sqliteSyncStore(store: IDocumentStore, diagnostics: IDiagnosticsLog): ISyncStore {
   return {
     load: async () => (await loadDocument(store, SYNC_DOCUMENT, diagnostics)) ?? NOTHING,
     save: memory =>

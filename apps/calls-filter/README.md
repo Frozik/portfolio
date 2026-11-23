@@ -159,9 +159,18 @@ phone's own call history knows, a moment after the call; until then a call that 
 Every call with a number says where it is from, as far as the numbering catalogue that ships with
 the app knows: the country, the region when the range names one or two, the operator or an
 international service — «Russia · Kirov Oblast · Beeline», «United States · New Jersey». The
-catalogue is a few megabytes of JSON, read right after the app starts rather than before it, so
+catalogue is about 8 MB of JSON, read right after the app starts rather than before it, so
 the first screen never waits for it; until then the line is simply not there. The digits of the
-range that names the operator — the number's pool — are coloured at the start of the number.
+range that names the operator — the number's pool — are coloured at the start of the number:
++7 986 50 for +7 986 500 38 48, the range kody.su lists, not the whole +7 986.
+
+The Russian mobile ranges can be updated on the phone: Settings → «Number ranges» → «Update from
+kody.su». The app reads the site's index of codes, then one page per code, one request every two
+seconds, so the site never takes it for an attack; a progress bar counts the pages. The pages read
+are kept as a draft, so «Pause» — or the app closing — loses nothing and «Resume» goes on from the
+next page; a page the site refuses stops the download with the reason, and «Resume» asks for it
+again. The catalogue changes only once every page is in: the download then replaces the shipped
+ranges under each code, and a paused or failed one can be discarded without touching them.
 
 A stranger also shows the name the phone's dialer found for the number by its own caller ID
 (Google's Phone: a business, a delivery service), «Bakkerij de Graaf · by the Phone app».
@@ -275,15 +284,19 @@ What is stored changes shape from version to version; each kind of data has its 
   scenarios: `src/fixtures/screening-fixtures.test.ts` writes `screening.json`, and the Kotlin
   `SharedFixturesTest` must give the same answers (`UPDATE_FIXTURES=1` regenerates it).
 - **The numbering catalogue** — `src/contexts/phone/domain/numbering/gen/numbering-masks.json`,
-  a tree of about 30 000 number masks (`{ mask: '+7963000*', countryCode: 'RU',
+  a tree of about 70 000 number masks (`{ mask: '+7963000*', countryCode: 'RU',
   networkOperatorCode: 'beeline', stateCodes: ['kirov-oblast'] }`). Every node lists the
   narrower masks inside it in `children`; siblings never overlap. A number is told by
   descending into the child that covers it and stopping where none does:
   `+7*` → `+7963*` → `+7963000*`. Unallocated numbers stop at the enclosing mask, which is
-  what keeps the file to 3 MB instead of tens of megabytes.
-  - **Sources.** Russian mobile ranges carry the network and the region from the Ministry of
-    Digital Development's numbering registry (`DEF-9xx.csv`), with the brand names from
-    kody.su; Russian landlines (`ABC-3xx/4xx/8xx`) carry the region only. Every other country
+  what keeps the file to about 8 MB instead of tens of megabytes.
+  - **Sources.** Russian mobile ranges (`+79xx`) come from kody.su, one page per code:
+    `pnpm --filter @frozik/calls-filter refresh-numbering` reads the site at the same pace as the
+    phone, with the same parser (`src/infrastructure/kody-pages.ts`, names matched to codes in
+    `kody-names.ts`), and writes the ranges into this file, every listed prefix its own mask —
+    those prefixes are the pools. A network the app has no code for keeps the site's name in
+    `networkOperatorName`. A download made on the phone is laid over the file the same way
+    (`numbering-blocks.ts`), kept in SQLite beside the book. Russian landlines (`ABC-3xx/4xx/8xx`) carry the region only. Every other country
     comes from libphonenumber (calling code → ISO 3166-1 alpha-2, territories that share a code
     by their leading digits), with the US and Canadian area codes and a few sub-codes
     (Madeira, Transnistria, Belarus regions…) from Wikipedia's «Телефонные коды стран».

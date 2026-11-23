@@ -15,6 +15,7 @@ import { SegmentedControl } from '../kit/SegmentedControl';
 import { SelectRow } from '../kit/SelectRow';
 import { ToggleRow } from '../kit/ToggleRow';
 import { usePalette } from '../theme/AppTheme';
+import { NumberingSection } from './NumberingSection';
 import { SyncSection } from './SyncSection';
 
 /** A permission, and those Android asks for only once it is given. */
@@ -113,6 +114,7 @@ export const SettingsScreen = observer(function SettingsScreen() {
         ))}
       </Section>
       <SyncSection />
+      <NumberingSection />
       <Section>
         <SelectRow<TLanguageOption>
           testID="settings-language"

@@ -32,11 +32,11 @@ export function originText(texts: ITexts, details: INumberingDetails | null): st
   if (details === null) {
     return null;
   }
-  const { country, states, operator, service } = details;
+  const { country, states, operator, operatorName, service } = details;
   const parts = [
     country === null ? null : texts.numbering.countries[country],
     ...regionNames(texts, country, states),
-    operator === null ? null : texts.numbering.operators[operator],
+    operator === null ? operatorName : texts.numbering.operators[operator],
     service === null ? null : texts.numbering.services[service],
   ].filter((part): part is string => part !== null);
   return parts.length === 0 ? null : parts.join(' · ');

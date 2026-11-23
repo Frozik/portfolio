@@ -5,7 +5,7 @@ import android.content.Context
 import android.service.quicksettings.TileService
 
 /** One door for the filter's pause: the app, the tile and the notification all go through it, so they agree. */
-class PauseControl(private val context: Context, private val state: PreferencesRuntimeState) {
+class PauseControl(private val context: Context, private val state: SettingsRuntimeState) {
   private val notification = PauseNotification(context)
 
   /** When the pause ends, or `null` while the filter works. */

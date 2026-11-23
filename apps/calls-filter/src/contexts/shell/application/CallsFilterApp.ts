@@ -17,6 +17,7 @@ import type { IMatchingEnvironment } from '../../grouping/domain/matching-enviro
 import type { IPickedContact } from '../../grouping/domain/ports/contacts-directory';
 import { CallsStore } from '../../journal/application/CallsStore';
 import { NumberingCatalogue } from '../../phone/application/NumberingCatalogue';
+import { NumberingUpdate } from '../../phone/application/NumberingUpdate';
 import type { ICaller } from '../../phone/domain/caller';
 import type { IDialingRegion, TCountryCode } from '../../phone/domain/dialing-region';
 import type { IPhoneNumbering } from '../../phone/domain/ports/phone-numbering';
@@ -53,6 +54,7 @@ export class CallsFilterApp {
   readonly sync: SyncModel;
   readonly places: PlacesModel;
   readonly numberingCatalogue: NumberingCatalogue;
+  readonly numberingUpdates: readonly NumberingUpdate[];
   /** This build may send an SMS: the edition without SMS neither offers the reply nor asks for it. */
   readonly smsReply: boolean;
   contactCallers: readonly ICaller[] = [];
@@ -115,7 +117,10 @@ export class CallsFilterApp {
       () => this.placeRules,
       () => this.device.permissions['background-location'] === 'granted'
     );
-    this.numberingCatalogue = new NumberingCatalogue(ports.numberingCatalogue, ports.diagnostics);
+    this.numberingCatalogue = new NumberingCatalogue(ports);
+    this.numberingUpdates = ports.numberingSources.map(
+      source => new NumberingUpdate(ports, source, () => this.numberingCatalogue.reload())
+    );
     this.smsReply = ports.smsReply;
     this.sync = new SyncModel(
       {
@@ -359,6 +364,7 @@ export class CallsFilterApp {
       this.sync.follow(),
       this.places.follow(),
       this.calendars.follow(),
+      this.numberingCatalogue.follow(() => this.calls.entries.map(entry => entry.caller.number)),
       ports.everyMinute(() =>
         runInAction(() => {
           this.minutesPassed += 1;
@@ -384,6 +390,6 @@ export class CallsFilterApp {
       )
     );
     void this.foreground();
-    void this.numberingCatalogue.open();
+    void Promise.all(this.numberingUpdates.map(update => update.load()));
   }
 }
