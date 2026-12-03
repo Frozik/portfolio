@@ -63,12 +63,12 @@ export const transportTranslationsEn = {
     speed: 'Speed',
     strategy: {
       'file-system-access': 'saving through the file dialog',
-      'stream-saver': 'saving as a streamed download',
+      'service-worker-download': 'saving as a streamed download',
       'blob-download': 'saving as a download',
     },
     tooLarge: (size: string, limit: string) => `The file is ${size}; the limit is ${limit}.`,
     noStreamingSave:
-      'This browser can only save a file it holds whole in memory, which the echo refuses to do. Try a Chromium browser, or allow service workers.',
+      'This browser can only save a file it holds whole in memory, which the echo refuses to do. Try Chromium or Firefox, or reload the page once so its service worker takes over.',
     cancelled: 'Cancelled.',
     results: 'Finished echoes',
     columns: {

@@ -55,6 +55,8 @@ export interface ICalendarAriaLabels {
   readonly minutes: string;
   readonly seconds: string;
   readonly milliseconds: string;
+  readonly microseconds: string;
+  readonly nanoseconds: string;
   readonly increaseHours: string;
   readonly decreaseHours: string;
   readonly increaseMinutes: string;
@@ -63,6 +65,10 @@ export interface ICalendarAriaLabels {
   readonly decreaseSeconds: string;
   readonly increaseMilliseconds: string;
   readonly decreaseMilliseconds: string;
+  readonly increaseMicroseconds: string;
+  readonly decreaseMicroseconds: string;
+  readonly increaseNanoseconds: string;
+  readonly decreaseNanoseconds: string;
   readonly calendarDays: string;
   readonly openNativePicker: string;
   readonly toggleCalendar: string;

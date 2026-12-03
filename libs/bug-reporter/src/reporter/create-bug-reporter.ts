@@ -39,7 +39,7 @@ export function createBugReporter(options: Partial<IBugReporterOptions> = {}): B
     }),
     mask: new DomCaptureMask(),
     buildArchive: createArchiveStream,
-    sink: createReportSink({ streamSaverMitmUrl: options.streamSaverMitmUrl ?? null }),
+    sink: createReportSink({ serviceWorkerDownloads: options.serviceWorkerDownloads ?? false }),
     flatten: rasterizeAnnotation,
     showClickMarks: () => showClickMarks(clickMarkHost),
     now,

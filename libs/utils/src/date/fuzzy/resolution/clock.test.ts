@@ -25,18 +25,32 @@ describe('timeOfDay', () => {
         [ESlot.Hour]: 23,
         [ESlot.Minute]: 59,
         [ESlot.Second]: 59,
-        [ESlot.Millisecond]: 999,
+        [ESlot.Fraction]: 999_999_999,
       })
-    ).toBe('23:59:59.999');
+    ).toBe('23:59:59.999999999');
   });
+
+  it.each<[string, SlotValues, string]>([
+    [
+      'after the minute',
+      { [ESlot.Hour]: 10, [ESlot.Minute]: 0, [ESlot.Fraction]: 123_000_000 },
+      '10:00:00.123',
+    ],
+    ['after the hour', { [ESlot.Hour]: 10, [ESlot.Fraction]: 123_456_000 }, '10:00:00.123456'],
+  ])(
+    'reads a fraction written %s with the units after it left at zero',
+    (_name, values, expected) => {
+      expect(time(values)).toBe(expected);
+    }
+  );
 
   it.each<[string, SlotValues]>([
     ['hour 24', { [ESlot.Hour]: 24 }],
     ['minute 60', { [ESlot.Hour]: 12, [ESlot.Minute]: 60 }],
     ['second 60', { [ESlot.Hour]: 12, [ESlot.Minute]: 0, [ESlot.Second]: 60 }],
     [
-      'millisecond 1000',
-      { [ESlot.Hour]: 12, [ESlot.Minute]: 0, [ESlot.Second]: 0, [ESlot.Millisecond]: 1000 },
+      'a fraction of a whole second',
+      { [ESlot.Hour]: 12, [ESlot.Minute]: 0, [ESlot.Second]: 0, [ESlot.Fraction]: 1_000_000_000 },
     ],
   ])('is no time with %s', (_name, values) => {
     expect(time(values)).toBeUndefined();
@@ -45,10 +59,7 @@ describe('timeOfDay', () => {
   it.each<[string, SlotValues]>([
     ['minutes without an hour', { [ESlot.Minute]: 30 }],
     ['seconds without minutes', { [ESlot.Hour]: 10, [ESlot.Second]: 45 }],
-    [
-      'milliseconds without seconds',
-      { [ESlot.Hour]: 10, [ESlot.Minute]: 30, [ESlot.Millisecond]: 5 },
-    ],
+    ['a fraction without an hour', { [ESlot.Fraction]: 5 }],
   ])('is no time with %s', (_name, values) => {
     expect(time(values)).toBeUndefined();
   });

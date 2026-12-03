@@ -23,7 +23,6 @@ const FLOOD_QUEUES = 7;
 const FLOOD_LAG_STEP_MS = 3;
 /** A host that does not resolve, so the request fails the same way offline and online. */
 const QUOTES_ENDPOINT = 'https://quotes.example.invalid/api/v1/quotes';
-const STREAM_SAVER_MITM = `${import.meta.env.BASE_URL}stream-saver/mitm.html`;
 
 /** The mock desk and the controls that make it misbehave on purpose, so a report has something to show. */
 export class BugReporterDemoStore {
@@ -38,7 +37,7 @@ export class BugReporterDemoStore {
   constructor() {
     this.reporter = createBugReporter({
       appRoot: document.getElementById('root'),
-      streamSaverMitmUrl: STREAM_SAVER_MITM,
+      serviceWorkerDownloads: true,
     });
     makeAutoObservable<BugReporterDemoStore, 'reporter' | 'activitySeq'>(
       this,

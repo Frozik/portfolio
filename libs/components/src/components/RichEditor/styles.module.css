@@ -358,9 +358,10 @@ dialog > .popover-content {
 .time-picker-units {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 8px 4px;
 }
 
 .time-picker-separator {
@@ -432,10 +433,16 @@ dialog > .popover-content {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   line-height: 1;
-  user-select: none;
+  text-align: center;
+  padding: 0;
+  min-width: 0;
+  appearance: none;
+  caret-color: var(--re-accent);
+  cursor: ns-resize;
+  touch-action: none;
   transition: border-color 0.15s ease;
 
-  &:focus-visible {
+  &:focus {
     border-color: var(--re-accent);
     outline: none;
   }

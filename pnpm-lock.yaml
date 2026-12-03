@@ -153,9 +153,6 @@ catalogs:
     '@types/semver':
       specifier: ^7.8.0
       version: 7.8.0
-    '@types/streamsaver':
-      specifier: ^2.0.5
-      version: 2.0.5
     '@types/ws':
       specifier: ^8.18.1
       version: 8.18.1
@@ -486,9 +483,6 @@ catalogs:
     socket.io-client:
       specifier: ^4.8.4
       version: 4.8.4
-    streamsaver:
-      specifier: ^2.0.6
-      version: 2.0.6
     sudoku-gen:
       specifier: ^1.0.3
       version: 1.0.3
@@ -1187,9 +1181,6 @@ importers:
       rollup-plugin-visualizer:
         specifier: 'catalog:'
         version: 7.1.1(rolldown@1.2.11)(rollup@4.63.1)
-      streamsaver:
-        specifier: 'catalog:'
-        version: 2.0.6
       vite:
         specifier: 'catalog:'
         version: 8.3.1(@types/node@26.6.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.0(supports-color@8.1.1))(sass@1.103.1)(stylus@0.62.0(supports-color@8.1.1))(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
@@ -1977,9 +1968,6 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
-      streamsaver:
-        specifier: 'catalog:'
-        version: 2.0.6
       temporal-polyfill:
         specifier: 'catalog:'
         version: 0.3.2
@@ -1999,9 +1987,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.2
-      '@types/streamsaver':
-        specifier: 'catalog:'
-        version: 2.0.5
       '@webgpu/types':
         specifier: 'catalog:'
         version: 0.1.72
@@ -6003,9 +5988,6 @@ packages:
 
   '@types/stack-utils@2.0.3':
     resolution: {integrity: sha512-9aEbYZ3TbYMznPdcdr3SmIrLXwC/AKZXQeCf9Pgao5CKb8CyHuEX5jzWPTkvregvhRJHcpRO6BFoGW9ycaOkYw==}
-
-  '@types/streamsaver@2.0.5':
-    resolution: {integrity: sha512-93o0zjV8swEhR2YI57h/2ytbJF8bJh7sI9GNB02TLJHdM4fWDxZuChwfWhyD8vt2ub4kw4rsfZ0C0yAUX+3gcg==}
 
   '@types/tough-cookie@4.0.5':
     resolution: {integrity: sha512-/Ad8+nIOV7Rl++6f1BdKxFSMgmoqEoYbHRpPcx3JEfv8VRsQe9Z4mCXeJBzxs7mbHY/XOZZuXlRNfhpVPbs6ZA==}
@@ -11382,9 +11364,6 @@ packages:
 
   stream-parser@0.3.1:
     resolution: {integrity: sha512-bJ/HgKq41nlKvlhccD5kaCr/P+Hu0wPNKPJOH7en+YrJu/9EgqUF+88w5Jb6KNcjOFMhfX4B2asfeAtIGuHObQ==}
-
-  streamsaver@2.0.6:
-    resolution: {integrity: sha512-LK4e7TfCV8HzuM0PKXuVUfKyCB1FtT9L0EGxsFk5Up8njj0bXK8pJM9+Wq2Nya7/jslmCQwRK39LFm55h7NBTw==}
 
   streamx@2.28.1:
     resolution: {integrity: sha512-zEzXb0s5Cds7tqMH6rhZ05lcJydCWiQPEwiNngVqzsxCc962vLY4Uw+mW7od8kDH258k2Uz/JrOkdIAAhSh9VA==}
@@ -17119,8 +17098,6 @@ snapshots:
   '@types/semver@7.8.0': {}
 
   '@types/stack-utils@2.0.3': {}
-
-  '@types/streamsaver@2.0.5': {}
 
   '@types/tough-cookie@4.0.5': {}
 
@@ -23861,8 +23838,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
     optional: true
-
-  streamsaver@2.0.6: {}
 
   streamx@2.28.1:
     dependencies:

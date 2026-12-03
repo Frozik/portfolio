@@ -33,6 +33,8 @@ export const controlsTranslationsEn = {
     resolutionMinutes: 'Minutes',
     resolutionSeconds: 'Seconds',
     resolutionMilliseconds: 'Milliseconds',
+    resolutionMicroseconds: 'Microseconds',
+    resolutionNanoseconds: 'Nanoseconds',
     parseDirection: 'Parse direction',
     futureOnly: 'Future only',
     nearest: 'Nearest',

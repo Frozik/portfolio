@@ -44,6 +44,8 @@ export enum ETimeResolution {
   Minutes = 'minutes',
   Seconds = 'seconds',
   Milliseconds = 'milliseconds',
+  Microseconds = 'microseconds',
+  Nanoseconds = 'nanoseconds',
 }
 
 export enum EDayType {

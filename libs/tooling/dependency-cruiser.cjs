@@ -219,7 +219,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^libs/bug-reporter/src/core/' },
       to: {
-        path: '(^libs/bug-reporter/src/(collectors|capture|archive|delivery|reporter|react|theme|testing)/|/node_modules/(react|react-dom|client-zip|streamsaver|web-vitals|fix-webm-duration)(/|$))',
+        path: '(^libs/bug-reporter/src/(collectors|capture|archive|delivery|reporter|react|theme|testing)/|/node_modules/(react|react-dom|client-zip|web-vitals|fix-webm-duration)(/|$))',
       },
     },
     {

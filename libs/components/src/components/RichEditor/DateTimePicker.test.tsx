@@ -1,3 +1,4 @@
+import { ETimeResolution } from '@frozik/utils/date/constants';
 import type { DateTimeParseResult, IParseContext } from '@frozik/utils/date/fuzzy/types';
 import { act, fireEvent, render } from '@testing-library/react';
 import { isNil } from 'lodash-es';
@@ -28,6 +29,13 @@ function parseIsoDate(text: string): DateTimeParseResult {
   }
 }
 
+function parseIsoDateTime(text: string): DateTimeParseResult {
+  return {
+    success: true,
+    value: Temporal.PlainDateTime.from(text).toZonedDateTime(TIME_ZONE),
+  };
+}
+
 function parseWithContext(text: string, _context: IParseContext): DateTimeParseResult {
   return parseIsoDate(text);
 }
@@ -37,11 +45,13 @@ function ControlledPicker({
   onValueChange,
   disabled = false,
   nativePicker,
+  timeResolution,
 }: {
   readonly initial: Temporal.ZonedDateTime | undefined;
   readonly onValueChange: (value: Temporal.ZonedDateTime | undefined) => void;
   readonly disabled?: boolean;
   readonly nativePicker?: 'auto' | 'always' | 'never';
+  readonly timeResolution?: ETimeResolution;
 }) {
   const [value, setValue] = useState(initial);
   const handleChange = (next: Temporal.ZonedDateTime | undefined) => {
@@ -58,6 +68,7 @@ function ControlledPicker({
       today={TODAY}
       disabled={disabled}
       nativePicker={nativePicker}
+      timeResolution={timeResolution}
     />
   );
 }
@@ -97,6 +108,23 @@ function selectAll(editor: HTMLElement) {
   return { start: 0, end: (editor.textContent ?? '').length };
 }
 
+/** A keystroke in a text field with the caret at its end, as the browser reports it. */
+function typeDigit(digit: string): void {
+  const input = document.activeElement;
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('no text field has the keyboard');
+  }
+  fireEvent.change(input, { target: { value: `${input.value}${digit}` } });
+}
+
+function eraseDigit(): void {
+  const input = document.activeElement;
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('no text field has the keyboard');
+  }
+  fireEvent.change(input, { target: { value: input.value.slice(0, -1) } });
+}
+
 function letTimePass(milliseconds: number): void {
   act(() => {
     vi.advanceTimersByTime(milliseconds);
@@ -123,6 +151,38 @@ describe('DateTimePicker', () => {
     expect(onValueChange.mock.calls[0][0]?.toPlainDate().toString()).toBe('2026-01-02');
     expect(editor.textContent).toBe('2026-01-02');
   });
+
+  it.each<[string, ETimeResolution | undefined, boolean, string]>([
+    ['minutes', undefined, true, '2026-01-02T10:15:00'],
+    ['seconds', ETimeResolution.Seconds, true, '2026-01-02T10:15:59'],
+    ['milliseconds', ETimeResolution.Milliseconds, true, '2026-01-02T10:15:59.999'],
+    ['microseconds', ETimeResolution.Microseconds, true, '2026-01-02T10:15:59.999999'],
+    ['nanoseconds', ETimeResolution.Nanoseconds, true, '2026-01-02T10:15:59.999999999'],
+    ['the day, without a time', undefined, false, '2026-01-02T00:00:00'],
+  ])(
+    'cuts what is typed down to %s, the finest the picker shows, without rounding up',
+    (_resolution, timeResolution, showTime, expected) => {
+      const onValueChange = vi.fn();
+      const { container } = render(
+        <DateTimePicker
+          value={undefined}
+          onValueChange={onValueChange}
+          timeZone={TIME_ZONE}
+          getNow={getNow}
+          onParseInput={parseIsoDateTime}
+          today={TODAY}
+          showTime={showTime}
+          timeResolution={timeResolution}
+        />
+      );
+      const editor = editorOf(container);
+
+      typeInto(editor, { data: '2026-01-02T10:15:59.999999999', selection: { start: 0, end: 0 } });
+      blurEditor(editor);
+
+      expect(onValueChange.mock.calls[0][0]?.toPlainDateTime().toString()).toBe(expected);
+    }
+  );
 
   it('Enter emits the parsed value exactly once', () => {
     const onValueChange = vi.fn();
@@ -464,6 +524,218 @@ describe('DateTimePicker', () => {
 
     fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
     expect(document.activeElement?.textContent).toBe('after');
+  });
+
+  it('steps the nanoseconds of the time when the resolution reaches them, and shows them in the field', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <ControlledPicker
+        initial={undefined}
+        onValueChange={onValueChange}
+        timeResolution={ETimeResolution.Nanoseconds}
+      />
+    );
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    const units = [...document.querySelectorAll('[role="spinbutton"]')].map(unit =>
+      unit.getAttribute('aria-valuemax')
+    );
+    for (const _unit of units.slice(1)) {
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
+    }
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowUp' });
+
+    expect(units).toEqual(['23', '59', '59', '999', '999', '999']);
+    expect(onValueChange.mock.lastCall?.[0]?.toPlainTime().toString()).toBe('00:00:00.000000001');
+    expect(editor.textContent).toBe('2026-03-10 00:00:00.000000001');
+  });
+
+  it('takes digits typed into a spinner and hands the keyboard on once a unit is full', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <ControlledPicker initial={undefined} onValueChange={onValueChange} />
+    );
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+
+    typeDigit('1');
+    typeDigit('5');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Minutes');
+    typeDigit('7');
+
+    expect(onValueChange.mock.lastCall?.[0]?.toPlainTime().toString()).toBe('15:07:00');
+  });
+
+  it('replaces the value with the first digit typed and lets Backspace take digits back', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <ControlledPicker
+        initial={undefined}
+        onValueChange={onValueChange}
+        timeResolution={ETimeResolution.Milliseconds}
+      />
+    );
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    for (const _unit of ['minute', 'second', 'millisecond']) {
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
+    }
+    const milliseconds = document.activeElement as HTMLInputElement;
+
+    typeDigit('4');
+    typeDigit('2');
+    expect(milliseconds.value).toBe('42');
+    eraseDigit();
+    expect(milliseconds.value).toBe('4');
+    expect(onValueChange.mock.lastCall?.[0]?.toPlainTime().millisecond).toBe(4);
+  });
+
+  it('lets the arrows move the caret and crosses to the neighbouring unit only from its edge', () => {
+    const { container } = render(<ControlledPicker initial={undefined} onValueChange={vi.fn()} />);
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    const hours = document.activeElement as HTMLInputElement;
+    typeDigit('1');
+    typeDigit('5');
+    hours.focus();
+
+    hours.setSelectionRange(1, 1);
+    expect(fireEvent.keyDown(hours, { key: 'ArrowRight' })).toBe(true);
+    expect(document.activeElement).toBe(hours);
+
+    hours.setSelectionRange(2, 2);
+    fireEvent.keyDown(hours, { key: 'ArrowRight' });
+    const minutes = document.activeElement as HTMLInputElement;
+    expect(minutes.getAttribute('aria-label')).toBe('Minutes');
+    expect(minutes.selectionStart).toBe(0);
+
+    fireEvent.keyDown(minutes, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(hours);
+    expect(hours.selectionStart).toBe(2);
+  });
+
+  it('overtypes the digit after the caret and stays in the unit while the caret is inside it', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <ControlledPicker initial={undefined} onValueChange={onValueChange} />
+    );
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    const hours = document.activeElement as HTMLInputElement;
+
+    hours.setSelectionRange(0, 0);
+    fireEvent.change(hours, { target: { value: '100', selectionStart: 1, selectionEnd: 1 } });
+
+    expect(onValueChange.mock.lastCall?.[0]?.toPlainTime().hour).toBe(10);
+    expect(document.activeElement).toBe(hours);
+    expect(hours.selectionStart).toBe(1);
+  });
+
+  it('empties a unit at zero while it has the keyboard and shows its zeros again once left untouched', () => {
+    const { container } = render(<ControlledPicker initial={undefined} onValueChange={vi.fn()} />);
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    const hours = document.activeElement as HTMLInputElement;
+    expect(hours.value).toBe('');
+
+    fireEvent.keyDown(hours, { key: 'Enter' });
+    const minutes = document.activeElement as HTMLInputElement;
+    expect(minutes.value).toBe('');
+    expect(hours.value).toBe('00');
+  });
+
+  it('keeps a unit that is not zero as it is when it takes the keyboard', () => {
+    const { container } = render(<ControlledPicker initial={undefined} onValueChange={vi.fn()} />);
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    typeDigit('1');
+    typeDigit('5');
+
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' });
+
+    expect((document.activeElement as HTMLInputElement).value).toBe('15');
+  });
+
+  it('Tab moves the keyboard to the next unit of the time and out of the picker from the last one', () => {
+    const { container } = render(
+      <>
+        <ControlledPicker
+          initial={undefined}
+          onValueChange={vi.fn()}
+          timeResolution={ETimeResolution.Seconds}
+        />
+        <button type="button">after</button>
+      </>
+    );
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Minutes');
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Seconds');
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Minutes');
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+    expect(document.activeElement?.textContent).toBe('after');
+  });
+
+  it('Enter moves the keyboard to the next unit of the time, and from the last back to the first', () => {
+    const { container } = render(<ControlledPicker initial={undefined} onValueChange={vi.fn()} />);
+    const editor = editorOf(container);
+    focusEditor(editor);
+    fireEvent.keyDown(editor, { key: 'Tab' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' });
+
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Minutes');
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Hours');
+  });
+
+  it('steps a spinner dragged up and takes a press that does not move for a tap that focuses it', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <ControlledPicker
+        initial={undefined}
+        onValueChange={onValueChange}
+        timeResolution={ETimeResolution.Milliseconds}
+      />
+    );
+    focusEditor(editorOf(container));
+    const milliseconds = document.querySelector<HTMLElement>(
+      '[role="spinbutton"][aria-valuemax="999"]'
+    );
+    if (isNil(milliseconds)) {
+      throw new Error('no millisecond spinner rendered');
+    }
+
+    fireEvent.pointerDown(milliseconds, { pointerId: 1, button: 0, clientY: 100 });
+    fireEvent.pointerMove(milliseconds, { pointerId: 1, clientY: 60 });
+    fireEvent.pointerUp(milliseconds, { pointerId: 1, clientY: 60 });
+    expect(onValueChange.mock.lastCall?.[0]?.toPlainTime().millisecond).toBeGreaterThan(0);
+    expect(document.activeElement).not.toBe(milliseconds);
+
+    fireEvent.pointerDown(milliseconds, { pointerId: 1, button: 0, clientY: 100 });
+    fireEvent.pointerUp(milliseconds, { pointerId: 1, clientY: 101 });
+    expect(document.activeElement).toBe(milliseconds);
   });
 
   it('Escape inside the popup returns the keyboard to the field', () => {

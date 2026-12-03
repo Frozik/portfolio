@@ -15,7 +15,6 @@ import { PlotPanel } from './plot/PlotPanel';
 import { TransportIntro } from './TransportIntro';
 
 const COMMUNICATION_URL = import.meta.env.VITE_COMMUNICATION_URL ?? 'http://localhost:4445';
-const STREAM_SAVER_MITM = `${import.meta.env.BASE_URL}stream-saver/mitm.html`;
 
 /** The composition root: one transport for every service, built here and nowhere else. */
 function createStore(): TransportStore {
@@ -24,7 +23,7 @@ function createStore(): TransportStore {
     link: transport,
     plotClient: createConnectPlotClient(transport),
     fileEcho: createFileEcho(transport),
-    openSink: createFileSinkOpener(STREAM_SAVER_MITM),
+    openSink: createFileSinkOpener(),
     clock: {
       now: () => performance.now(),
       every: (ms, callback) => {

@@ -30,6 +30,9 @@ export function both(...tests: readonly NumberTest[]): NumberTest {
 export const isWrittenAfterAnOffset: NumberTest = ({ position }, { tokens }) =>
   tokens.slice(0, position).some(token => token.kind === ETokenKind.Offset);
 
+export const isFollowedByAFraction: NumberTest = ({ position }, { tokens }) =>
+  tokens[position + 1]?.kind === ETokenKind.Fraction;
+
 export const isFullYear: NumberTest = ({ token }) => token.value >= FIRST_FULL_YEAR;
 
 /**

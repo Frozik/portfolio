@@ -4,7 +4,7 @@ import { Temporal } from 'temporal-polyfill';
 import {
   HOURS_PER_DAY,
   MINUTES_PER_HOUR,
-  MS_PER_SECOND,
+  NANOS_PER_SECOND,
   SECONDS_PER_MINUTE,
 } from '../../constants';
 import { EMeridiem } from '../lexer/token';
@@ -13,6 +13,8 @@ import type { SlotValues } from '../slot';
 import { ESlot, TIME_SLOTS } from '../slot';
 
 const MIDNIGHT = new Temporal.PlainTime();
+/** A fraction stands after whichever of them was written last: "10.123" leaves the minute and the second untold. */
+const UNITS_IN_ORDER: readonly ESlot[] = [ESlot.Hour, ESlot.Minute, ESlot.Second];
 
 function isBelow(value: number, limit: number): boolean {
   return isWithin(value, 0, limit - 1);
@@ -42,23 +44,25 @@ function plainTimeOf(
   hour: number | undefined,
   minute = 0,
   second = 0,
-  millisecond = 0
+  fraction = 0
 ): Temporal.PlainTime | undefined {
   const isOnTheClock =
     !isNil(hour) &&
     isBelow(hour, HOURS_PER_DAY) &&
     isBelow(minute, MINUTES_PER_HOUR) &&
     isBelow(second, SECONDS_PER_MINUTE) &&
-    isBelow(millisecond, MS_PER_SECOND);
+    isBelow(fraction, NANOS_PER_SECOND);
 
-  return isOnTheClock ? new Temporal.PlainTime(hour, minute, second, millisecond) : undefined;
+  return isOnTheClock
+    ? new Temporal.PlainTime(hour, minute, second).add({ nanoseconds: fraction })
+    : undefined;
 }
 
 /** Seconds without minutes, minutes without an hour. */
 function hasGap(values: SlotValues): boolean {
-  const lastKnown = TIME_SLOTS.findLastIndex(slot => !isNil(values[slot]));
+  const lastKnown = UNITS_IN_ORDER.findLastIndex(slot => !isNil(values[slot]));
 
-  return TIME_SLOTS.slice(0, lastKnown).some(slot => isNil(values[slot]));
+  return UNITS_IN_ORDER.slice(0, lastKnown).some(slot => isNil(values[slot]));
 }
 
 /**
@@ -81,6 +85,6 @@ export function timeOfDay(values: SlotValues, half: IHalfOfDay): Temporal.PlainT
     isNil(hour) ? undefined : hourOfDay(hour, half),
     values[ESlot.Minute],
     values[ESlot.Second],
-    values[ESlot.Millisecond]
+    values[ESlot.Fraction]
   );
 }

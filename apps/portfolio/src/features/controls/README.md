@@ -28,7 +28,13 @@ shared library.
   (`Q1 2025`), ordinals (`15th`, `the 1st`, `1st of january`),
   dates (`2025-01-15`, `15/03/2025`, `10nov`, `jan 15 25`),
   time (`13:00`, `10 30`, `9am`, `9 pm`, `9 p.m.`, `9.30pm`, `5:30pm`,
-  `9:30:45.123`, in another zone `14:30Z`, `14:30 +0200`), numbers
+  `9:30:45.123`, down to the nanosecond `9:30:45.123456789`; a fraction
+  stands after whichever unit was written last — `10:00.123` leaves out the
+  second, `10.123` the minute and the second — and outside the seconds it
+  is told apart from a date by its length (`10.12` is still 10 December,
+  `10.12345678` a fraction); in another zone `14:30Z`,
+  `14:30 +0200`), `now` beside a time names only the day (`now 13:00`,
+  `now 10.123`), numbers
   with nothing but spaces between them, read by how many there are and by
   what each can be (`15 06 27 10 30`; `8 30 15 06 27` is 30 August, because
   30 is no month), and combined, the
@@ -80,10 +86,33 @@ shared library.
 - Always six weeks in the grid, so the popup keeps its size between months;
   36 px day targets (40 px on touch), today marked with the site's corner
   brackets, the selected day with a solid accent fill, weekends tinted
-- Time picker with hour/minute/second/millisecond controls — hold-to-repeat
-  (5 steps/second on long press)
+- Time picker with hour, minute, second, millisecond, microsecond and
+  nanosecond controls (as many as the resolution asks for) — hold-to-repeat
+  on the chevrons (5 steps/second on long press); each value is a text field
+  with its caret after the value — a value at zero is entered empty, ready for
+  the digits, and shows its zeros again when left untouched; a digit typed at
+  the end of a full value
+  starts it anew, inside it overtypes the digit after the caret (`1` `5` fills
+  the hours and moves on, `7` fills the minutes at once, too large a number
+  stops at the unit's last value); the unit hands the keyboard on only when
+  the caret reaches its end. Left and right move the caret as in any text
+  field and cross to the neighbouring unit from its edge — left from the start
+  lands at the end of the previous one, right from the end at the start of
+  the next. Backspace takes a digit back, Enter moves to the next unit and
+  from the last to the first, Tab and Shift+Tab move to the next and the
+  previous unit and leave the picker past the last or the first, Escape
+  returns to the date field; pressing on a
+  value and dragging up or
+  down scrubs it — the faster the drag, the more each pixel is worth, up to
+  about a tenth of the dial per step, so a flick crosses the 0–999 of the
+  milli-, micro- and nanoseconds in a moment while a slow drag still steps one
+  at a time; a press that does not move focuses the value for typing
 - Configurable arrow key step (minute, hour, day, week) and time resolution
-  (minutes, seconds, milliseconds)
+  (minutes, seconds, milliseconds, microseconds, nanoseconds); the field
+  shows the time down to its last non-zero unit, the nanosecond included.
+  Whatever comes in — typed, stepped, picked natively — is cut to the time
+  precision, never rounded up (`10:15:59.999` at minutes is 10:15), and a
+  coarser precision cuts the value already chosen
 - Parse direction toggle: future-only vs nearest match
 - Weekend highlighting in calendar grid
 

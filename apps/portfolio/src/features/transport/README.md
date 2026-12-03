@@ -119,8 +119,9 @@ back all agree. The summary also says the most bytes the server's handler
 held at once. Finished echoes stay in a list, newest first, each with the
 protocol it ran on and its speed, so the same file can be sent over HTTP/3 and
 then over the forced WebSocket and the two compared. Where the browser can only save by holding the whole file in
-memory (no File System Access, no service worker for StreamSaver) the echo is
-refused rather than buffered.
+memory (no File System Access, and no service worker controlling the page —
+a first visit, or WebKit, which is left out of worker-streamed downloads) the
+echo is refused rather than buffered.
 
 **Limits.** The server sets them and the page reads them: files up to 1 GB,
 4 GB an hour and two echoes at a time per address, sixteen in all, 25 MB/s per

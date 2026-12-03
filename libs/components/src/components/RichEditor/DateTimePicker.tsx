@@ -3,6 +3,7 @@ import type { EDayOfWeek, EDayType } from '@frozik/utils/date/constants';
 import { EDateTimeStep, ETimeResolution } from '@frozik/utils/date/constants';
 import type { DateTimeParseResult, IParseContext } from '@frozik/utils/date/fuzzy/types';
 import { stepDateTime } from '@frozik/utils/date/stepDateTime';
+import { truncatedTo } from '@frozik/utils/date/time-resolution';
 import { isValidTimeZoneId } from '@frozik/utils/date/time-zone';
 import * as Popover from '@radix-ui/react-popover';
 import { isNil } from 'lodash-es';
@@ -140,9 +141,14 @@ export const DateTimePicker = memo(
     // Invalid text stays visible after blur so the typo can be fixed.
     const displayText = focused || !isNil(error) ? inputText : formattedValue;
 
+    const resolution = timeResolution ?? ETimeResolution.Minutes;
+
     // Commits emit only changes: leaving an untouched field must not re-emit its value.
     const commitValue = useEventCallback((next: Temporal.ZonedDateTime): Temporal.ZonedDateTime => {
-      const clamped = clampToDateRange(next, { minDate, maxDate });
+      const clamped = clampToDateRange(truncatedTo(next, resolution, showTime), {
+        minDate,
+        maxDate,
+      });
       setError(undefined);
       if (isNil(value) || Temporal.ZonedDateTime.compare(clamped, value) !== 0) {
         onValueChange?.(clamped);
@@ -252,7 +258,6 @@ export const DateTimePicker = memo(
     });
 
     const inputType = nativeInputType(showTime);
-    const resolution = timeResolution ?? ETimeResolution.Minutes;
     const showsNativePicker =
       !disabled && (nativePicker === 'always' || (nativePicker === 'auto' && isCoarsePointer));
 

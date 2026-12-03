@@ -1,5 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
+import { NANOS_PER_MICROSECOND, NANOS_PER_MILLISECOND } from '../../constants';
+
 import { assertNever } from '../../../assert/assertNever';
 import type { Token, TokenOf } from '../lexer/token';
 import { EDateKeyword, EDirection, EEdge, EPeriod, ETokenKind } from '../lexer/token';
@@ -26,7 +28,10 @@ export function timeValues(time: Temporal.PlainTime): SlotValues {
     [ESlot.Hour]: time.hour,
     [ESlot.Minute]: time.minute,
     [ESlot.Second]: time.second,
-    [ESlot.Millisecond]: time.millisecond,
+    [ESlot.Fraction]:
+      time.millisecond * NANOS_PER_MILLISECOND +
+      time.microsecond * NANOS_PER_MICROSECOND +
+      time.nanosecond,
   };
 }
 
@@ -102,15 +107,17 @@ export function valuesStatedBy(token: Token, now: Temporal.ZonedDateTime): SlotV
         [ESlot.Hour]: token.hour,
         [ESlot.Minute]: 0,
         [ESlot.Second]: 0,
-        [ESlot.Millisecond]: 0,
+        [ESlot.Fraction]: 0,
       };
     case ETokenKind.ClockTime:
       return {
         [ESlot.Hour]: token.hour,
         [ESlot.Minute]: token.minute,
         [ESlot.Second]: token.second,
-        [ESlot.Millisecond]: token.millisecond,
+        [ESlot.Fraction]: token.fraction,
       };
+    case ETokenKind.Fraction:
+      return { [ESlot.Fraction]: token.fraction };
     case ETokenKind.Number:
     case ETokenKind.Offset:
     case ETokenKind.Meridiem:

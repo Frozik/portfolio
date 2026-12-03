@@ -33,7 +33,7 @@ const PAST_LAST_MONTH = MONTHS_IN_YEAR + 1;
 /** What a bare number can be, judged by its size alone; the first row it reaches applies. */
 const MAGNITUDES: readonly IMagnitude[] = [
   { from: FOUR_DIGITS, weights: { [ESlot.Year]: CERTAIN } },
-  { from: THREE_DIGITS, weights: { [ESlot.Millisecond]: CERTAIN } },
+  { from: THREE_DIGITS, weights: { [ESlot.Fraction]: CERTAIN } },
   { from: PAST_LAST_MINUTE, weights: { [ESlot.Year]: VERY_LIKELY } },
   {
     from: PAST_LAST_DAY,

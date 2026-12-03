@@ -23,13 +23,16 @@ export function fileSinkTypeOf(file: {
   };
 }
 
-/** The echo never buffers a whole file, so the in-memory download is not offered. */
-export function createFileSinkOpener(streamSaverMitmUrl: string): FileSinkOpener {
+/**
+ * The echo never buffers a whole file, so the in-memory download is not
+ * offered; the portfolio's service worker streams the download instead.
+ */
+export function createFileSinkOpener(): FileSinkOpener {
   return file =>
     openFileSink({
       name: file.name,
       type: fileSinkTypeOf(file),
-      streamSaverMitmUrl,
+      serviceWorkerDownloads: true,
       allowBuffered: false,
     });
 }

@@ -67,12 +67,12 @@ export const transportTranslationsRu: TranslationOf<typeof transportTranslations
     speed: 'Скорость',
     strategy: {
       'file-system-access': 'сохранение через диалог файла',
-      'stream-saver': 'сохранение потоковой загрузкой',
+      'service-worker-download': 'сохранение потоковой загрузкой',
       'blob-download': 'сохранение загрузкой',
     },
     tooLarge: (size: string, limit: string) => `Файл весит ${size}, а предел — ${limit}.`,
     noStreamingSave:
-      'Этот браузер умеет сохранить файл, только целиком держа его в памяти, а эхо так не делает. Попробуйте браузер на Chromium или разрешите service worker.',
+      'Этот браузер умеет сохранить файл, только целиком держа его в памяти, а эхо так не делает. Попробуйте Chromium или Firefox либо перезагрузите страницу, чтобы её подхватил service worker.',
     cancelled: 'Отменено.',
     results: 'Завершённые прогоны',
     columns: {

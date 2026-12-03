@@ -1,5 +1,6 @@
 import { isNil } from 'lodash-es';
 
+import { nanosecondsOf } from '../lexer/fraction';
 import type { ICandidate } from '../scoring/scoreboard';
 import { closed, isPossible } from '../scoring/weights';
 import type { SlotValues } from '../slot';
@@ -28,8 +29,16 @@ function strongestClaim(candidates: readonly ICandidate[]): IClaim | undefined {
     );
 }
 
-function valueOf({ candidate, slot }: IClaim): number {
-  return slot === ESlot.Year ? toFullYear(candidate.token.value) : candidate.token.value;
+/** "10 30 45 900": a loose number in the fraction's seat is its leading digits, thousandths of the second. */
+function valueOf({ candidate: { token }, slot }: IClaim): number {
+  switch (slot) {
+    case ESlot.Year:
+      return toFullYear(token.value);
+    case ESlot.Fraction:
+      return nanosecondsOf(String(token.value));
+    default:
+      return token.value;
+  }
 }
 
 /**

@@ -44,6 +44,6 @@ export const bugReporterDemoTranslationsEn = {
     archive:
       'The zip holds report.md and report.json, console.txt, screenshots with their marks baked in and the recording — each section can be left out before download.',
     delivery:
-      'Chromium saves through the native file dialog, Firefox and Safari stream through StreamSaver, anything else buffers a download.',
+      'Chromium saves through the native file dialog, Firefox streams the download through the site’s service worker, Safari and anything else buffer it.',
   },
 };

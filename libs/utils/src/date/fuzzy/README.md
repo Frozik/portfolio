@@ -22,8 +22,10 @@ around a table only walks it.
 
 ## The slots
 
-A moment has seven slots: year, month, day, hour, minute, second, millisecond
-(`slot.ts`). Parsing is filling them. A word fills its slots for certain — `jan`
+A moment has seven slots: year, month, day, hour, minute, second and the
+fraction of the second, held in nanoseconds (`slot.ts`), so a time is read down
+to the nanosecond `Temporal` keeps: `.5`, `.500` and `.500000000` are the same
+fraction. Parsing is filling them. A word fills its slots for certain — `jan`
 is the month, `13:00` the hour and the minute. A bare number is ambiguous —
 `10` may be a day, a month, an hour — and the two upper layers exist to decide it.
 
@@ -35,11 +37,22 @@ is the month, `13:00` the hour and the minute. A bare number is ambiguous —
 | | `decimals.ts` | The scanner cuts `1.5h` at the dot, as it must cut `15.03`. A fraction that runs into a unit is joined back: `1.5h`, `1,5 hours`. |
 | Scan | `scanner.ts` | A finite-state machine as a table: state × character class → transition. It cuts the text into lexemes and remembers the separator (`-` `/` `.`) each one was joined by. A clock time is one lexeme, and so is a signed offset. |
 | Classify | `vocabulary.ts` | Words: months, weekdays, keywords, the edges of periods, units, time zones, and the fillers `at` `on` `of` `the`. |
-| | `shapes.ts` | Patterns tried in order: `9:30`, `+3d`, `1h30min`, `15th`, `1q25`, `10nov`, `+0200`. |
-| Merge | `phrases.ts` | Neighbouring tokens that mean one thing: `in 3 days`, `next fri`, `end of next month`, `day after tomorrow`, `p.m.`. The fillers are dropped after that. |
+| | `shapes.ts` | Patterns tried in order: `9:30`, `9:30:45.123456789`, `10:00.123`, `+3d`, `1h30min`, `15th`, `1q25`, `10nov`, `+0200`. |
+| Merge | `phrases.ts` | Neighbouring tokens that mean one thing: `in 3 days`, `next fri`, `end of next month`, `day after tomorrow`, `p.m.`, `10.123`. The fillers are dropped after that. |
 
 A token is a discriminated union (`token.ts`): every kind carries its own
 fields, so nothing downstream parses a string again.
+
+### Fractions of a second
+
+A fraction stands after whichever unit was written last, and the units after
+that unit are zero: `10:00:05.123` and `10:00.123` (the second left out) and
+`10.123` (the minute and the second left out). After the seconds it may have
+any number of digits; the first nine count and the rest are dropped. Elsewhere it is told apart by its length:
+after the minutes it needs three digits at least, since `10:30.5` may as well
+be minutes and seconds; after a bare number it may have any length but those
+of a month or a year — `10.12` is the 10th of December, `10.2026` October 2026,
+while `10.123` and `10.12345678` can be no date at all.
 
 Every row of `shapes.ts` and `phrases.ts` carries examples of what it reads.
 They are not comments: the tests read each example and check that it is the
@@ -100,6 +113,8 @@ at the trail `scoreCandidates(tokenize('15 jan 27'))` returns.
    A part of the day (`evening`, `tonight`) gives its usual hour when no time
    is told, and the half of the day when an hour of the dial is: `tonight at
    9` is 21:00.
+   "Now" is this very moment only alone (`now`, `now +2h`); beside a time it
+   names the day: `now 13:00`, `now 10.123`.
    A weekday is a statement only alone (`fri`). Beside a date told some other
    way it confirms the date (`wed 15 jan 2025`) or, while the date still
    recurs, keeps the occurrences that fall on it (`fri 13th`).

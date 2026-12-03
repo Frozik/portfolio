@@ -46,6 +46,6 @@ export const bugReporterDemoTranslationsRu: typeof bugReporterDemoTranslationsEn
     archive:
       'В zip лежат report.md и report.json, console.txt, скриншоты с впечатанной разметкой и запись — любую секцию можно исключить перед скачиванием.',
     delivery:
-      'Chromium сохраняет через системный диалог, Firefox и Safari — потоком через StreamSaver, остальные — буферизованной загрузкой.',
+      'Chromium сохраняет через системный диалог, Firefox — потоком через service worker сайта, Safari и остальные — буферизованной загрузкой.',
   },
 };

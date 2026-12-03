@@ -1,4 +1,6 @@
 import { assertNever } from '@frozik/utils/assert/assertNever';
+import { DownloadStreams } from '@frozik/utils/file-sink/download-streams';
+import { isNil } from 'lodash-es';
 import { clientsClaim } from 'workbox-core';
 import {
   cleanupOutdatedCaches,
@@ -43,11 +45,16 @@ registerRoute(
   ({ url }) => url.pathname.startsWith(`${BASE}assets/`),
   new CacheFirst({ cacheName: HASHED_ASSETS_CACHE, matchOptions: { ignoreVary: true } })
 );
+const downloadStreams = new DownloadStreams(self.registration.scope);
+// Registered before the navigation route: a download is a navigation of its frame, and the shell must not answer it.
+registerRoute(
+  ({ url }) => downloadStreams.matches(url),
+  ({ url }) => Promise.resolve(downloadStreams.respond(url))
+);
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL(`${BASE}index.html`), {
     allowlist: [new RegExp(`^${BASE}`)],
-    // StreamSaver's `mitm.html` is loaded before its own worker exists; answering it with the shell would break every streamed download.
-    denylist: [/\.pdf$/, /\/stream-saver\//],
+    denylist: [/\.pdf$/],
   })
 );
 
@@ -97,6 +104,11 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  const download = downloadStreams.accept(event.data);
+  if (!isNil(download)) {
+    event.waitUntil(download);
+    return;
+  }
   if (!isOfflinePackRequest(event.data)) {
     return;
   }

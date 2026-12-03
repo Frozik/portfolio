@@ -3,6 +3,7 @@ import { isEmpty, isNil } from 'lodash-es';
 import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../../constants';
 import { LONGEST_MONTH, isWithin } from '../limits';
 import { toFullYear } from '../year';
+import { nanosecondsOf } from './fraction';
 import type { Meaning } from './token';
 import { ETokenKind } from './token';
 import { MERIDIEMS, UNIT_SUFFIXES, UTC, WORDS } from './vocabulary';
@@ -14,7 +15,6 @@ export interface IShape {
   readonly read: (...parts: string[]) => readonly Meaning[] | undefined;
 }
 
-const MILLISECOND_DIGITS = 3;
 const UTC_DESIGNATOR = 'z';
 const ZONE_OFFSET = /^([+-])(\d{2}):?(\d{2})$/;
 const OFFSET_PART = /(\d+(?:\.\d+)?)(min|sec|[smhdwy])/g;
@@ -31,9 +31,8 @@ function numberOf(digits: string): Meaning {
   return { kind: ETokenKind.Number, value: Number(digits) };
 }
 
-/** A fraction finer than a millisecond is cut, not rounded: the moment must not move forward. */
-function millisecondsOf(fraction: string): number {
-  return Number(fraction.slice(0, MILLISECOND_DIGITS).padEnd(MILLISECOND_DIGITS, '0'));
+function fractionOf(digits: string | undefined): number | undefined {
+  return isNil(digits) ? undefined : nanosecondsOf(digits);
 }
 
 function meridiemOf(suffix: string | undefined): readonly Meaning[] {
@@ -90,9 +89,31 @@ function wordGluedToNumber(word: string, allowed: ReadonlySet<ETokenKind>): Mean
 /** Tried top to bottom on a lower-cased lexeme; the first shape that reads it wins. */
 export const SHAPES: readonly IShape[] = [
   {
-    examples: ['9:30', '9:30:45.123', '5:30pm', '14:30:00z', '14:30+02:00', '14:30-0500', '10:30.'],
-    pattern: /^(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,9}))?)?(am|pm)?(z|[+-]\d{2}:?\d{2})?\.?$/,
-    read: (hour, minute, second?: string, fraction?: string, meridiem?: string, zone?: string) => {
+    examples: [
+      '9:30',
+      '9:30:45.123',
+      '9:30:45.123456789',
+      '10:00.123',
+      '10:00.123456',
+      '5:30pm',
+      '14:30:00z',
+      '14:30+02:00',
+      '14:30-0500',
+      '10:30.',
+    ],
+    // Seconds take a fraction of any length; straight after the minutes it needs three digits at
+    // least, or "10:30.5" could as well be minutes and seconds.
+    pattern:
+      /^(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?|\.(\d{3,}))?(am|pm)?(z|[+-]\d{2}:?\d{2})?\.?$/,
+    read: (
+      hour,
+      minute,
+      second?: string,
+      secondFraction?: string,
+      minuteFraction?: string,
+      meridiem?: string,
+      zone?: string
+    ) => {
       const zoneOffset = zoneOf(zone);
       if (isNil(zoneOffset)) {
         return undefined;
@@ -103,7 +124,7 @@ export const SHAPES: readonly IShape[] = [
           hour: Number(hour),
           minute: Number(minute),
           second: isNil(second) ? undefined : Number(second),
-          millisecond: isNil(fraction) ? undefined : millisecondsOf(fraction),
+          fraction: fractionOf(secondFraction ?? minuteFraction),
         },
         ...meridiemOf(meridiem),
         ...zoneOffset,

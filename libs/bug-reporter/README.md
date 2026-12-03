@@ -18,7 +18,7 @@ src/
   collectors/  console, errors, breadcrumbs, network, performance (LoAF, web-vitals), frame timing, environment, GPU
   capture/     tab capture session, screenshot frame, MediaRecorder, masking, click marks, annotation rasteriser
   archive/     the zip stream (client-zip, stored entries)
-  delivery/    File System Access, StreamSaver, Blob download — picked at runtime
+  delivery/    File System Access, service-worker download, Blob download — picked at runtime
   reporter/    the BugReporter state machine and createBugReporter(), the composition root
   react/       BugReporterWidget and the translations
   theme/       bug-reporter.css — masking rules and the widget
@@ -35,7 +35,7 @@ import { BugReporterWidget } from '@frozik/bug-reporter/react/BugReporterWidget'
 // At application start, so the history begins before the bug.
 const reporter = createBugReporter({
   appRoot: document.getElementById('root'),
-  streamSaverMitmUrl: '/stream-saver/mitm.html',
+  serviceWorkerDownloads: true,
 });
 
 <BugReporterWidget reporter={reporter} locale="en" />;
@@ -96,11 +96,11 @@ strings.
 ## Saving
 
 `createReportSink` picks, in order: `showSaveFilePicker` (Chromium: the
-archive streams into the chosen file), StreamSaver (a service worker turns
-the stream into a download; needs `streamSaverMitmUrl` pointing at a
-same-origin copy of the library's `mitm.html` with `sw.js` beside it, at a
-path no other service worker's navigation handling claims), and a Blob
-behind a download link everywhere else. The zip is stored, not deflated:
+archive streams into the chosen file), a download streamed by the page's
+own service worker (`serviceWorkerDownloads: true` promises that the worker
+runs `DownloadStreams` from `@frozik/utils/file-sink/download-streams`, ahead
+of its navigation route; used once the worker controls the page, never on
+WebKit), and a Blob behind a download link everywhere else. The zip is stored, not deflated:
 the video and PNGs are already compressed and the text is small.
 
 ## Browser support
@@ -114,6 +114,6 @@ diagnostics and the comment, and says so.
 ## Options
 
 `createBugReporter({ appRoot, maxRecordingMs, videoBitsPerSecond,
-maxFrameRate, countdownSeconds, streamSaverMitmUrl, limits, now })`; every
+maxFrameRate, countdownSeconds, serviceWorkerDownloads, limits, now })`; every
 field has a default. `BugReporterWidget` takes `locale` (`en`, `ru`) or a
 `translations` object, and `shortcut` (Ctrl/⌘ + Shift + B, on by default).

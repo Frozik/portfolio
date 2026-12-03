@@ -15,9 +15,9 @@ describe('plausibilityOf', () => {
     expect(plausibilityOf(2025)[ESlot.Year]).toBe(CERTAIN);
   });
 
-  it('takes a number of three digits for milliseconds and nothing else', () => {
-    expect(possibleSlots(123)).toEqual([ESlot.Millisecond]);
-    expect(plausibilityOf(123)[ESlot.Millisecond]).toBe(CERTAIN);
+  it('takes a number of three digits for thousandths of a second and nothing else', () => {
+    expect(possibleSlots(123)).toEqual([ESlot.Fraction]);
+    expect(plausibilityOf(123)[ESlot.Fraction]).toBe(CERTAIN);
   });
 
   it('takes a number past the last minute for a two-digit year', () => {
@@ -40,7 +40,7 @@ describe('plausibilityOf', () => {
     expect(weights[ESlot.Hour]).toBeGreaterThan(weights[ESlot.Day]);
   });
 
-  it('lets a number up to twelve be any part of the date and of the time but milliseconds', () => {
+  it('lets a number up to twelve be any part of the date and of the time but a fraction of a second', () => {
     expect(possibleSlots(7)).toEqual([
       ESlot.Year,
       ESlot.Month,
@@ -55,8 +55,8 @@ describe('plausibilityOf', () => {
     expect(possibleSlots(0)).toEqual([ESlot.Year, ESlot.Hour, ESlot.Minute, ESlot.Second]);
   });
 
-  it('takes no number of fewer than three digits for milliseconds', () => {
-    expect(possibleSlots(0)).not.toContain(ESlot.Millisecond);
-    expect(possibleSlots(99)).not.toContain(ESlot.Millisecond);
+  it('takes no number of fewer than three digits for a fraction of a second', () => {
+    expect(possibleSlots(0)).not.toContain(ESlot.Fraction);
+    expect(possibleSlots(99)).not.toContain(ESlot.Fraction);
   });
 });

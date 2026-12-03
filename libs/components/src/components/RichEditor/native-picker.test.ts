@@ -24,6 +24,14 @@ describe('toNativeInputValue', () => {
     );
   });
 
+  it('stops at the millisecond, the finest unit the native input holds', () => {
+    const fine = Temporal.ZonedDateTime.from('2026-03-10T14:05:07.123456789[UTC]');
+    expect(toNativeInputValue(fine, 'datetime-local', ETimeResolution.Nanoseconds)).toBe(
+      '2026-03-10T14:05:07.123'
+    );
+    expect(nativeInputStep(ETimeResolution.Microseconds)).toBe(0.001);
+  });
+
   it('is empty without a value', () => {
     expect(toNativeInputValue(undefined, 'date', ETimeResolution.Minutes)).toBe('');
   });

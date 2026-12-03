@@ -4,6 +4,7 @@ import { allOf, has, not, someNumbersAreJoined, wordsNameTheDayOrMonth } from '.
 import {
   both,
   comesRightAfter,
+  isFollowedByAFraction,
   isFullYear,
   isJoinedByDateSeparator,
   isWrittenAfterAnOffset,
@@ -56,6 +57,11 @@ export const SCORING_RULES: readonly IScoringRule[] = [
     slots: DATE_SLOTS,
   }),
 
+  close('the number a fraction of a second follows is the time', {
+    whose: isFollowedByAFraction,
+    slots: DATE_SLOTS,
+  }),
+
   close('numbers joined by a date separator are the date', {
     whose: isJoinedByDateSeparator,
     slots: TIME_SLOTS,
@@ -73,9 +79,9 @@ export const SCORING_RULES: readonly IScoringRule[] = [
     whose: unless(comesRightAfter(ESlot.Minute)),
     slots: [ESlot.Second],
   }),
-  close('a millisecond is written right after its second', {
+  close('a fraction of a second is written right after its second', {
     whose: unless(comesRightAfter(ESlot.Second)),
-    slots: [ESlot.Millisecond],
+    slots: [ESlot.Fraction],
   }),
 
   readInOrder('the numbers are read in the order people write them', READING_ORDERS),

@@ -5,8 +5,8 @@ import type { IReportSink } from '../core/ports';
 import { countBytes } from './progress';
 
 export interface ISaveStrategyOptions {
-  /** Same-origin URL of StreamSaver's `mitm.html`; without it the StreamSaver tier is skipped. */
-  readonly streamSaverMitmUrl: string | null;
+  /** The page's service worker runs `DownloadStreams` from `@frozik/utils/file-sink/download-streams`. */
+  readonly serviceWorkerDownloads: boolean;
 }
 
 const ZIP_TYPE = {
@@ -16,8 +16,8 @@ const ZIP_TYPE = {
 } as const;
 
 /** Saves the archive through the best file sink the browser offers; a report is small enough to buffer as a last resort. */
-export function createReportSink({ streamSaverMitmUrl }: ISaveStrategyOptions): IReportSink {
-  const strategy = fileSinkStrategy({ streamSaverMitmUrl, allowBuffered: true });
+export function createReportSink({ serviceWorkerDownloads }: ISaveStrategyOptions): IReportSink {
+  const strategy = fileSinkStrategy({ serviceWorkerDownloads, allowBuffered: true });
   assert(strategy !== undefined, 'a buffered download is always possible');
   return {
     strategy,
@@ -25,7 +25,7 @@ export function createReportSink({ streamSaverMitmUrl }: ISaveStrategyOptions): 
       const opening = await openFileSink({
         name: fileName,
         type: ZIP_TYPE,
-        streamSaverMitmUrl,
+        serviceWorkerDownloads,
         allowBuffered: true,
       });
       if (opening.kind !== 'opened') {

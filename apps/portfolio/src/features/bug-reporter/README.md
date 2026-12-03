@@ -46,6 +46,6 @@ itself while a frame is taken; only the capture bar is in a recording.
 
 The store creates the reporter on first use of the page and disposes it
 with the page; a real application would create it at start-up so the
-console and action history begin before the bug. StreamSaver's page and
-worker come from `/portfolio/stream-saver/`, see the app
-[README](../../../README.md).
+console and action history begin before the bug. Without a save dialog
+(Firefox) the zip streams to disk through the portfolio's own service
+worker, see the app [README](../../../README.md); Safari buffers it.

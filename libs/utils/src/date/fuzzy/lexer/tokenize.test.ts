@@ -64,11 +64,11 @@ describe('tokenize', () => {
       ['9:30:45', [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45 }]],
       [
         '9:30:45.123',
-        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, millisecond: 123 }],
+        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, fraction: 123_000_000 }],
       ],
       [
         '9:30:45.1',
-        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, millisecond: 100 }],
+        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, fraction: 100_000_000 }],
       ],
       [
         '5:30pm',
@@ -86,8 +86,19 @@ describe('tokenize', () => {
       ],
       [
         '9:30:45.123456789',
-        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, millisecond: 123 }],
+        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, fraction: 123_456_789 }],
       ],
+      ['10:00.123', [{ kind: ETokenKind.ClockTime, hour: 10, minute: 0, fraction: 123_000_000 }]],
+      [
+        '10:00.123456',
+        [{ kind: ETokenKind.ClockTime, hour: 10, minute: 0, fraction: 123_456_000 }],
+      ],
+      ['10:00.5', [{ kind: ETokenKind.Unknown }]],
+      [
+        '9:30:45.1234567891',
+        [{ kind: ETokenKind.ClockTime, hour: 9, minute: 30, second: 45, fraction: 123_456_789 }],
+      ],
+      ['10:00.1234', [{ kind: ETokenKind.ClockTime, hour: 10, minute: 0, fraction: 123_400_000 }]],
       ['10:30.', [{ kind: ETokenKind.ClockTime, hour: 10, minute: 30 }]],
       [
         '14:30:00Z',

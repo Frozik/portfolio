@@ -1,4 +1,4 @@
-export type FileSinkStrategy = 'file-system-access' | 'stream-saver' | 'blob-download';
+export type FileSinkStrategy = 'file-system-access' | 'service-worker-download' | 'blob-download';
 
 export interface FileSinkType {
   readonly description: string;
@@ -10,8 +10,8 @@ export interface FileSinkOptions {
   readonly name: string;
   /** Offered to the save dialog as the file's type; absent, the dialog applies no filter. */
   readonly type?: FileSinkType;
-  /** Same-origin URL of StreamSaver's `mitm.html`; without it the StreamSaver tier is skipped. */
-  readonly streamSaverMitmUrl: string | null;
+  /** The page's service worker answers download streams (runs `DownloadStreams`); without it that tier is skipped. */
+  readonly serviceWorkerDownloads: boolean;
   /**
    * The last tier keeps the whole file in memory until it is complete. Callers
    * that promise not to buffer (a stream of unknown size) turn it off.

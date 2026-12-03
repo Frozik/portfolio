@@ -98,7 +98,6 @@
     "@webgpu/types": "catalog:",
     "fake-indexeddb": "catalog:",
     "rollup-plugin-visualizer": "catalog:",
-    "streamsaver": "catalog:",
     "vite": "catalog:",
     "vite-plugin-pwa": "catalog:"
   }

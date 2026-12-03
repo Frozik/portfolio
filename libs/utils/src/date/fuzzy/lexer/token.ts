@@ -14,6 +14,7 @@ export enum ETokenKind {
   Offset = 'Offset',
   Quarter = 'Quarter',
   ClockTime = 'ClockTime',
+  Fraction = 'Fraction',
   TimeKeyword = 'TimeKeyword',
   DayPart = 'DayPart',
   Meridiem = 'Meridiem',
@@ -93,8 +94,11 @@ export type Meaning =
       readonly hour: number;
       readonly minute: number;
       readonly second?: number;
-      readonly millisecond?: number;
+      /** The part of the second below it, in nanoseconds. */
+      readonly fraction?: number;
     }
+  /** "10.123": the digits after a time's last number, a part of the second in nanoseconds. */
+  | { readonly kind: ETokenKind.Fraction; readonly fraction: number }
   | { readonly kind: ETokenKind.TimeKeyword; readonly hour: number }
   /** "evening": an hour of the dial it usually means, and the half of the day an hour beside it falls in. */
   | { readonly kind: ETokenKind.DayPart; readonly hour: number; readonly meridiem: EMeridiem }

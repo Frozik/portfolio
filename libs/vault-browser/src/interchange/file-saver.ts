@@ -36,7 +36,7 @@ export const saveFile: TSaveFile = async ({ name, mime, bytes }) => {
       extension === undefined
         ? undefined
         : { description: extension.slice(1).toUpperCase(), mime, extension },
-    streamSaverMitmUrl: null,
+    serviceWorkerDownloads: false,
     allowBuffered: true,
   });
   switch (opening.kind) {

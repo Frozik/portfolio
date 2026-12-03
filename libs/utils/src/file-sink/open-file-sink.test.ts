@@ -3,7 +3,7 @@ import { fileSinkStrategy, openFileSink } from './open-file-sink';
 const OPTIONS = {
   name: 'echo.bin',
   type: { description: 'Binary', mime: 'application/octet-stream', extension: '.bin' },
-  streamSaverMitmUrl: '/mitm.html',
+  serviceWorkerDownloads: true,
   allowBuffered: false,
 } as const;
 
@@ -17,19 +17,34 @@ describe('file sink', () => {
     expect(fileSinkStrategy(OPTIONS)).toBe('file-system-access');
   });
 
-  it('streams through StreamSaver when a service worker can run and a mitm page is configured', () => {
+  it('streams through the page’s service worker once it controls the page', () => {
     vi.stubGlobal('showSaveFilePicker', undefined);
-    vi.stubGlobal('isSecureContext', true);
-    vi.stubGlobal('navigator', { ...navigator, serviceWorker: {} });
-    expect(fileSinkStrategy(OPTIONS)).toBe('stream-saver');
-    expect(fileSinkStrategy({ ...OPTIONS, streamSaverMitmUrl: null, allowBuffered: true })).toBe(
-      'blob-download'
-    );
+    vi.stubGlobal('navigator', { ...navigator, vendor: '', serviceWorker: { controller: {} } });
+    expect(fileSinkStrategy(OPTIONS)).toBe('service-worker-download');
+    expect(
+      fileSinkStrategy({ ...OPTIONS, serviceWorkerDownloads: false, allowBuffered: true })
+    ).toBe('blob-download');
+  });
+
+  it('does not stream through a worker that does not control the page yet', () => {
+    vi.stubGlobal('showSaveFilePicker', undefined);
+    vi.stubGlobal('navigator', { ...navigator, vendor: '', serviceWorker: { controller: null } });
+    expect(fileSinkStrategy({ ...OPTIONS, allowBuffered: true })).toBe('blob-download');
+  });
+
+  it('leaves WebKit to the buffered download', () => {
+    vi.stubGlobal('showSaveFilePicker', undefined);
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      vendor: 'Apple Computer, Inc.',
+      serviceWorker: { controller: {} },
+    });
+    expect(fileSinkStrategy({ ...OPTIONS, allowBuffered: true })).toBe('blob-download');
   });
 
   it('offers the buffered download only to callers that accept buffering', async () => {
     vi.stubGlobal('showSaveFilePicker', undefined);
-    vi.stubGlobal('isSecureContext', false);
+    vi.stubGlobal('navigator', {});
     expect(fileSinkStrategy({ ...OPTIONS, allowBuffered: true })).toBe('blob-download');
     expect(await openFileSink(OPTIONS)).toEqual({ kind: 'unavailable' });
   });

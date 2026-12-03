@@ -113,6 +113,9 @@ const MARKED_TIMES: readonly IWritten<Temporal.PlainTime>[] = [
   ['HH:MM', '17:30', '17:30'],
   ['H:MM:SS', '8:05:45', '08:05:45'],
   ['H:MM:SS.mmm', '17:30:45.123', '17:30:45.123'],
+  ['H:MM:SS.nnnnnnnnn', '17:30:45.123456789', '17:30:45.123456789'],
+  ['H:MM.mmm', '17:30.123', '17:30:00.123'],
+  ['H:MM.uuuuuu', '8:05.123456', '08:05:00.123456'],
   ['Ham', '8am', '08:00'],
   ['Hpm', '5pm', '17:00'],
   ['H:MMpm', '5:30pm', '17:30'],
@@ -132,6 +135,9 @@ const BARE_TIMES: readonly IWritten<Temporal.PlainTime>[] = [
   ['HH MM', '17 30', '17:30'],
   ['HH MM SS', '17 30 45', '17:30:45'],
   ['HH MM SS mmm', '17 30 45 900', '17:30:45.9'],
+  ['HH.mmm', '17.123', '17:00:00.123'],
+  ['H.mmm', '8.123', '08:00:00.123'],
+  ['H.nnnnnnnnn', '8.123456789', '08:00:00.123456789'],
 ].map(([form, text, time]) => ({ form, text, value: Temporal.PlainTime.from(time) }));
 
 function parsed(input: string): string | false {

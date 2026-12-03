@@ -9,23 +9,22 @@ describe('createReportSink', () => {
 
   it('prefers the native save dialog when the browser has one', () => {
     vi.stubGlobal('showSaveFilePicker', vi.fn());
-    expect(createReportSink({ streamSaverMitmUrl: '/mitm.html' }).strategy).toBe(
-      'file-system-access'
-    );
+    expect(createReportSink({ serviceWorkerDownloads: true }).strategy).toBe('file-system-access');
   });
 
-  it('streams through StreamSaver when a service worker can run and a mitm page is configured', () => {
+  it('streams through the page’s service worker when it runs the download route', () => {
     vi.stubGlobal('showSaveFilePicker', undefined);
-    vi.stubGlobal('isSecureContext', true);
-    vi.stubGlobal('navigator', { ...navigator, serviceWorker: {} });
-    expect(createReportSink({ streamSaverMitmUrl: '/mitm.html' }).strategy).toBe('stream-saver');
-    expect(createReportSink({ streamSaverMitmUrl: null }).strategy).toBe('blob-download');
+    vi.stubGlobal('navigator', { ...navigator, vendor: '', serviceWorker: { controller: {} } });
+    expect(createReportSink({ serviceWorkerDownloads: true }).strategy).toBe(
+      'service-worker-download'
+    );
+    expect(createReportSink({ serviceWorkerDownloads: false }).strategy).toBe('blob-download');
   });
 
   it('buffers into a download link anywhere else', () => {
     vi.stubGlobal('showSaveFilePicker', undefined);
-    vi.stubGlobal('isSecureContext', false);
-    expect(createReportSink({ streamSaverMitmUrl: '/mitm.html' }).strategy).toBe('blob-download');
+    vi.stubGlobal('navigator', {});
+    expect(createReportSink({ serviceWorkerDownloads: true }).strategy).toBe('blob-download');
   });
 });
 
@@ -52,7 +51,7 @@ describe('report sink', () => {
     );
     const progress: number[] = [];
 
-    const outcome = await createReportSink({ streamSaverMitmUrl: null }).save(
+    const outcome = await createReportSink({ serviceWorkerDownloads: false }).save(
       'r.zip',
       archiveOf([1, 2], [3]),
       bytes => progress.push(bytes)
@@ -68,7 +67,7 @@ describe('report sink', () => {
       'showSaveFilePicker',
       vi.fn().mockRejectedValue(new DOMException('dismissed', 'AbortError'))
     );
-    const outcome = await createReportSink({ streamSaverMitmUrl: null }).save(
+    const outcome = await createReportSink({ serviceWorkerDownloads: false }).save(
       'r.zip',
       archiveOf([1]),
       () => undefined

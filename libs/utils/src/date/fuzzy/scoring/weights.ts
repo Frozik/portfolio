@@ -21,7 +21,7 @@ export const NO_WEIGHTS: SlotWeights = {
   [ESlot.Hour]: IMPOSSIBLE,
   [ESlot.Minute]: IMPOSSIBLE,
   [ESlot.Second]: IMPOSSIBLE,
-  [ESlot.Millisecond]: IMPOSSIBLE,
+  [ESlot.Fraction]: IMPOSSIBLE,
 };
 
 export function isPossible(weights: SlotWeights, slot: ESlot): boolean {

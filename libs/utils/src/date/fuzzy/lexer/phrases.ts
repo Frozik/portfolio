@@ -1,5 +1,6 @@
 import { isNil } from 'lodash-es';
 
+import { nanosecondsOf } from './fraction';
 import { ESeparator } from './lexeme';
 import type { IPhrase } from './phrase';
 import { ofKind, phraseOfFour, phraseOfThree, phraseOfTwo, word } from './phrase';
@@ -14,6 +15,9 @@ const STEPS: Readonly<Record<EDirection, number>> = {
 };
 
 const TWO_DAYS = 2;
+const NUMBER_OF_THE_CLOCK = /^\d{1,2}$/;
+/** One or two digits are a month, four a year; no part of a date is written in any other length. */
+const NO_PART_OF_A_DATE = /^(?:\d{3}|\d{5,})$/;
 
 const isNumber = ofKind(ETokenKind.Number);
 const isUnit = ofKind(ETokenKind.Unit);
@@ -44,6 +48,21 @@ function dottedMeridiem(meridiem: EMeridiem) {
     joint === ESeparator.Dot ? [{ kind: ETokenKind.Meridiem, meridiem }] : undefined;
 }
 
+/** "10.123", "10.12345678": digits no month or year is written in are a part of the second. */
+function secondFraction(
+  whole: TokenOf<ETokenKind.Number>,
+  fraction: TokenOf<ETokenKind.Number>
+): readonly Meaning[] | undefined {
+  return NUMBER_OF_THE_CLOCK.test(whole.text) &&
+    fraction.joint === ESeparator.Dot &&
+    NO_PART_OF_A_DATE.test(fraction.text)
+    ? [
+        { kind: ETokenKind.Number, value: whole.value },
+        { kind: ETokenKind.Fraction, fraction: nanosecondsOf(fraction.text) },
+      ]
+    : undefined;
+}
+
 function isKeyword(keyword: EDateKeyword) {
   return (token: Token): token is TokenOf<ETokenKind.DateKeyword> =>
     token.kind === ETokenKind.DateKeyword && token.keyword === keyword;
@@ -61,6 +80,7 @@ export const PHRASES: readonly IPhrase[] = [
         ? [{ kind: ETokenKind.ClockTime, hour: hour.value, minute: minute.value }, meridiem]
         : undefined
   ),
+  phraseOfTwo('10.123', [isNumber, isNumber], secondFraction),
   phraseOfFour(
     'end of next month',
     [isEdge, word('of'), isDirection, isPeriod],

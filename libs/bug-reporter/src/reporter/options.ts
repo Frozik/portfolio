@@ -8,8 +8,8 @@ export interface IBugReporterOptions {
   readonly videoBitsPerSecond: number;
   readonly maxFrameRate: number;
   readonly countdownSeconds: number;
-  /** Same-origin URL of StreamSaver's `mitm.html`; `null` skips the StreamSaver tier. */
-  readonly streamSaverMitmUrl: string | null;
+  /** The page's service worker runs `DownloadStreams`, so a report can stream to disk without a save dialog. */
+  readonly serviceWorkerDownloads: boolean;
   readonly limits: Partial<IDiagnosticsLimits>;
   readonly now: TNow;
 }

@@ -185,7 +185,7 @@ describe('scoreCandidates', () => {
       ['2025-03-15', [ESlot.Year, ESlot.Month, ESlot.Day]],
       ['01/2027', [ESlot.Month, ESlot.Year]],
       ['15 03 2025 10 30', [ESlot.Day, ESlot.Month, ESlot.Year, ESlot.Hour, ESlot.Minute]],
-      ['tom 10 30 45 900', [ESlot.Hour, ESlot.Minute, ESlot.Second, ESlot.Millisecond]],
+      ['tom 10 30 45 900', [ESlot.Hour, ESlot.Minute, ESlot.Second, ESlot.Fraction]],
       ['8 30 25.06', [ESlot.Hour, ESlot.Minute, ESlot.Day, ESlot.Month]],
       ['10 30', [ESlot.Hour, ESlot.Minute]],
       ['25 12', [ESlot.Day, ESlot.Month]],
@@ -284,10 +284,10 @@ describe('scoreCandidates', () => {
       expect(possibleSlots(first)).toEqual([]);
     });
 
-    it('lets no number be the millisecond unless a second stands right before it', () => {
-      const [milliseconds] = score('tom 13:00 900');
+    it('lets no number be a fraction of a second unless a second stands right before it', () => {
+      const [fraction] = score('tom 13:00 900');
 
-      expect(possibleSlots(milliseconds)).toEqual([]);
+      expect(possibleSlots(fraction)).toEqual([]);
     });
   });
 });

@@ -2,7 +2,8 @@ import type { INumericFieldFormat } from '@frozik/components/components/RichEdit
 import { EDateTimeStep, ETimeResolution } from '@frozik/utils/date/constants';
 import { parseFuzzyDate } from '@frozik/utils/date/fuzzy/parseFuzzyDate';
 import type { DateTimeParseResult, IParseContext } from '@frozik/utils/date/fuzzy/types';
-import { sortBy } from 'lodash-es';
+import { truncatedTo } from '@frozik/utils/date/time-resolution';
+import { isNil, sortBy } from 'lodash-es';
 import { makeAutoObservable } from 'mobx';
 import { Temporal } from 'temporal-polyfill';
 
@@ -69,8 +70,12 @@ export class ControlsDemoStore {
     this.step = step;
   }
 
+  /** A coarser precision cuts the chosen moment too: the picker shows no place for the rest. */
   setTimeResolution(timeResolution: ETimeResolution): void {
     this.timeResolution = timeResolution;
+    if (!isNil(this.dateValue)) {
+      this.dateValue = truncatedTo(this.dateValue, timeResolution, true);
+    }
   }
 
   setDirection(direction: ParseDirection): void {

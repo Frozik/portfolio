@@ -208,6 +208,8 @@ const TIME_RESOLUTION_OPTIONS = [
   { label: controlsT.datePage.resolutionMinutes, value: ETimeResolution.Minutes },
   { label: controlsT.datePage.resolutionSeconds, value: ETimeResolution.Seconds },
   { label: controlsT.datePage.resolutionMilliseconds, value: ETimeResolution.Milliseconds },
+  { label: controlsT.datePage.resolutionMicroseconds, value: ETimeResolution.Microseconds },
+  { label: controlsT.datePage.resolutionNanoseconds, value: ETimeResolution.Nanoseconds },
 ];
 
 function getDayInfo(date: Temporal.PlainDate): EDayType {

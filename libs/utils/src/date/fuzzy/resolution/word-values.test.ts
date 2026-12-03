@@ -48,7 +48,7 @@ describe('valuesStatedBy', () => {
       [ESlot.Hour]: 14,
       [ESlot.Minute]: 30,
       [ESlot.Second]: 45,
-      [ESlot.Millisecond]: 500,
+      [ESlot.Fraction]: 500_000_000,
     });
   });
 
@@ -60,7 +60,7 @@ describe('valuesStatedBy', () => {
       [ESlot.Hour]: 23,
       [ESlot.Minute]: 59,
       [ESlot.Second]: 59,
-      [ESlot.Millisecond]: 999,
+      [ESlot.Fraction]: 999_000_000,
     });
   });
 
@@ -73,7 +73,7 @@ describe('valuesStatedBy', () => {
       [ESlot.Hour]: 12,
       [ESlot.Minute]: 0,
       [ESlot.Second]: 0,
-      [ESlot.Millisecond]: 0,
+      [ESlot.Fraction]: 0,
     });
   });
 

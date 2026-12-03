@@ -37,6 +37,8 @@ export const controlsTranslationsRu: TranslationOf<typeof controlsTranslationsEn
     resolutionMinutes: 'Минуты',
     resolutionSeconds: 'Секунды',
     resolutionMilliseconds: 'Миллисекунды',
+    resolutionMicroseconds: 'Микросекунды',
+    resolutionNanoseconds: 'Наносекунды',
     parseDirection: 'Направление разбора',
     futureOnly: 'Только будущее',
     nearest: 'Ближайшее',
