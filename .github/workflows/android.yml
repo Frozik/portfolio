@@ -87,6 +87,8 @@ jobs:
       - if: steps.affected.outputs.run == 'true'
         run: (cd libs/tooling/android-agent && ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon -q)
       - if: steps.affected.outputs.run == 'true'
+        uses: ./.github/actions/android-emulator
+      - if: steps.affected.outputs.run == 'true'
         name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -184,6 +186,8 @@ jobs:
       # The e2e agent the tests drive the screen through (libs/tooling/android-agent).
       - if: steps.affected.outputs.run == 'true'
         run: (cd libs/tooling/android-agent && ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon -q)
+      - if: steps.affected.outputs.run == 'true'
+        uses: ./.github/actions/android-emulator
       - if: steps.affected.outputs.run == 'true'
         name: Let the emulator use KVM
         run: |
