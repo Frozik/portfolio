@@ -47,7 +47,7 @@ MASK=(
 
 INSTALLED=()
 for pkg in "${PURGE[@]}"; do
-  if dpkg-query -W -f '${Status}' "${pkg}" 2>/dev/null | grep -q "^install ok installed"; then
+  if [[ "$(dpkg-query -W -f '${Status}' "${pkg}" 2>/dev/null)" == "install ok installed"* ]]; then
     INSTALLED+=("${pkg}")
   fi
 done
@@ -60,7 +60,7 @@ else
 fi
 
 for unit in "${MASK[@]}"; do
-  if systemctl list-unit-files "${unit}" --no-legend 2>/dev/null | grep -q .; then
+  if [[ -n "$(systemctl list-unit-files "${unit}" --no-legend 2>/dev/null)" ]]; then
     systemctl disable --now "${unit}" >/dev/null 2>&1 || true
     systemctl mask "${unit}" >/dev/null 2>&1 || true
     info "masked ${unit}"

@@ -260,7 +260,8 @@ Metro serves the development build without lazy bundles (`metro.config.js`): laz
 never defined. Release bundles never split, so development loads code the way the APK does.
 
 Only `type-check`, `test` and `shellcheck` run in `moon ci`; the bundle, the APK and the e2e tests run in
-the `native` and `native-e2e` CI jobs, which need Java and an emulator.
+the `native` and `native-e2e` jobs of «Android CI», which need Java and an emulator; a failure
+there holds back the Android releases, never the site's deploy.
 
 - `src/app` — Expo Router routes, thin files over the screens; `_layout.tsx` is the root.
 - `src/composition-root.ts` — every adapter wired once: quick-crypto codec, SQLite stores,

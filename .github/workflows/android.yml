@@ -1,0 +1,220 @@
+name: Android CI
+
+# The Android apps (Moon tag `android`): their own run, so a red phone build or emulator never
+# holds back the site, the server or the vault's web clients — «CI» gates those. Calls Filter's
+# release waits for this run to pass on its commit.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The Android app: its JavaScript bundle builds and its Expo packages match the SDK. Runs only
+  # when the app or what it imports changed; the APK and the on-device flows need Android's
+  # toolchain and a phone, and run by hand.
+  native:
+    name: Android app bundle
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is vault-native; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        working-directory: apps/vault-native
+        run: pnpm exec expo install --check
+      # Not `moon run`: the task is `runInCI: false`, and moon honours that here too.
+      - if: steps.affected.outputs.run == 'true'
+        run: pnpm --dir apps/vault-native run bundle-check
+
+  # The Android app on an emulator, driven over adb. Informational until it has a
+  # record: an emulator on a shared runner flakes, and a red run that is no defect teaches
+  # everyone to ignore CI.
+  native-e2e:
+    name: Android app on an emulator
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is vault-native; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        uses: ./.github/actions/android-build-env
+        with:
+          app: apps/vault-native
+          ccache-key: ccache-android-x86_64
+      # Only the emulator's ABI: the native code of every module compiles once instead of four times.
+      - if: steps.affected.outputs.run == 'true'
+        run: |
+          pnpm --dir apps/vault-native run build-apk -PreactNativeArchitectures=x86_64
+          ccache --show-stats
+      # The e2e agent the tests drive the screen through (libs/tooling/android-agent).
+      - if: steps.affected.outputs.run == 'true'
+        run: (cd libs/tooling/android-agent && ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon -q)
+      - if: steps.affected.outputs.run == 'true'
+        name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - if: steps.affected.outputs.run == 'true'
+        # The script bounds every wait and flow itself; this only catches the emulator itself hanging.
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          # The same script `pnpm vault-android:e2e` runs locally, minus the build done above.
+          script: apps/vault-native/e2e-android.sh --prebuilt
+      - if: failure() && steps.affected.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vault-native-e2e-evidence
+          path: apps/vault-native/e2e-artifacts
+          if-no-files-found: ignore
+
+  # Calls Filter: the bundle builds, its Expo packages match the SDK, and the Kotlin screening
+  # service passes its JVM tests — the shared fixtures included, so both decision engines agree.
+  calls-filter-native:
+    name: Calls Filter bundle and service tests
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is calls-filter; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        working-directory: apps/calls-filter
+        run: pnpm exec expo install --check
+      # Not `moon run`: these tasks are `runInCI: false`, and moon honours that here too.
+      - if: steps.affected.outputs.run == 'true'
+        run: pnpm --dir apps/calls-filter run bundle-check
+      - if: steps.affected.outputs.run == 'true'
+        uses: ./.github/actions/android-build-env
+        with:
+          app: apps/calls-filter
+          ccache-key: ccache-calls-filter-jvm
+      - if: steps.affected.outputs.run == 'true'
+        run: pnpm --dir apps/calls-filter run kotlin-check
+
+  # Calls Filter on an emulator: incoming calls simulated with `adb emu gsm call`. Informational
+  # until it has a record, like native-e2e.
+  calls-filter-e2e:
+    name: Calls Filter on an emulator
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is calls-filter; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        uses: ./.github/actions/android-build-env
+        with:
+          app: apps/calls-filter
+          ccache-key: ccache-calls-filter-x86_64
+      - if: steps.affected.outputs.run == 'true'
+        # The e2e command channel exists only in this APK; the release workflow never sets it.
+        env:
+          CALLS_FILTER_E2E: '1'
+        run: |
+          pnpm --dir apps/calls-filter run build-apk -PreactNativeArchitectures=x86_64
+          ccache --show-stats
+      # The e2e agent the tests drive the screen through (libs/tooling/android-agent).
+      - if: steps.affected.outputs.run == 'true'
+        run: (cd libs/tooling/android-agent && ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon -q)
+      - if: steps.affected.outputs.run == 'true'
+        name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - if: steps.affected.outputs.run == 'true'
+        # The script bounds every wait and flow itself; this only catches the emulator itself hanging.
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          # The same script `pnpm calls-filter-android:e2e` runs locally, minus the build done above.
+          script: apps/calls-filter/e2e-android.sh --prebuilt
+      - if: failure() && steps.affected.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: calls-filter-e2e-evidence
+          path: apps/calls-filter/e2e-artifacts
+          if-no-files-found: ignore
+
+  # Blocking for the Android releases only: a high advisory against what the apps ship.
+  audit:
+    name: Audit the Android apps' production dependencies
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec audit-production --level high --tagged android

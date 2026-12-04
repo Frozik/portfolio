@@ -28,6 +28,7 @@ describe('everythingAffectedBy', () => {
 
   it("runs every job when CI's runner or a shared step changes", () => {
     expect(everythingAffectedBy(['.github/workflows/ci.yml'])).toBe('ci-environment');
+    expect(everythingAffectedBy(['.github/workflows/android.yml'])).toBe('ci-environment');
     expect(everythingAffectedBy(['.github/actions/android-build-env/action.yml'])).toBe(
       'ci-environment'
     );

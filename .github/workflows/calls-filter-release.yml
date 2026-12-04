@@ -1,5 +1,6 @@
 # Calls Filter's APK, attached to the monorepo's own GitHub Release once semantic-release has
-# tagged it (after «Deploy portfolio to GitHub Pages»).
+# tagged it (after «Deploy portfolio to GitHub Pages») and «Android CI» has passed on that commit.
+# Either one may finish last, so both start this workflow; the gate waits for the pair.
 #
 # gate ──► build ──► sign ──► assemble ──► attest ──► publish
 #
@@ -10,7 +11,7 @@ name: Calls Filter release
 
 on:
   workflow_run:
-    workflows: ['Deploy portfolio to GitHub Pages']
+    workflows: ['Deploy portfolio to GitHub Pages', 'Android CI']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -27,6 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
     outputs:
       run: ${{ steps.gate.outputs.run }}
       version: ${{ steps.gate.outputs.version }}
@@ -41,12 +43,21 @@ jobs:
           auto-install: true
       - run: pnpm install --frozen-lockfile
       - id: gate
-        name: A release tag, and the app changed since the last APK
+        name: A release tag, a green Android CI, and the app changed since the last APK
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           if ! version="$(git describe --tags --exact-match --match 'v*' "$sha" 2>/dev/null)"; then
             echo "No release tag on $sha: nothing to publish."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          passed="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow android.yml --commit "$sha" --event push \
+            --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')"
+          if [ "$passed" = "0" ]; then
+            echo "Android CI has not passed on $sha: nothing to publish."
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

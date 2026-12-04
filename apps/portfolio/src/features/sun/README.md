@@ -54,6 +54,10 @@ listed, and speed, which is what the test measures.
 The copy button puts the full report on the clipboard as text: the result,
 the user agent, and every limit and feature, not only the ones shown.
 
+On a phone the panel would cover most of the scene, so its header stays put
+with the three buttons — restart, copy, and fold — and the results scroll
+beneath it within the screen; folded, only the header is left.
+
 Without WebGPU the panel says how far the bring-up got — no API in the
 browser, an insecure page, no adapter (blocklisted card or acceleration
 switched off), a refused device, a lost device — next to what WebGL knows of

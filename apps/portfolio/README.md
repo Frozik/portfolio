@@ -165,6 +165,12 @@ representative):
   hash, and the deploy publishes that very artifact instead of building
   again; the GitHub button's tooltip shows it. A push that releases nothing
   keeps the last version. Locally the stamp is `git describe --tags`.
+- **The phone apps have their own pipeline.** The Android apps (Moon tag `android`) build, run
+  their emulator flows and audit their dependencies in «Android CI»; «CI» covers everything else,
+  and only it gates the site, the server and the release tag. A red phone build therefore holds
+  back only Calls Filter's APK, which is published once its release is tagged *and* «Android CI»
+  has passed on that commit. `audit-production` (`libs/tooling`) splits `pnpm audit --prod` the
+  same way: an advisory fails the pipeline of the projects that reach the vulnerable package.
 - **Budgets are enforced** by `pnpm lighthouse` (`apps/portfolio/lighthouserc.json`):
   Performance ≥ 95 on mobile, the other categories at 100, and transfer-size
   caps for scripts, CSS and third-party code.

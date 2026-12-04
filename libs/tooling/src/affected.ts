@@ -3,7 +3,7 @@ const ROOT_PROJECT_ID = 'root';
 
 const LOCKFILE_PATHS = ['pnpm-lock.yaml', 'pnpm-workspace.yaml'];
 /** What every CI job runs on: its runner image, toolchains and shared steps. */
-const CI_ENVIRONMENT_PATHS = ['.github/workflows/ci.yml'];
+const CI_ENVIRONMENT_PATHS = ['.github/workflows/ci.yml', '.github/workflows/android.yml'];
 const CI_ENVIRONMENT_FOLDER = '.github/actions/';
 
 /** Project ids from `moon query projects --json`, minus the always-present root. */

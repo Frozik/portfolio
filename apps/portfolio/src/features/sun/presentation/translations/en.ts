@@ -5,6 +5,8 @@ export const sunTranslationsEn = {
     copy: 'Copy the full report',
     copied: 'Report copied',
     copyFailed: 'The browser refused to copy',
+    collapse: 'Fold the results away',
+    expand: 'Show the results',
     status: {
       calibrating: 'Reading the display rate…',
       searching: 'Adding triangles until frames drop…',

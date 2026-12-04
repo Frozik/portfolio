@@ -243,13 +243,13 @@ export const GenerationsList = observer(() => {
     store.deleteCompetition(competitionStart);
   });
 
-  const renderCompetitionItem = useEventCallback((startDate: 'new' | ISO) => (
+  const renderCompetitionItem = (startDate: 'new' | ISO) => (
     <CompetitionListItem
       startDate={startDate}
       onContinue={handleContinueCompetition}
       onDelete={handleDeleteCompetition}
     />
-  ));
+  );
 
   const columns = useMemo(() => generationColumns(maxPopulationSize), [maxPopulationSize]);
   const model = useTable({

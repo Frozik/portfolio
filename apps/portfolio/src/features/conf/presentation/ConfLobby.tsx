@@ -27,6 +27,8 @@ import { confT } from './translations';
 const ROOM_ID_FROM_URL_PATTERN = /\/conf\/([^/?#]+)/;
 const CREATED_QUERY_FLAG = '?created=1';
 
+const getRoomKey = (room: IConfRoomIndexEntry) => room.roomId;
+
 const RoomRow = memo(
   ({
     room,
@@ -121,11 +123,9 @@ export const ConfLobby = observer(() => {
     setPendingDeleteRoomId(null);
   });
 
-  const getRoomKey = useEventCallback((room: IConfRoomIndexEntry) => room.roomId);
-
-  const renderRoom = useEventCallback((room: IConfRoomIndexEntry) => (
+  const renderRoom = (room: IConfRoomIndexEntry) => (
     <RoomRow room={room} lobbyStore={lobbyStore} onDelete={handleRequestDelete} />
-  ));
+  );
 
   const { rooms } = lobbyStore;
   const isLoading = !isSyncedValueDescriptor(rooms) && !isFailValueDescriptor(rooms);

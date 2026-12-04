@@ -32,6 +32,8 @@ import { retroT } from './translations';
 const ROOM_ID_FROM_URL_PATTERN = /\/retro\/([^/?#]+)/;
 const MAX_VISIBLE_AVATARS = 3;
 
+const getRoomKey = (room: IRoomIndexEntry) => room.roomId;
+
 /**
  * Single neutral background for initials-only avatars (Yandex users
  * with no avatar set, or peers we haven't yet seen via awareness).
@@ -252,9 +254,7 @@ export const Lobby = observer(() => {
     setPendingDeleteRoomId(undefined);
   });
 
-  const getRoomKey = useEventCallback((room: IRoomIndexEntry) => room.roomId);
-
-  const renderRoom = useEventCallback((room: IRoomIndexEntry) => {
+  const renderRoom = (room: IRoomIndexEntry) => {
     const isMine = room.ownerClientId === myClientId;
     const ownerClientId = room.ownerClientId;
     const ownerProfile = ownerClientId !== undefined ? directory.get(ownerClientId) : undefined;
@@ -268,7 +268,7 @@ export const Lobby = observer(() => {
         onDelete={handleRequestDeleteRoom}
       />
     );
-  });
+  };
 
   const { rooms } = lobbyStore;
   const isLoading = !isSyncedValueDescriptor(rooms) && !isFailValueDescriptor(rooms);

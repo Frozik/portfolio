@@ -7,6 +7,7 @@
     "affected-projects": "./src/affected-projects.ts",
     "android-prebuild-key": "./src/write-android-prebuild-key.ts",
     "android-version-code": "./src/write-android-version-code.ts",
+    "audit-production": "./src/audit-production.ts",
     "check-source-conventions": "./src/check-source-conventions.ts",
     "predict-version": "./src/predict-version.ts",
     "release-manifest": "./src/write-release-manifest.ts"

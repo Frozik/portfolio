@@ -4,6 +4,7 @@ stack: frontend
 
 tags:
   - application
+  - android
 
 fileGroups:
   sources:

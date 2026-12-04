@@ -8,6 +8,8 @@ export const sunTranslationsRu: TranslationOf<typeof sunTranslationsEn> = {
     copy: 'Скопировать полный отчёт',
     copied: 'Отчёт скопирован',
     copyFailed: 'Браузер не дал скопировать',
+    collapse: 'Свернуть результаты',
+    expand: 'Показать результаты',
     status: {
       calibrating: 'Определяем частоту экрана…',
       searching: 'Добавляем треугольники, пока кадры не начнут пропадать…',
