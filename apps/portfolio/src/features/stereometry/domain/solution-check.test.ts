@@ -8,6 +8,8 @@ import type { PuzzleDefinition, PuzzleExpectedResult } from './types';
 /** Tetrahedron at origin for testing. */
 const TETRAHEDRON: PuzzleDefinition = {
   id: 'tetrahedron',
+  block: 'section',
+  moves: 1,
   input: {
     figures: [
       {

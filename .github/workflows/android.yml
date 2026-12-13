@@ -211,6 +211,99 @@ jobs:
           path: apps/calls-filter/e2e-artifacts
           if-no-files-found: ignore
 
+  # Smart Dialer and the call-filter core it shares with Calls Filter: ktlint, detekt, Konsist and
+  # every JVM test, the shared fixtures included; then the APKs build.
+  smart-dialer-native:
+    name: Smart Dialer checks and JVM tests
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is smart-dialer; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: steps.affected.outputs.run == 'true'
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - if: steps.affected.outputs.run == 'true'
+        run: pnpm --dir apps/smart-dialer run kotlin-check
+      - if: steps.affected.outputs.run == 'true'
+        working-directory: apps/smart-dialer
+        run: ./gradlew --max-workers=2 assembleDebug
+
+  # Smart Dialer on an emulator: calls from the emulator's modem. Informational until it has a
+  # record, like the other e2e jobs.
+  smart-dialer-e2e:
+    name: Smart Dialer on an emulator
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is smart-dialer; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.affected.outputs.run == 'true'
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: steps.affected.outputs.run == 'true'
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - if: steps.affected.outputs.run == 'true'
+        working-directory: apps/smart-dialer
+        run: ./gradlew --max-workers=2 :app:assembleE2e :testline:assembleDebug :probe:assembleDebug
+      - if: steps.affected.outputs.run == 'true'
+        uses: ./.github/actions/android-emulator
+      - if: steps.affected.outputs.run == 'true'
+        name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - if: steps.affected.outputs.run == 'true'
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          # The same script `pnpm --dir apps/smart-dialer e2e-android` runs locally, minus the build.
+          script: apps/smart-dialer/e2e-android.sh --prebuilt
+      - if: failure() && steps.affected.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: smart-dialer-e2e-evidence
+          path: apps/smart-dialer/e2e-artifacts
+          if-no-files-found: ignore
+
   # Blocking for the Android releases only: a high advisory against what the apps ship.
   audit:
     name: Audit the Android apps' production dependencies

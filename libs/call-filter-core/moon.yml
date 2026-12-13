@@ -1,0 +1,33 @@
+language: kotlin
+layer: library
+stack: backend
+
+tags:
+  - library
+
+# The ruleset's contract is compiled from the proto library.
+dependsOn:
+  - 'proto'
+
+fileGroups:
+  sources:
+    - 'src/**/*'
+    - '*.gradle.kts'
+    - 'gradle/libs.versions.toml'
+    - 'gradle.properties'
+  fixtures:
+    - 'fixtures/**/*'
+  contract:
+    - '/libs/proto/proto/**/*'
+
+# The decision engine Calls Filter and Smart Dialer both run. Pure Kotlin on the JVM: its tests need
+# only a JDK, and run with Smart Dialer's Gradle wrapper — one Gradle for both builds that include it.
+tasks:
+  test:
+    command: '../../apps/smart-dialer/gradlew -p . --max-workers=2 test'
+    inputs:
+      - '@group(sources)'
+      - '@group(fixtures)'
+      - '@group(contract)'
+    options:
+      runInCI: false

@@ -1,7 +1,9 @@
 syntax = "proto3";
 
-// The rules Calls Filter's screening service executes at the moment of a call: compiled by
-// the app's TypeScript from its group book and written to a file the Kotlin service reads.
+// The rules a screening service executes at the moment of a call: compiled from a group book
+// (Calls Filter's TypeScript, Smart Dialer's Kotlin) and read by the call-filter core.
+// Fields only get added; a reader that finds a field unset reads it as its default — the zero
+// value of every field added after Calls Filter's first release means «as before».
 // Times are floating minutes: local wall-clock minutes since 1970-01-01 00:00, no time zone.
 package frozik.callsfilter.v1;
 
@@ -40,6 +42,50 @@ enum Action {
   ACTION_UNSPECIFIED = 0;
   ACTION_BLOCK = 1;
   ACTION_PASS = 2;
+  ACTION_SILENT = 3;
+}
+
+// How a group that turns calls away tells about it; unset reads as SUMMARY.
+enum NotifyMode {
+  NOTIFY_MODE_UNSPECIFIED = 0;
+  // After the rejection, at most once an hour.
+  NOTIFY_MODE_SUMMARY = 1;
+  NOTIFY_MODE_DAILY = 2;
+  // No trace but the journal.
+  NOTIFY_MODE_NONE = 3;
+}
+
+// Where a silenced call stays silent; unset reads as EVERYWHERE.
+enum SilentScope {
+  SILENT_SCOPE_UNSPECIFIED = 0;
+  // The screening service silences it: headsets and cars do not ring either.
+  SILENT_SCOPE_EVERYWHERE = 1;
+  // Only the phone is silent; headsets and cars ring.
+  SILENT_SCOPE_PHONE_ONLY = 2;
+}
+
+// Which of a group's calls are recorded; unset reads as OFF.
+enum RecordDirection {
+  RECORD_DIRECTION_UNSPECIFIED = 0;
+  RECORD_DIRECTION_OFF = 1;
+  RECORD_DIRECTION_INCOMING = 2;
+  RECORD_DIRECTION_OUTGOING = 3;
+  RECORD_DIRECTION_ALL = 4;
+}
+
+// The shape of a group's marker; unset reads as CIRCLE.
+enum MarkerShape {
+  MARKER_SHAPE_UNSPECIFIED = 0;
+  MARKER_SHAPE_CIRCLE = 1;
+  MARKER_SHAPE_DIAMOND = 2;
+}
+
+message GroupColor {
+  // 0: the group's default tone; 1…10: a row of the tone table.
+  uint32 tone_slot = 1;
+  // «Own colour…», `#RRGGBB`; set, it wins over the slot.
+  string custom_hex = 2;
+  MarkerShape shape = 3;
 }
 
 enum RepeatPassKind {
@@ -70,6 +116,12 @@ message Group {
   // What the user named a custom group, for the shade; empty for the special two, which the
   // service names in the phone's language.
   string name = 10;
+  RecordDirection record = 11;
+  // Its calls count as spam in the call log's chips.
+  bool spam = 12;
+  // The group's place in the user's list, lower first; 0: unset, `created_at_epoch_ms` decides.
+  uint32 rank = 13;
+  GroupColor color = 14;
 }
 
 enum SpecialMask {
@@ -79,10 +131,32 @@ enum SpecialMask {
   SPECIAL_MASK_PREMIUM_RATE = 3;
   SPECIAL_MASK_VOIP = 4;
   SPECIAL_MASK_TOLL_FREE = 5;
+  // The first call from a number: none in the call log or the screening ledger.
+  SPECIAL_MASK_FIRST_CALL = 6;
+  // A contact with a star in the address book.
+  SPECIAL_MASK_STARRED = 7;
+}
+
+// Which of a call's names a name mask is matched against; unset never matches.
+enum NameField {
+  NAME_FIELD_UNSPECIFIED = 0;
+  // The network's: the caller's display name, the asserted name.
+  NAME_FIELD_CALLER = 1;
+  NAME_FIELD_CONTACT = 2;
+  NAME_FIELD_ANY = 3;
+  // The name the caller spoke to a voice check.
+  NAME_FIELD_SPOKEN = 4;
+}
+
+message NameMatch {
+  // Anchored, over the name after normalization.
+  string regex = 1;
+  NameField field = 2;
 }
 
 message Member {
-  // Name masks: Android gives a screening app no caller name, so names never decide a call.
+  // An early name mask, gone before any release; name masks came back as `name_match`, read only
+  // by a dialer — Android gives a screening service no caller name.
   reserved 3;
   reserved "name";
   string id = 1;
@@ -93,6 +167,7 @@ message Member {
     ContactMatch contact = 5;
     // A number or a range of them, `+7986*`: the service finds these by the caller's prefixes.
     NumberPrefix number_prefix = 6;
+    NameMatch name_match = 7;
   }
 }
 
@@ -115,6 +190,8 @@ message Policy {
   Conditions conditions = 2;
   uint32 repeat_window_minutes = 3;
   RepeatPass repeat_pass = 4;
+  NotifyMode notify = 5;
+  SilentScope silent_scope = 6;
 }
 
 message Conditions {
@@ -127,6 +204,10 @@ message Conditions {
   string zone = 4;
   // Where the phone must (or must not) be; a place whose state is unknown does not count.
   repeated PlaceRule places = 5;
+  // The SIMs (subscription ids) the call must come on; empty: any.
+  repeated int32 sim_ids = 6;
+  // The countries (ISO 3166-1 alpha-2) the caller's number must be from; empty: any.
+  repeated string regions = 7;
 }
 
 enum PlaceMode {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The dialer role grants all four: reading the log, marking missed calls seen, calling back, and
+       the phone's state, which Telecom asks of the dialer it tells about missed calls. -->
+  <uses-permission android:name="android.permission.READ_CALL_LOG" />
+  <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
+  <uses-permission android:name="android.permission.CALL_PHONE" />
+  <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+  <!-- Granted by the role too; without it Android drops the missed-call notification unseen. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- The log opens at the end of the boot, after the first unlock: the notification is read from it then. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <application>
+    <!-- Telecom leaves the missed-call notification to the default dialer that handles this, before
+         the first unlock too. -->
+    <receiver
+      android:name=".infrastructure.MissedCallsReceiver"
+      android:directBootAware="true"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.telecom.action.SHOW_MISSED_CALLS_NOTIFICATION" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
+    <!-- The notifications' buttons and the reminders' alarms: the dialer's own, never another app's. -->
+    <receiver
+      android:name=".infrastructure.MissedCallActions"
+      android:exported="false" />
+  </application>
+</manifest>

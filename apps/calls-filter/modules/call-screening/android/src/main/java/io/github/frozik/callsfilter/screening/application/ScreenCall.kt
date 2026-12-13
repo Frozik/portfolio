@@ -1,9 +1,9 @@
 package io.github.frozik.callsfilter.screening.application
 
-import io.github.frozik.callsfilter.screening.domain.CalendarRule
-import io.github.frozik.callsfilter.screening.domain.DecisionContext
-import io.github.frozik.callsfilter.screening.domain.MomentFacts
-import io.github.frozik.callsfilter.screening.domain.decide
+import io.github.frozik.callfilter.domain.CalendarRule
+import io.github.frozik.callfilter.domain.DecisionContext
+import io.github.frozik.callfilter.domain.MomentFacts
+import io.github.frozik.callfilter.domain.decide
 
 /** The one answer the system gets for a call. */
 sealed interface ScreeningReply {

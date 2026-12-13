@@ -1,0 +1,28 @@
+-- The filter's journal of decisions: one row a call, keyed by its creation time (= CallLog.DATE).
+CREATE TABLE screening_ledger (
+  creation_time_ms INTEGER NOT NULL PRIMARY KEY,
+  number TEXT,
+  verdict TEXT NOT NULL,
+  first_stage TEXT NOT NULL,
+  before_unlock INTEGER NOT NULL,
+  name_wait_ms INTEGER,
+  ring_ms INTEGER,
+  hfp_rang INTEGER NOT NULL,
+  answered_while_waiting INTEGER NOT NULL,
+  end_cause TEXT NOT NULL,
+  handed_off INTEGER NOT NULL,
+  bypass TEXT,
+  group_id TEXT
+);
+
+put:
+INSERT OR REPLACE INTO screening_ledger VALUES ?;
+
+recent:
+SELECT * FROM screening_ledger ORDER BY creation_time_ms DESC LIMIT ?;
+
+lastRejectedAt:
+SELECT MAX(creation_time_ms) AS at FROM screening_ledger WHERE number = ? AND verdict = 'REJECT' AND creation_time_ms >= ?;
+
+forgetBefore:
+DELETE FROM screening_ledger WHERE creation_time_ms < ?;

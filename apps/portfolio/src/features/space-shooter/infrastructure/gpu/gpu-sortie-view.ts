@@ -1,0 +1,146 @@
+import { createGpuContext } from '@frozik/utils/webgpu/createGpuContext';
+import { RenderLayerManager } from '@frozik/utils/webgpu/renderLayerManager';
+import { runGpuApp } from '@frozik/utils/webgpu/runGpuApp';
+import { isNil } from 'lodash-es';
+
+import type { ISortieView } from '../../application/sortie-view';
+import type { LevelDefinition } from '../../domain/level/level-definition';
+import type { SimEvent, World } from '../../domain/sim/world';
+import { InstanceWriter } from './instance-writer';
+import { Looks } from './looks';
+import { closeMaterials, loadMaterials } from './materials';
+import { SceneWriter } from './scene-writer';
+import { SortieLayer } from './sortie-layer';
+import { SpriteAtlas } from './sprite-atlas';
+import { SpriteDrawer } from './sprite-drawer';
+import { SurfaceTextures } from './surface-textures';
+import { TerrainDrawer } from './terrain-drawer';
+import { ViewUniforms } from './view-uniforms';
+import { fitViewport, type Viewport } from './viewport';
+
+const DEFAULT_VIEW = { width: 360, height: 640 } as const;
+
+interface Session {
+  readonly device: GPUDevice;
+  readonly canvasContext: GPUCanvasContext;
+  readonly layers: RenderLayerManager;
+  readonly terrain: TerrainDrawer;
+  readonly viewUniforms: ViewUniforms;
+  readonly scene: SceneWriter;
+  readonly cleanup: VoidFunction;
+  level: LevelDefinition | undefined;
+}
+
+/**
+ * Draws a sortie with WebGPU: the ground in one full-window pass, everything else as instanced
+ * sprites off one atlas. Per frame it only writes the camera and the instance array.
+ */
+export class GpuSortieView implements ISortieView {
+  private session: Session | undefined;
+  private viewport: Viewport = { x: 0, y: 0, width: 1, height: 1 };
+  private viewSize: { readonly width: number; readonly height: number } = DEFAULT_VIEW;
+  private readonly stop: VoidFunction;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    onFailure: (error: unknown) => void
+  ) {
+    this.stop = runGpuApp<Session>({
+      init: () => this.start(),
+      onReady: session => {
+        this.session = session;
+      },
+      initErrorMessage: 'Failed to start the Space Shooter renderer',
+      onInitError: onFailure,
+    });
+  }
+
+  get unitsPerPixel(): number {
+    const { clientWidth, clientHeight } = this.canvas;
+    const scale = Math.min(clientWidth / this.viewSize.width, clientHeight / this.viewSize.height);
+    return scale > 0 ? 1 / scale : 1;
+  }
+
+  draw(world: World, events: readonly SimEvent[], dt: number, time: number): void {
+    this.viewSize = world.level.view;
+    const { session } = this;
+    if (isNil(session)) {
+      return;
+    }
+    if (session.level !== world.level) {
+      session.terrain.setLevel(world.level);
+      session.level = world.level;
+    }
+    this.fit(world);
+    session.viewUniforms.write(world, time);
+    session.scene.write(world, events, dt, time);
+    const encoder = session.device.createCommandEncoder();
+    const state = {
+      time,
+      canvasWidth: this.canvas.width,
+      canvasHeight: this.canvas.height,
+      devicePixelRatio: window.devicePixelRatio,
+    };
+    session.layers.updateAll(state);
+    session.layers.renderAll(
+      encoder,
+      session.canvasContext.getCurrentTexture().createView(),
+      state
+    );
+    session.device.queue.submit([encoder.finish()]);
+  }
+
+  dispose(): void {
+    this.stop();
+    this.session = undefined;
+  }
+
+  private fit(world: World): void {
+    const { canvas } = this;
+    const ratio = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    this.viewport = fitViewport(width, height, world.level.view.width, world.level.view.height);
+  }
+
+  private async start(): Promise<Session> {
+    const { device, canvasContext, format } = await createGpuContext(this.canvas);
+    try {
+      const [surfaces, materials] = await Promise.all([
+        SurfaceTextures.load(device),
+        loadMaterials(),
+      ]);
+      const atlas = new SpriteAtlas(device);
+      const instances = new InstanceWriter();
+      const viewUniforms = new ViewUniforms(device);
+      const viewport = (): Viewport => this.viewport;
+      const terrain = new TerrainDrawer(device, format, viewUniforms, surfaces);
+      const sprites = new SpriteDrawer(device, format, viewUniforms, atlas, instances);
+      const layers = new RenderLayerManager([new SortieLayer(terrain, sprites, viewport)]);
+      return {
+        device,
+        canvasContext,
+        layers,
+        terrain,
+        viewUniforms,
+        scene: new SceneWriter(instances, new Looks(atlas, materials)),
+        level: undefined,
+        cleanup: () => {
+          layers.dispose();
+          viewUniforms.dispose();
+          atlas.dispose();
+          surfaces.dispose();
+          closeMaterials(materials);
+          device.destroy();
+        },
+      };
+    } catch (error) {
+      device.destroy();
+      throw error;
+    }
+  }
+}

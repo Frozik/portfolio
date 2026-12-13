@@ -1,10 +1,10 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { SPIKE_HEIGHT_METERS } from '../constants';
 import type { Edge, SpikeRow, Wall } from '../level';
 import { pointAlongEdge } from '../level';
 import { createSpikeRow, rowLength, touchesBall } from '../spikes';
-import type { Random } from './random';
 import { supportsTee } from './tee-support';
 
 const MIN_ROWS = 2;

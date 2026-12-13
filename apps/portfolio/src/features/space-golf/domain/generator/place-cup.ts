@@ -1,10 +1,10 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { CUP_RADIUS_METERS } from '../constants';
 import type { Bounds, Cup, Edge, Wall } from '../level';
 import { pointAlongEdge } from '../level';
 import { distance } from '../vector';
-import type { Random } from './random';
 import { supportsTee } from './tee-support';
 
 /** Flat face kept on either side of the notch, clear of the corner cuts. */

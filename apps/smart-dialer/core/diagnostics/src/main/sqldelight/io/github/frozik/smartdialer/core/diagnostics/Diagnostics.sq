@@ -1,0 +1,18 @@
+-- What the app noticed about itself, one event a row; never a number or a name, only their traits.
+CREATE TABLE diagnostics (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  at_ms INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  fields TEXT NOT NULL
+);
+
+CREATE INDEX diagnostics_at ON diagnostics (at_ms);
+
+add:
+INSERT INTO diagnostics (at_ms, kind, fields) VALUES (?, ?, ?);
+
+all:
+SELECT at_ms, kind, fields FROM diagnostics ORDER BY id;
+
+forgetBefore:
+DELETE FROM diagnostics WHERE at_ms < ?;

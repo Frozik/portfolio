@@ -6,6 +6,8 @@ import { createSceneStateController } from './scene-state-controller';
 
 const TETRAHEDRON: PuzzleDefinition = {
   id: 'tetrahedron',
+  block: 'section',
+  moves: 1,
   input: {
     figures: [
       {
@@ -27,18 +29,27 @@ const TETRAHEDRON: PuzzleDefinition = {
   expected: {},
 };
 
-function createController() {
-  const figureTopology = preparePuzzle(TETRAHEDRON).topology;
-  const controller = createSceneStateController({ puzzle: TETRAHEDRON, figureTopology });
+function createController(puzzle: PuzzleDefinition = TETRAHEDRON) {
+  const figureTopology = preparePuzzle(puzzle).topology;
+  let solvedCount = 0;
+  const controller = createSceneStateController({
+    puzzle,
+    figureTopology,
+    onSolved: () => {
+      solvedCount += 1;
+    },
+  });
   const frames: SceneRepresentation[] = [];
   controller.attachRenderer({ applySceneState: frame => frames.push(frame) });
-  return { controller, frames };
+  return { controller, frames, solvedCount: () => solvedCount };
 }
 
 const EDGE_COUNT = 6;
 /** Inside the base face, so a line from it to the apex is collinear with no edge. */
 const BASE_POINT: Vec3Array = [1, 0, 1];
 const APEX: Vec3Array = [1, 2, 1];
+const FRONT_CORNER: Vec3Array = [0, 0, 0];
+const BACK_CORNER: Vec3Array = [1, 0, 2];
 
 describe('scene state controller', () => {
   it('starts with the figure edges and nothing to undo or redo', () => {
@@ -74,11 +85,11 @@ describe('scene state controller', () => {
 
     controller.undo();
     expect(controller.getTopology().lines).toHaveLength(EDGE_COUNT);
-    expect(controller.history).toEqual({ canUndo: false, canRedo: true });
+    expect(controller.history).toMatchObject({ canUndo: false, canRedo: true });
 
     controller.redo();
     expect(controller.getTopology().lines).toHaveLength(EDGE_COUNT + 1);
-    expect(controller.history).toEqual({ canUndo: true, canRedo: false });
+    expect(controller.history).toMatchObject({ canUndo: true, canRedo: false });
   });
 
   it('a new change after undo drops the redo stack', () => {
@@ -134,5 +145,31 @@ describe('scene state controller', () => {
 
     controller.setPreviewLine(undefined);
     expect(frames.at(-1)?.segments).toHaveLength(segmentsBefore);
+  });
+
+  it('reports the solution once when it is built, and again after it is undone and rebuilt', () => {
+    const { controller, solvedCount } = createController({
+      ...TETRAHEDRON,
+      expected: { lines: [[FRONT_CORNER, [2, 0, 4]]] },
+    });
+
+    controller.connectVertices(FRONT_CORNER, BACK_CORNER);
+    controller.setSelection({ type: 'line', lineId: 0 });
+    controller.setSelection({ type: 'none' });
+    expect(solvedCount()).toBe(1);
+
+    controller.undo();
+    controller.redo();
+    expect(solvedCount()).toBe(2);
+  });
+
+  it('counts new moves, and leaves the count alone on undo and redo', () => {
+    const { controller } = createController();
+
+    controller.connectVertices(BASE_POINT, APEX);
+    controller.undo();
+    controller.redo();
+
+    expect(controller.history.moveCount).toBe(1);
   });
 });

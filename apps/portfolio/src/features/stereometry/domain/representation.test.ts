@@ -9,6 +9,8 @@ import type { PuzzleDefinition } from './types';
 /** Simple tetrahedron for testing */
 const TETRAHEDRON: PuzzleDefinition = {
   id: 'tetrahedron',
+  block: 'section',
+  moves: 1,
   input: {
     figures: [
       {

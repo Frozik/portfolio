@@ -1,3 +1,4 @@
+import type { Random } from '@frozik/utils/math/random';
 import type { Cell, CellGrid, CellRect } from './cell-grid';
 import {
   fillCells,
@@ -8,7 +9,6 @@ import {
   isSolid,
   overlapsSolid,
 } from './cell-grid';
-import type { Random } from './random';
 import type { IslandKind } from './seed-shapes';
 import { LIMB_THICKNESS, MAX_THICKNESS_CELLS, seedFootprint } from './seed-shapes';
 

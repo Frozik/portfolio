@@ -1,5 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { BALL_RADIUS_METERS, CELL_METERS, CONTACT_EPSILON_METERS } from '../constants';
 import type { Wall } from '../level';
 import type { Cell, CellGrid, CellRect } from './cell-grid';
@@ -8,7 +9,6 @@ import type { Island, Placement } from './island';
 import { growIsland, seedIsland } from './island';
 import { createIslandWall } from './island-wall';
 import { traceOutlines } from './outline';
-import type { Random } from './random';
 import type { IslandKind } from './seed-shapes';
 import { widestVoid } from './voids';
 

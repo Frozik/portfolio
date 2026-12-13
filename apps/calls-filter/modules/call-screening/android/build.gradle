@@ -1,29 +1,10 @@
-buildscript {
-  repositories {
-    gradlePluginPortal()
-    mavenCentral()
-  }
-  dependencies {
-    classpath 'com.google.protobuf:protobuf-gradle-plugin:0.9.5'
-  }
-}
-
 plugins {
   id 'com.android.library'
   id 'expo-module-gradle-plugin'
 }
 
-apply plugin: 'com.google.protobuf'
-
 group = 'io.github.frozik.callsfilter'
 version = '0.1.0'
-
-def protobufVersion = '4.29.3'
-// The published language lives once, in the monorepo's proto library: TypeScript is generated
-// from it by buf, the Java-lite classes here by protoc at build time.
-def contractDirectory = file('../../../../../libs/proto/proto')
-// The scenarios TypeScript wrote: these tests must give the same answers.
-def sharedFixtures = file('../../../src/fixtures')
 
 android {
   namespace "io.github.frozik.callsfilter.screening"
@@ -36,36 +17,10 @@ android {
   buildFeatures {
     buildConfig true
   }
-  sourceSets {
-    main {
-      proto {
-        srcDir contractDirectory
-        include 'frozik/callsfilter/**'
-      }
-    }
-    test {
-      resources.srcDirs += sharedFixtures
-    }
-  }
   testOptions {
     unitTests.returnDefaultValues = false
     unitTests.all {
       maxHeapSize = '2g'
-    }
-  }
-}
-
-protobuf {
-  protoc {
-    artifact = "com.google.protobuf:protoc:${protobufVersion}"
-  }
-  generateProtoTasks {
-    all().each { task ->
-      task.builtins {
-        java {
-          option 'lite'
-        }
-      }
     }
   }
 }
@@ -78,7 +33,9 @@ configurations {
 }
 
 dependencies {
-  implementation "com.google.protobuf:protobuf-javalite:${protobufVersion}"
+  // The decision engine and the ruleset's wire classes, shared with Smart Dialer; the app's
+  // settings.gradle includes its build (see app.config.ts).
+  implementation 'io.github.frozik.callfilter:call-filter-core'
   implementation 'com.googlecode.libphonenumber:libphonenumber:8.13.55'
   implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
 

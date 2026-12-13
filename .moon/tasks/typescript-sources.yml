@@ -1,0 +1,45 @@
+# The checks of a package that has code. Import rules and the layer graph resolve into the
+# libraries the package imports, so their changes re-run lint and layers too.
+inheritedBy:
+  languages: ['typescript']
+  layers: ['application', 'library', 'tool']
+  files: ['src']
+
+fileGroups:
+  scripts:
+    - '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
+
+tasks:
+  lint:
+    command: 'oxlint $projectSource'
+    inputs:
+      - '@group(scripts)'
+      - 'project://^'
+      - '/.oxlintrc.json'
+      - '/libs/tooling/oxlint.json'
+    options:
+      runFromWorkspaceRoot: true
+      runInCI: true
+
+  conventions:
+    command: 'pnpm exec check-source-conventions $projectSource'
+    inputs:
+      - 'src/**/*'
+      - 'e2e/**/*'
+      - '/libs/tooling/src/source-conventions.ts'
+      - '/libs/tooling/src/check-source-conventions.ts'
+      - '/libs/tooling/file-size-baseline.json'
+    options:
+      runFromWorkspaceRoot: true
+      runInCI: true
+
+  # The layer rules of libs/tooling/dependency-cruiser.cjs.
+  layers:
+    command: 'depcruise --config libs/tooling/dependency-cruiser.cjs $projectSource/src'
+    inputs:
+      - 'src/**/*'
+      - 'project://^'
+      - '/libs/tooling/dependency-cruiser.cjs'
+    options:
+      runFromWorkspaceRoot: true
+      runInCI: true

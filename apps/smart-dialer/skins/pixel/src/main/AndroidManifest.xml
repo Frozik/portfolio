@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- The launcher entry with this skin's icon; the app enables the alias of the skin in use. -->
+    <activity-alias
+      android:name="io.github.frozik.smartdialer.LauncherPixel"
+      android:enabled="true"
+      android:exported="true"
+      android:icon="@mipmap/pixel_launcher"
+      android:roundIcon="@mipmap/pixel_launcher"
+      android:targetActivity="io.github.frozik.smartdialer.app.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

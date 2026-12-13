@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="missed_channel">Missed calls</string>
+  <string name="missed_unknown">Unknown caller</string>
+  <string name="missed_call_back">Call back</string>
+  <string name="missed_message">Message</string>
+  <plurals name="missed_calls">
+    <item quantity="one">%d missed call</item>
+    <item quantity="other">%d missed calls</item>
+  </plurals>
+  <string name="missed_to_group">To group…</string>
+  <string name="missed_remind">Remind in 1 h</string>
+  <string name="reminders_channel">Reminders to call back</string>
+  <string name="reminder_title">Call back %1$s</string>
+  <string name="reminder_text">You asked to be reminded of this missed call</string>
+</resources>

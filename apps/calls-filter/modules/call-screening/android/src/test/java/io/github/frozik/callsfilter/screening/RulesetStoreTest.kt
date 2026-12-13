@@ -1,9 +1,9 @@
 package io.github.frozik.callsfilter.screening
 
+import io.github.frozik.callfilter.domain.Ruleset
 import io.github.frozik.callsfilter.screening.adapters.android.RulesetRow
 import io.github.frozik.callsfilter.screening.adapters.android.RulesetStore
 import io.github.frozik.callsfilter.screening.application.RulesetLoad
-import io.github.frozik.callsfilter.screening.domain.Ruleset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

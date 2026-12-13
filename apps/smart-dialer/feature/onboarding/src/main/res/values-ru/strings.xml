@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="onboarding_intro_title">Что изменится</string>
+  <string name="onboarding_intro_body">Перестанет работать: названия компаний и пометки спама Google на звонках и в журнале, вопросы «спам?» после звонка, визитки звонящих на весь экран.\n\nПродолжит работать: звонки, контакты и журнал, ваши мелодии; звонки по-прежнему проверяет Calls Filter.</string>
+  <string name="onboarding_continue">Продолжить</string>
+  <string name="onboarding_keep_system">Оставить системную звонилку</string>
+  <string name="onboarding_role_title">Сделать Smart Dialer звонилкой</string>
+  <string name="onboarding_role_body">Android спросит, какое приложение будет звонилкой. Выберите Smart Dialer: имя звонящего, нужное фильтру, получает только звонилка.</string>
+  <string name="onboarding_role_choose">Выбрать</string>
+  <string name="onboarding_refused_title">Smart Dialer не звонилка</string>
+  <string name="onboarding_refused_body">Без этого Smart Dialer не принимает звонки. Если Android ничего не спросил, приложение установлено не через adb install — см. его README.</string>
+  <string name="onboarding_try_again">Попробовать снова</string>
+  <string name="onboarding_open_default_apps">Открыть приложения по умолчанию</string>
+  <string name="onboarding_background_title">Работа в фоне</string>
+  <string name="onboarding_background_body">Чтобы входящий не опаздывал, разрешите Smart Dialer работать без ограничений батареи. На OxygenOS включите и автозапуск в настройках приложения.</string>
+  <string name="onboarding_allow">Разрешить</string>
+  <string name="onboarding_not_now">Не сейчас</string>
+  <string name="onboarding_full_screen_title">Входящий на весь экран</string>
+  <string name="onboarding_full_screen_body">Без этого разрешения входящий не займёт экран блокировки — только уведомление.</string>
+  <string name="onboarding_open_settings">Открыть настройки</string>
+</resources>

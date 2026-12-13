@@ -1,0 +1,63 @@
+language: kotlin
+layer: application
+stack: frontend
+
+tags:
+  - application
+  - android
+
+dependsOn:
+  - 'call-filter-core'
+
+fileGroups:
+  native:
+    - '**/src/**/*'
+    - '**/*.gradle.kts'
+    - 'gradle/libs.versions.toml'
+    - 'gradle.properties'
+    - 'detekt.yml'
+    - '.editorconfig'
+  scripts:
+    - 'e2e/**/*.mts'
+    - 'probe/summary/**/*.mts'
+    - 'tsconfig.json'
+
+# Type-check and the scripts' tests run everywhere; anything that needs Android's toolchain runs in
+# the `smart-dialer-native` CI job or by hand.
+tasks:
+  type-check:
+    command: 'pnpm run types'
+    inputs:
+      - '@group(scripts)'
+      - '/libs/tooling/src/android-e2e/**/*'
+    options:
+      runInCI: true
+
+  test:
+    command: 'pnpm run test'
+    inputs:
+      - 'probe/summary/**/*.mts'
+    options:
+      runInCI: true
+
+  # ktlint, detekt, Konsist and every JVM test of the app and of the call-filter core, in one Gradle run.
+  kotlin-check:
+    command: 'pnpm run kotlin-check'
+    inputs:
+      - '@group(native)'
+      - '/libs/call-filter-core/**/*'
+    options:
+      runInCI: false
+
+  e2e-android:
+    command: 'pnpm run e2e-android'
+    options:
+      cache: false
+      runInCI: false
+
+  shellcheck:
+    command: 'shellcheck --severity=warning e2e-android.sh'
+    inputs:
+      - '*.sh'
+    options:
+      runInCI: true

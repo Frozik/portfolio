@@ -1,7 +1,7 @@
 package io.github.frozik.callsfilter.screening.adapters.android
 
+import io.github.frozik.callfilter.domain.Moment
 import io.github.frozik.callsfilter.screening.application.Clock
-import io.github.frozik.callsfilter.screening.domain.Moment
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 

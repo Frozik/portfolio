@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="onboarding_intro_title">What changes</string>
+  <string name="onboarding_intro_body">Stop working: Google\'s business names and spam marks on calls and in the log, the «spam?» questions after a call, callers\' full-screen cards.\n\nKeep working: calls, contacts and the call log, your ringtones; the calls are still checked by Calls Filter.</string>
+  <string name="onboarding_continue">Continue</string>
+  <string name="onboarding_keep_system">Keep the phone\'s dialer</string>
+  <string name="onboarding_role_title">Make Smart Dialer your phone app</string>
+  <string name="onboarding_role_body">Android will ask which app is the phone app. Choose Smart Dialer: only the phone app gets the caller\'s name the filter needs.</string>
+  <string name="onboarding_role_choose">Choose</string>
+  <string name="onboarding_refused_title">Smart Dialer is not the phone app</string>
+  <string name="onboarding_refused_body">Without it Smart Dialer takes no calls. If Android asked nothing, the app was not installed with adb install — see its README.</string>
+  <string name="onboarding_try_again">Try again</string>
+  <string name="onboarding_open_default_apps">Open default apps</string>
+  <string name="onboarding_background_title">Work in the background</string>
+  <string name="onboarding_background_body">So that an incoming call is never late, let Smart Dialer run without battery limits. On OxygenOS also allow auto-launch in the app\'s settings.</string>
+  <string name="onboarding_allow">Allow</string>
+  <string name="onboarding_not_now">Not now</string>
+  <string name="onboarding_full_screen_title">Incoming calls on the full screen</string>
+  <string name="onboarding_full_screen_body">Without this permission an incoming call never takes the lock screen: it shows only as a notification.</string>
+  <string name="onboarding_open_settings">Open settings</string>
+</resources>

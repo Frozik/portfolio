@@ -1,9 +1,9 @@
 package io.github.frozik.callsfilter.screening.application
 
-import io.github.frozik.callsfilter.screening.domain.Decision
-import io.github.frozik.callsfilter.screening.domain.GroupChoice
-import io.github.frozik.callsfilter.screening.domain.GroupKind
-import io.github.frozik.callsfilter.screening.domain.Ruleset
+import io.github.frozik.callfilter.domain.Decision
+import io.github.frozik.callfilter.domain.GroupChoice
+import io.github.frozik.callfilter.domain.GroupKind
+import io.github.frozik.callfilter.domain.Ruleset
 
 /** A stranger's call that rang through, waiting for the call to end so the shade can ask where it goes. */
 data class PendingAsk(val epochMs: Long, val number: String?, val networkName: String?, val choices: List<GroupChoice>)

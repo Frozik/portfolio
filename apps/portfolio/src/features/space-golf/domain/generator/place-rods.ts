@@ -1,5 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { distanceBetweenSegments, distanceToSegment } from '../collision';
 import {
   FLOATER_LARGE_SIDE_METERS,
@@ -11,7 +12,6 @@ import { pointAlongEdge } from '../level';
 import { createRod, rodPath, rodTipLength, rodWidth } from '../rods';
 import { add, dot, rightNormal, scale, subtract } from '../vector';
 import { containsPoint } from '../walls';
-import type { Random } from './random';
 import { supportsTee } from './tee-support';
 
 const MIN_RODS = 2;

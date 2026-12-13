@@ -1,11 +1,11 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { CELL_METERS } from '../constants';
 import type { Wall } from '../level';
 import { createWall } from '../walls';
 import type { Cell, CellGrid } from './cell-grid';
 import { isBlock } from './cell-grid';
-import type { Random } from './random';
 
 /**
  * The board has no walls: an island touching its edge is cut by the screen,

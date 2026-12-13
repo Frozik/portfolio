@@ -2,12 +2,12 @@ package io.github.frozik.callsfilter.screening.adapters.android
 
 import android.content.ContentResolver
 import android.provider.CalendarContract
+import io.github.frozik.callfilter.domain.CalendarRule
+import io.github.frozik.callfilter.domain.CalendarSource
+import io.github.frozik.callfilter.domain.Moment
 import io.github.frozik.callsfilter.screening.application.LiveCalendar
 import io.github.frozik.callsfilter.screening.application.Meeting
 import io.github.frozik.callsfilter.screening.application.MeetingFinder
-import io.github.frozik.callsfilter.screening.domain.CalendarRule
-import io.github.frozik.callsfilter.screening.domain.CalendarSource
-import io.github.frozik.callsfilter.screening.domain.Moment
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset

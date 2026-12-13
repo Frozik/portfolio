@@ -2,8 +2,10 @@
 // @generated from file frozik/callsfilter/v1/ruleset.proto (package frozik.callsfilter.v1, syntax proto3)
 /* eslint-disable */
 
-// The rules Calls Filter's screening service executes at the moment of a call: compiled by
-// the app's TypeScript from its group book and written to a file the Kotlin service reads.
+// The rules a screening service executes at the moment of a call: compiled from a group book
+// (Calls Filter's TypeScript, Smart Dialer's Kotlin) and read by the call-filter core.
+// Fields only get added; a reader that finds a field unset reads it as its default — the zero
+// value of every field added after Calls Filter's first release means «as before».
 // Times are floating minutes: local wall-clock minutes since 1970-01-01 00:00, no time zone.
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
@@ -14,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file frozik/callsfilter/v1/ruleset.proto.
  */
 export const file_frozik_callsfilter_v1_ruleset: GenFile = /*@__PURE__*/
-  fileDesc("CiNmcm96aWsvY2FsbHNmaWx0ZXIvdjEvcnVsZXNldC5wcm90bxIVZnJvemlrLmNhbGxzZmlsdGVyLnYxIoUCCgdSdWxlc2V0Eg4KBnNjaGVtYRgBIAEoDRIcChRjb21waWxlZF9hdF9lcG9jaF9tcxgCIAEoAxIaChJob3Jpem9uX2VuZF9taW51dGUYAyABKAMSFAoMaG9tZV9jb3VudHJ5GAQgASgJEiwKBmdyb3VwcxgFIAMoCzIcLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Hcm91cBI0Cgh3aGVyZV90bxgGIAMoCzIiLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Hcm91cENob2ljZRI2CgtyZXBlYXRfcGFzcxgHIAEoCzIhLmZyb3ppay5jYWxsc2ZpbHRlci52MS5SZXBlYXRQYXNzIicKC0dyb3VwQ2hvaWNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiWQoKUmVwZWF0UGFzcxIzCgRraW5kGAEgASgOMiUuZnJvemlrLmNhbGxzZmlsdGVyLnYxLlJlcGVhdFBhc3NLaW5kEhYKDnVudGlsX2Vwb2NoX21zGAIgASgDIsACCgVHcm91cBIKCgJpZBgBIAEoCRIuCgRraW5kGAIgASgOMiAuZnJvemlrLmNhbGxzZmlsdGVyLnYxLkdyb3VwS2luZBIuCgdpbmNsdWRlGAMgAygLMh0uZnJvemlrLmNhbGxzZmlsdGVyLnYxLk1lbWJlchIuCgdleGNsdWRlGAQgAygLMh0uZnJvemlrLmNhbGxzZmlsdGVyLnYxLk1lbWJlchIbChNleGNsdWRlX215X2NvbnRhY3RzGAUgASgIEi0KBnBvbGljeRgGIAEoCzIdLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Qb2xpY3kSCwoDb2ZmGAcgASgIEhsKE2NyZWF0ZWRfYXRfZXBvY2hfbXMYCCABKAMSFwoPYXV0b19yZXBseV90ZXh0GAkgASgJEgwKBG5hbWUYCiABKAki7QEKBk1lbWJlchIKCgJpZBgBIAEoCRIWCgxudW1iZXJfcmVnZXgYAiABKAlIABI1CgdzcGVjaWFsGAQgASgOMiIuZnJvemlrLmNhbGxzZmlsdGVyLnYxLlNwZWNpYWxNYXNrSAASNgoHY29udGFjdBgFIAEoCzIjLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Db250YWN0TWF0Y2hIABI8Cg1udW1iZXJfcHJlZml4GAYgASgLMiMuZnJvemlrLmNhbGxzZmlsdGVyLnYxLk51bWJlclByZWZpeEgAQgYKBGtpbmRKBAgDEARSBG5hbWUiLQoMTnVtYmVyUHJlZml4Eg4KBmRpZ2l0cxgBIAEoCRINCgVleGFjdBgCIAEoCCIzCgxDb250YWN0TWF0Y2gSDwoHbnVtYmVycxgBIAMoCRISCgpsb29rdXBfa2V5GAIgASgJIsUBCgZQb2xpY3kSLQoGYWN0aW9uGAEgASgOMh0uZnJvemlrLmNhbGxzZmlsdGVyLnYxLkFjdGlvbhI1Cgpjb25kaXRpb25zGAIgASgLMiEuZnJvemlrLmNhbGxzZmlsdGVyLnYxLkNvbmRpdGlvbnMSHQoVcmVwZWF0X3dpbmRvd19taW51dGVzGAMgASgNEjYKC3JlcGVhdF9wYXNzGAQgASgLMiEuZnJvemlrLmNhbGxzZmlsdGVyLnYxLlJlcGVhdFBhc3MiygEKCkNvbmRpdGlvbnMSFAoMaGFzX3NjaGVkdWxlGAEgASgIEi4KB3dpbmRvd3MYAiADKAsyHS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuV2luZG93EjYKCWNhbGVuZGFycxgDIAMoCzIjLmZyb3ppay5jYWxsc2ZpbHRlci52MS5DYWxlbmRhclJ1bGUSDAoEem9uZRgEIAEoCRIwCgZwbGFjZXMYBSADKAsyIC5mcm96aWsuY2FsbHNmaWx0ZXIudjEuUGxhY2VSdWxlIoMBCglQbGFjZVJ1bGUSCgoCaWQYASABKAkSLgoEbW9kZRgCIAEoDjIgLmZyb3ppay5jYWxsc2ZpbHRlci52MS5QbGFjZU1vZGUSEAoIbGF0aXR1ZGUYAyABKAESEQoJbG9uZ2l0dWRlGAQgASgBEhUKDXJhZGl1c19tZXRlcnMYBSABKA0iMAoGV2luZG93EhMKC2Zyb21fbWludXRlGAEgASgDEhEKCXRvX21pbnV0ZRgCIAEoAyJTCg5EZXZpY2VDYWxlbmRhchIUCgxhY2NvdW50X3R5cGUYASABKAkSFAoMYWNjb3VudF9uYW1lGAIgASgJEhUKDWNhbGVuZGFyX25hbWUYAyABKAkibAoLRXZlbnRGaWx0ZXISFQoNc2tpcF9kZWNsaW5lZBgBIAEoCBIXCg9pbmNsdWRlX2FsbF9kYXkYAiABKAgSFgoObWludXRlc19iZWZvcmUYAyABKA0SFQoNbWludXRlc19hZnRlchgEIAEoDSL/AQoMQ2FsZW5kYXJSdWxlEjEKBG1vZGUYASABKA4yIy5mcm96aWsuY2FsbHNmaWx0ZXIudjEuQ2FsZW5kYXJNb2RlEjIKBmZpbHRlchgCIAEoCzIiLmZyb3ppay5jYWxsc2ZpbHRlci52MS5FdmVudEZpbHRlchI3CgZkZXZpY2UYAyABKAsyJS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuRGV2aWNlQ2FsZW5kYXJIABIQCgZpY3NfaWQYBCABKAlIABIzCgxiYWtlZF9ldmVudHMYBSADKAsyHS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuV2luZG93QggKBnNvdXJjZSp0CglHcm91cEtpbmQSGgoWR1JPVVBfS0lORF9VTlNQRUNJRklFRBAAEhUKEUdST1VQX0tJTkRfQ1VTVE9NEAESGgoWR1JPVVBfS0lORF9NWV9DT05UQUNUUxACEhgKFEdST1VQX0tJTkRfU1RSQU5HRVJTEAMqQwoGQWN0aW9uEhYKEkFDVElPTl9VTlNQRUNJRklFRBAAEhAKDEFDVElPTl9CTE9DSxABEg8KC0FDVElPTl9QQVNTEAIqhQEKDlJlcGVhdFBhc3NLaW5kEiAKHFJFUEVBVF9QQVNTX0tJTkRfVU5TUEVDSUZJRUQQABIYChRSRVBFQVRfUEFTU19LSU5EX09GRhABEhsKF1JFUEVBVF9QQVNTX0tJTkRfQUxXQVlTEAISGgoWUkVQRUFUX1BBU1NfS0lORF9VTlRJTBADKrABCgtTcGVjaWFsTWFzaxIcChhTUEVDSUFMX01BU0tfVU5TUEVDSUZJRUQQABIXChNTUEVDSUFMX01BU0tfSElEREVOEAESGAoUU1BFQ0lBTF9NQVNLX0ZPUkVJR04QAhIdChlTUEVDSUFMX01BU0tfUFJFTUlVTV9SQVRFEAMSFQoRU1BFQ0lBTF9NQVNLX1ZPSVAQBBIaChZTUEVDSUFMX01BU0tfVE9MTF9GUkVFEAUqWQoJUGxhY2VNb2RlEhoKFlBMQUNFX01PREVfVU5TUEVDSUZJRUQQABIWChJQTEFDRV9NT0RFX09OTFlfQVQQARIYChRQTEFDRV9NT0RFX0VYQ0VQVF9BVBACKnQKDENhbGVuZGFyTW9kZRIdChlDQUxFTkRBUl9NT0RFX1VOU1BFQ0lGSUVEEAASHwobQ0FMRU5EQVJfTU9ERV9FWENFUFRfRVZFTlRTEAESJAogQ0FMRU5EQVJfTU9ERV9PTkxZX0RVUklOR19FVkVOVFMQAkIvCitpby5naXRodWIuZnJvemlrLmNhbGxzZmlsdGVyLnNjcmVlbmluZy53aXJlUAFiBnByb3RvMw");
+  fileDesc("CiNmcm96aWsvY2FsbHNmaWx0ZXIvdjEvcnVsZXNldC5wcm90bxIVZnJvemlrLmNhbGxzZmlsdGVyLnYxIoUCCgdSdWxlc2V0Eg4KBnNjaGVtYRgBIAEoDRIcChRjb21waWxlZF9hdF9lcG9jaF9tcxgCIAEoAxIaChJob3Jpem9uX2VuZF9taW51dGUYAyABKAMSFAoMaG9tZV9jb3VudHJ5GAQgASgJEiwKBmdyb3VwcxgFIAMoCzIcLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Hcm91cBI0Cgh3aGVyZV90bxgGIAMoCzIiLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Hcm91cENob2ljZRI2CgtyZXBlYXRfcGFzcxgHIAEoCzIhLmZyb3ppay5jYWxsc2ZpbHRlci52MS5SZXBlYXRQYXNzIicKC0dyb3VwQ2hvaWNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiZgoKR3JvdXBDb2xvchIRCgl0b25lX3Nsb3QYASABKA0SEgoKY3VzdG9tX2hleBgCIAEoCRIxCgVzaGFwZRgDIAEoDjIiLmZyb3ppay5jYWxsc2ZpbHRlci52MS5NYXJrZXJTaGFwZSJZCgpSZXBlYXRQYXNzEjMKBGtpbmQYASABKA4yJS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuUmVwZWF0UGFzc0tpbmQSFgoOdW50aWxfZXBvY2hfbXMYAiABKAMixgMKBUdyb3VwEgoKAmlkGAEgASgJEi4KBGtpbmQYAiABKA4yIC5mcm96aWsuY2FsbHNmaWx0ZXIudjEuR3JvdXBLaW5kEi4KB2luY2x1ZGUYAyADKAsyHS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuTWVtYmVyEi4KB2V4Y2x1ZGUYBCADKAsyHS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuTWVtYmVyEhsKE2V4Y2x1ZGVfbXlfY29udGFjdHMYBSABKAgSLQoGcG9saWN5GAYgASgLMh0uZnJvemlrLmNhbGxzZmlsdGVyLnYxLlBvbGljeRILCgNvZmYYByABKAgSGwoTY3JlYXRlZF9hdF9lcG9jaF9tcxgIIAEoAxIXCg9hdXRvX3JlcGx5X3RleHQYCSABKAkSDAoEbmFtZRgKIAEoCRI2CgZyZWNvcmQYCyABKA4yJi5mcm96aWsuY2FsbHNmaWx0ZXIudjEuUmVjb3JkRGlyZWN0aW9uEgwKBHNwYW0YDCABKAgSDAoEcmFuaxgNIAEoDRIwCgVjb2xvchgOIAEoCzIhLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Hcm91cENvbG9yIksKCU5hbWVNYXRjaBINCgVyZWdleBgBIAEoCRIvCgVmaWVsZBgCIAEoDjIgLmZyb3ppay5jYWxsc2ZpbHRlci52MS5OYW1lRmllbGQipQIKBk1lbWJlchIKCgJpZBgBIAEoCRIWCgxudW1iZXJfcmVnZXgYAiABKAlIABI1CgdzcGVjaWFsGAQgASgOMiIuZnJvemlrLmNhbGxzZmlsdGVyLnYxLlNwZWNpYWxNYXNrSAASNgoHY29udGFjdBgFIAEoCzIjLmZyb3ppay5jYWxsc2ZpbHRlci52MS5Db250YWN0TWF0Y2hIABI8Cg1udW1iZXJfcHJlZml4GAYgASgLMiMuZnJvemlrLmNhbGxzZmlsdGVyLnYxLk51bWJlclByZWZpeEgAEjYKCm5hbWVfbWF0Y2gYByABKAsyIC5mcm96aWsuY2FsbHNmaWx0ZXIudjEuTmFtZU1hdGNoSABCBgoEa2luZEoECAMQBFIEbmFtZSItCgxOdW1iZXJQcmVmaXgSDgoGZGlnaXRzGAEgASgJEg0KBWV4YWN0GAIgASgIIjMKDENvbnRhY3RNYXRjaBIPCgdudW1iZXJzGAEgAygJEhIKCmxvb2t1cF9rZXkYAiABKAkisgIKBlBvbGljeRItCgZhY3Rpb24YASABKA4yHS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuQWN0aW9uEjUKCmNvbmRpdGlvbnMYAiABKAsyIS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuQ29uZGl0aW9ucxIdChVyZXBlYXRfd2luZG93X21pbnV0ZXMYAyABKA0SNgoLcmVwZWF0X3Bhc3MYBCABKAsyIS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuUmVwZWF0UGFzcxIxCgZub3RpZnkYBSABKA4yIS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuTm90aWZ5TW9kZRI4CgxzaWxlbnRfc2NvcGUYBiABKA4yIi5mcm96aWsuY2FsbHNmaWx0ZXIudjEuU2lsZW50U2NvcGUi7AEKCkNvbmRpdGlvbnMSFAoMaGFzX3NjaGVkdWxlGAEgASgIEi4KB3dpbmRvd3MYAiADKAsyHS5mcm96aWsuY2FsbHNmaWx0ZXIudjEuV2luZG93EjYKCWNhbGVuZGFycxgDIAMoCzIjLmZyb3ppay5jYWxsc2ZpbHRlci52MS5DYWxlbmRhclJ1bGUSDAoEem9uZRgEIAEoCRIwCgZwbGFjZXMYBSADKAsyIC5mcm96aWsuY2FsbHNmaWx0ZXIudjEuUGxhY2VSdWxlEg8KB3NpbV9pZHMYBiADKAUSDwoHcmVnaW9ucxgHIAMoCSKDAQoJUGxhY2VSdWxlEgoKAmlkGAEgASgJEi4KBG1vZGUYAiABKA4yIC5mcm96aWsuY2FsbHNmaWx0ZXIudjEuUGxhY2VNb2RlEhAKCGxhdGl0dWRlGAMgASgBEhEKCWxvbmdpdHVkZRgEIAEoARIVCg1yYWRpdXNfbWV0ZXJzGAUgASgNIjAKBldpbmRvdxITCgtmcm9tX21pbnV0ZRgBIAEoAxIRCgl0b19taW51dGUYAiABKAMiUwoORGV2aWNlQ2FsZW5kYXISFAoMYWNjb3VudF90eXBlGAEgASgJEhQKDGFjY291bnRfbmFtZRgCIAEoCRIVCg1jYWxlbmRhcl9uYW1lGAMgASgJImwKC0V2ZW50RmlsdGVyEhUKDXNraXBfZGVjbGluZWQYASABKAgSFwoPaW5jbHVkZV9hbGxfZGF5GAIgASgIEhYKDm1pbnV0ZXNfYmVmb3JlGAMgASgNEhUKDW1pbnV0ZXNfYWZ0ZXIYBCABKA0i/wEKDENhbGVuZGFyUnVsZRIxCgRtb2RlGAEgASgOMiMuZnJvemlrLmNhbGxzZmlsdGVyLnYxLkNhbGVuZGFyTW9kZRIyCgZmaWx0ZXIYAiABKAsyIi5mcm96aWsuY2FsbHNmaWx0ZXIudjEuRXZlbnRGaWx0ZXISNwoGZGV2aWNlGAMgASgLMiUuZnJvemlrLmNhbGxzZmlsdGVyLnYxLkRldmljZUNhbGVuZGFySAASEAoGaWNzX2lkGAQgASgJSAASMwoMYmFrZWRfZXZlbnRzGAUgAygLMh0uZnJvemlrLmNhbGxzZmlsdGVyLnYxLldpbmRvd0IICgZzb3VyY2UqdAoJR3JvdXBLaW5kEhoKFkdST1VQX0tJTkRfVU5TUEVDSUZJRUQQABIVChFHUk9VUF9LSU5EX0NVU1RPTRABEhoKFkdST1VQX0tJTkRfTVlfQ09OVEFDVFMQAhIYChRHUk9VUF9LSU5EX1NUUkFOR0VSUxADKlYKBkFjdGlvbhIWChJBQ1RJT05fVU5TUEVDSUZJRUQQABIQCgxBQ1RJT05fQkxPQ0sQARIPCgtBQ1RJT05fUEFTUxACEhEKDUFDVElPTl9TSUxFTlQQAypvCgpOb3RpZnlNb2RlEhsKF05PVElGWV9NT0RFX1VOU1BFQ0lGSUVEEAASFwoTTk9USUZZX01PREVfU1VNTUFSWRABEhUKEU5PVElGWV9NT0RFX0RBSUxZEAISFAoQTk9USUZZX01PREVfTk9ORRADKmUKC1NpbGVudFNjb3BlEhwKGFNJTEVOVF9TQ09QRV9VTlNQRUNJRklFRBAAEhsKF1NJTEVOVF9TQ09QRV9FVkVSWVdIRVJFEAESGwoXU0lMRU5UX1NDT1BFX1BIT05FX09OTFkQAiqlAQoPUmVjb3JkRGlyZWN0aW9uEiAKHFJFQ09SRF9ESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIYChRSRUNPUkRfRElSRUNUSU9OX09GRhABEh0KGVJFQ09SRF9ESVJFQ1RJT05fSU5DT01JTkcQAhIdChlSRUNPUkRfRElSRUNUSU9OX09VVEdPSU5HEAMSGAoUUkVDT1JEX0RJUkVDVElPTl9BTEwQBCpeCgtNYXJrZXJTaGFwZRIcChhNQVJLRVJfU0hBUEVfVU5TUEVDSUZJRUQQABIXChNNQVJLRVJfU0hBUEVfQ0lSQ0xFEAESGAoUTUFSS0VSX1NIQVBFX0RJQU1PTkQQAiqFAQoOUmVwZWF0UGFzc0tpbmQSIAocUkVQRUFUX1BBU1NfS0lORF9VTlNQRUNJRklFRBAAEhgKFFJFUEVBVF9QQVNTX0tJTkRfT0ZGEAESGwoXUkVQRUFUX1BBU1NfS0lORF9BTFdBWVMQAhIaChZSRVBFQVRfUEFTU19LSU5EX1VOVElMEAMq5wEKC1NwZWNpYWxNYXNrEhwKGFNQRUNJQUxfTUFTS19VTlNQRUNJRklFRBAAEhcKE1NQRUNJQUxfTUFTS19ISURERU4QARIYChRTUEVDSUFMX01BU0tfRk9SRUlHThACEh0KGVNQRUNJQUxfTUFTS19QUkVNSVVNX1JBVEUQAxIVChFTUEVDSUFMX01BU0tfVk9JUBAEEhoKFlNQRUNJQUxfTUFTS19UT0xMX0ZSRUUQBRIbChdTUEVDSUFMX01BU0tfRklSU1RfQ0FMTBAGEhgKFFNQRUNJQUxfTUFTS19TVEFSUkVEEAcqgQEKCU5hbWVGaWVsZBIaChZOQU1FX0ZJRUxEX1VOU1BFQ0lGSUVEEAASFQoRTkFNRV9GSUVMRF9DQUxMRVIQARIWChJOQU1FX0ZJRUxEX0NPTlRBQ1QQAhISCg5OQU1FX0ZJRUxEX0FOWRADEhUKEU5BTUVfRklFTERfU1BPS0VOEAQqWQoJUGxhY2VNb2RlEhoKFlBMQUNFX01PREVfVU5TUEVDSUZJRUQQABIWChJQTEFDRV9NT0RFX09OTFlfQVQQARIYChRQTEFDRV9NT0RFX0VYQ0VQVF9BVBACKnQKDENhbGVuZGFyTW9kZRIdChlDQUxFTkRBUl9NT0RFX1VOU1BFQ0lGSUVEEAASHwobQ0FMRU5EQVJfTU9ERV9FWENFUFRfRVZFTlRTEAESJAogQ0FMRU5EQVJfTU9ERV9PTkxZX0RVUklOR19FVkVOVFMQAkIvCitpby5naXRodWIuZnJvemlrLmNhbGxzZmlsdGVyLnNjcmVlbmluZy53aXJlUAFiBnByb3RvMw");
 
 /**
  * @generated from message frozik.callsfilter.v1.Ruleset
@@ -97,6 +99,37 @@ export const GroupChoiceSchema: GenMessage<GroupChoice> = /*@__PURE__*/
   messageDesc(file_frozik_callsfilter_v1_ruleset, 1);
 
 /**
+ * @generated from message frozik.callsfilter.v1.GroupColor
+ */
+export type GroupColor = Message<"frozik.callsfilter.v1.GroupColor"> & {
+  /**
+   * 0: the group's default tone; 1…10: a row of the tone table.
+   *
+   * @generated from field: uint32 tone_slot = 1;
+   */
+  toneSlot: number;
+
+  /**
+   * «Own colour…», `#RRGGBB`; set, it wins over the slot.
+   *
+   * @generated from field: string custom_hex = 2;
+   */
+  customHex: string;
+
+  /**
+   * @generated from field: frozik.callsfilter.v1.MarkerShape shape = 3;
+   */
+  shape: MarkerShape;
+};
+
+/**
+ * Describes the message frozik.callsfilter.v1.GroupColor.
+ * Use `create(GroupColorSchema)` to create a new message.
+ */
+export const GroupColorSchema: GenMessage<GroupColor> = /*@__PURE__*/
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 2);
+
+/**
  * «A repeat rings»: when a rule blocks, a second call within the group's window rings anyway.
  *
  * @generated from message frozik.callsfilter.v1.RepeatPass
@@ -118,7 +151,7 @@ export type RepeatPass = Message<"frozik.callsfilter.v1.RepeatPass"> & {
  * Use `create(RepeatPassSchema)` to create a new message.
  */
 export const RepeatPassSchema: GenMessage<RepeatPass> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 2);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 3);
 
 /**
  * @generated from message frozik.callsfilter.v1.Group
@@ -180,6 +213,30 @@ export type Group = Message<"frozik.callsfilter.v1.Group"> & {
    * @generated from field: string name = 10;
    */
   name: string;
+
+  /**
+   * @generated from field: frozik.callsfilter.v1.RecordDirection record = 11;
+   */
+  record: RecordDirection;
+
+  /**
+   * Its calls count as spam in the call log's chips.
+   *
+   * @generated from field: bool spam = 12;
+   */
+  spam: boolean;
+
+  /**
+   * The group's place in the user's list, lower first; 0: unset, `created_at_epoch_ms` decides.
+   *
+   * @generated from field: uint32 rank = 13;
+   */
+  rank: number;
+
+  /**
+   * @generated from field: frozik.callsfilter.v1.GroupColor color = 14;
+   */
+  color?: GroupColor | undefined;
 };
 
 /**
@@ -187,7 +244,31 @@ export type Group = Message<"frozik.callsfilter.v1.Group"> & {
  * Use `create(GroupSchema)` to create a new message.
  */
 export const GroupSchema: GenMessage<Group> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 3);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 4);
+
+/**
+ * @generated from message frozik.callsfilter.v1.NameMatch
+ */
+export type NameMatch = Message<"frozik.callsfilter.v1.NameMatch"> & {
+  /**
+   * Anchored, over the name after normalization.
+   *
+   * @generated from field: string regex = 1;
+   */
+  regex: string;
+
+  /**
+   * @generated from field: frozik.callsfilter.v1.NameField field = 2;
+   */
+  field: NameField;
+};
+
+/**
+ * Describes the message frozik.callsfilter.v1.NameMatch.
+ * Use `create(NameMatchSchema)` to create a new message.
+ */
+export const NameMatchSchema: GenMessage<NameMatch> = /*@__PURE__*/
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 5);
 
 /**
  * @generated from message frozik.callsfilter.v1.Member
@@ -229,6 +310,12 @@ export type Member = Message<"frozik.callsfilter.v1.Member"> & {
      */
     value: NumberPrefix;
     case: "numberPrefix";
+  } | {
+    /**
+     * @generated from field: frozik.callsfilter.v1.NameMatch name_match = 7;
+     */
+    value: NameMatch;
+    case: "nameMatch";
   } | { case: undefined; value?: undefined };
 };
 
@@ -237,7 +324,7 @@ export type Member = Message<"frozik.callsfilter.v1.Member"> & {
  * Use `create(MemberSchema)` to create a new message.
  */
 export const MemberSchema: GenMessage<Member> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 4);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 6);
 
 /**
  * @generated from message frozik.callsfilter.v1.NumberPrefix
@@ -263,7 +350,7 @@ export type NumberPrefix = Message<"frozik.callsfilter.v1.NumberPrefix"> & {
  * Use `create(NumberPrefixSchema)` to create a new message.
  */
 export const NumberPrefixSchema: GenMessage<NumberPrefix> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 5);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 7);
 
 /**
  * @generated from message frozik.callsfilter.v1.ContactMatch
@@ -285,7 +372,7 @@ export type ContactMatch = Message<"frozik.callsfilter.v1.ContactMatch"> & {
  * Use `create(ContactMatchSchema)` to create a new message.
  */
 export const ContactMatchSchema: GenMessage<ContactMatch> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 6);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 8);
 
 /**
  * @generated from message frozik.callsfilter.v1.Policy
@@ -314,6 +401,16 @@ export type Policy = Message<"frozik.callsfilter.v1.Policy"> & {
    * @generated from field: frozik.callsfilter.v1.RepeatPass repeat_pass = 4;
    */
   repeatPass?: RepeatPass | undefined;
+
+  /**
+   * @generated from field: frozik.callsfilter.v1.NotifyMode notify = 5;
+   */
+  notify: NotifyMode;
+
+  /**
+   * @generated from field: frozik.callsfilter.v1.SilentScope silent_scope = 6;
+   */
+  silentScope: SilentScope;
 };
 
 /**
@@ -321,7 +418,7 @@ export type Policy = Message<"frozik.callsfilter.v1.Policy"> & {
  * Use `create(PolicySchema)` to create a new message.
  */
 export const PolicySchema: GenMessage<Policy> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 7);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 9);
 
 /**
  * @generated from message frozik.callsfilter.v1.Conditions
@@ -358,6 +455,20 @@ export type Conditions = Message<"frozik.callsfilter.v1.Conditions"> & {
    * @generated from field: repeated frozik.callsfilter.v1.PlaceRule places = 5;
    */
   places: PlaceRule[];
+
+  /**
+   * The SIMs (subscription ids) the call must come on; empty: any.
+   *
+   * @generated from field: repeated int32 sim_ids = 6;
+   */
+  simIds: number[];
+
+  /**
+   * The countries (ISO 3166-1 alpha-2) the caller's number must be from; empty: any.
+   *
+   * @generated from field: repeated string regions = 7;
+   */
+  regions: string[];
 };
 
 /**
@@ -365,7 +476,7 @@ export type Conditions = Message<"frozik.callsfilter.v1.Conditions"> & {
  * Use `create(ConditionsSchema)` to create a new message.
  */
 export const ConditionsSchema: GenMessage<Conditions> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 8);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 10);
 
 /**
  * A point and a radius; the service reads the geofence state the app keeps under `id`.
@@ -404,7 +515,7 @@ export type PlaceRule = Message<"frozik.callsfilter.v1.PlaceRule"> & {
  * Use `create(PlaceRuleSchema)` to create a new message.
  */
 export const PlaceRuleSchema: GenMessage<PlaceRule> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 9);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 11);
 
 /**
  * @generated from message frozik.callsfilter.v1.Window
@@ -426,7 +537,7 @@ export type Window = Message<"frozik.callsfilter.v1.Window"> & {
  * Use `create(WindowSchema)` to create a new message.
  */
 export const WindowSchema: GenMessage<Window> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 10);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 12);
 
 /**
  * @generated from message frozik.callsfilter.v1.DeviceCalendar
@@ -453,7 +564,7 @@ export type DeviceCalendar = Message<"frozik.callsfilter.v1.DeviceCalendar"> & {
  * Use `create(DeviceCalendarSchema)` to create a new message.
  */
 export const DeviceCalendarSchema: GenMessage<DeviceCalendar> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 11);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 13);
 
 /**
  * @generated from message frozik.callsfilter.v1.EventFilter
@@ -485,7 +596,7 @@ export type EventFilter = Message<"frozik.callsfilter.v1.EventFilter"> & {
  * Use `create(EventFilterSchema)` to create a new message.
  */
 export const EventFilterSchema: GenMessage<EventFilter> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 12);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 14);
 
 /**
  * @generated from message frozik.callsfilter.v1.CalendarRule
@@ -532,7 +643,7 @@ export type CalendarRule = Message<"frozik.callsfilter.v1.CalendarRule"> & {
  * Use `create(CalendarRuleSchema)` to create a new message.
  */
 export const CalendarRuleSchema: GenMessage<CalendarRule> = /*@__PURE__*/
-  messageDesc(file_frozik_callsfilter_v1_ruleset, 13);
+  messageDesc(file_frozik_callsfilter_v1_ruleset, 15);
 
 /**
  * @generated from enum frozik.callsfilter.v1.GroupKind
@@ -583,6 +694,11 @@ export enum Action {
    * @generated from enum value: ACTION_PASS = 2;
    */
   PASS = 2,
+
+  /**
+   * @generated from enum value: ACTION_SILENT = 3;
+   */
+  SILENT = 3,
 }
 
 /**
@@ -590,6 +706,141 @@ export enum Action {
  */
 export const ActionSchema: GenEnum<Action> = /*@__PURE__*/
   enumDesc(file_frozik_callsfilter_v1_ruleset, 1);
+
+/**
+ * How a group that turns calls away tells about it; unset reads as SUMMARY.
+ *
+ * @generated from enum frozik.callsfilter.v1.NotifyMode
+ */
+export enum NotifyMode {
+  /**
+   * @generated from enum value: NOTIFY_MODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * After the rejection, at most once an hour.
+   *
+   * @generated from enum value: NOTIFY_MODE_SUMMARY = 1;
+   */
+  SUMMARY = 1,
+
+  /**
+   * @generated from enum value: NOTIFY_MODE_DAILY = 2;
+   */
+  DAILY = 2,
+
+  /**
+   * No trace but the journal.
+   *
+   * @generated from enum value: NOTIFY_MODE_NONE = 3;
+   */
+  NONE = 3,
+}
+
+/**
+ * Describes the enum frozik.callsfilter.v1.NotifyMode.
+ */
+export const NotifyModeSchema: GenEnum<NotifyMode> = /*@__PURE__*/
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 2);
+
+/**
+ * Where a silenced call stays silent; unset reads as EVERYWHERE.
+ *
+ * @generated from enum frozik.callsfilter.v1.SilentScope
+ */
+export enum SilentScope {
+  /**
+   * @generated from enum value: SILENT_SCOPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The screening service silences it: headsets and cars do not ring either.
+   *
+   * @generated from enum value: SILENT_SCOPE_EVERYWHERE = 1;
+   */
+  EVERYWHERE = 1,
+
+  /**
+   * Only the phone is silent; headsets and cars ring.
+   *
+   * @generated from enum value: SILENT_SCOPE_PHONE_ONLY = 2;
+   */
+  PHONE_ONLY = 2,
+}
+
+/**
+ * Describes the enum frozik.callsfilter.v1.SilentScope.
+ */
+export const SilentScopeSchema: GenEnum<SilentScope> = /*@__PURE__*/
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 3);
+
+/**
+ * Which of a group's calls are recorded; unset reads as OFF.
+ *
+ * @generated from enum frozik.callsfilter.v1.RecordDirection
+ */
+export enum RecordDirection {
+  /**
+   * @generated from enum value: RECORD_DIRECTION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RECORD_DIRECTION_OFF = 1;
+   */
+  OFF = 1,
+
+  /**
+   * @generated from enum value: RECORD_DIRECTION_INCOMING = 2;
+   */
+  INCOMING = 2,
+
+  /**
+   * @generated from enum value: RECORD_DIRECTION_OUTGOING = 3;
+   */
+  OUTGOING = 3,
+
+  /**
+   * @generated from enum value: RECORD_DIRECTION_ALL = 4;
+   */
+  ALL = 4,
+}
+
+/**
+ * Describes the enum frozik.callsfilter.v1.RecordDirection.
+ */
+export const RecordDirectionSchema: GenEnum<RecordDirection> = /*@__PURE__*/
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 4);
+
+/**
+ * The shape of a group's marker; unset reads as CIRCLE.
+ *
+ * @generated from enum frozik.callsfilter.v1.MarkerShape
+ */
+export enum MarkerShape {
+  /**
+   * @generated from enum value: MARKER_SHAPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: MARKER_SHAPE_CIRCLE = 1;
+   */
+  CIRCLE = 1,
+
+  /**
+   * @generated from enum value: MARKER_SHAPE_DIAMOND = 2;
+   */
+  DIAMOND = 2,
+}
+
+/**
+ * Describes the enum frozik.callsfilter.v1.MarkerShape.
+ */
+export const MarkerShapeSchema: GenEnum<MarkerShape> = /*@__PURE__*/
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 5);
 
 /**
  * @generated from enum frozik.callsfilter.v1.RepeatPassKind
@@ -620,7 +871,7 @@ export enum RepeatPassKind {
  * Describes the enum frozik.callsfilter.v1.RepeatPassKind.
  */
 export const RepeatPassKindSchema: GenEnum<RepeatPassKind> = /*@__PURE__*/
-  enumDesc(file_frozik_callsfilter_v1_ruleset, 2);
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 6);
 
 /**
  * @generated from enum frozik.callsfilter.v1.SpecialMask
@@ -655,13 +906,69 @@ export enum SpecialMask {
    * @generated from enum value: SPECIAL_MASK_TOLL_FREE = 5;
    */
   TOLL_FREE = 5,
+
+  /**
+   * The first call from a number: none in the call log or the screening ledger.
+   *
+   * @generated from enum value: SPECIAL_MASK_FIRST_CALL = 6;
+   */
+  FIRST_CALL = 6,
+
+  /**
+   * A contact with a star in the address book.
+   *
+   * @generated from enum value: SPECIAL_MASK_STARRED = 7;
+   */
+  STARRED = 7,
 }
 
 /**
  * Describes the enum frozik.callsfilter.v1.SpecialMask.
  */
 export const SpecialMaskSchema: GenEnum<SpecialMask> = /*@__PURE__*/
-  enumDesc(file_frozik_callsfilter_v1_ruleset, 3);
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 7);
+
+/**
+ * Which of a call's names a name mask is matched against; unset never matches.
+ *
+ * @generated from enum frozik.callsfilter.v1.NameField
+ */
+export enum NameField {
+  /**
+   * @generated from enum value: NAME_FIELD_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The network's: the caller's display name, the asserted name.
+   *
+   * @generated from enum value: NAME_FIELD_CALLER = 1;
+   */
+  CALLER = 1,
+
+  /**
+   * @generated from enum value: NAME_FIELD_CONTACT = 2;
+   */
+  CONTACT = 2,
+
+  /**
+   * @generated from enum value: NAME_FIELD_ANY = 3;
+   */
+  ANY = 3,
+
+  /**
+   * The name the caller spoke to a voice check.
+   *
+   * @generated from enum value: NAME_FIELD_SPOKEN = 4;
+   */
+  SPOKEN = 4,
+}
+
+/**
+ * Describes the enum frozik.callsfilter.v1.NameField.
+ */
+export const NameFieldSchema: GenEnum<NameField> = /*@__PURE__*/
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 8);
 
 /**
  * @generated from enum frozik.callsfilter.v1.PlaceMode
@@ -687,7 +994,7 @@ export enum PlaceMode {
  * Describes the enum frozik.callsfilter.v1.PlaceMode.
  */
 export const PlaceModeSchema: GenEnum<PlaceMode> = /*@__PURE__*/
-  enumDesc(file_frozik_callsfilter_v1_ruleset, 4);
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 9);
 
 /**
  * @generated from enum frozik.callsfilter.v1.CalendarMode
@@ -713,5 +1020,5 @@ export enum CalendarMode {
  * Describes the enum frozik.callsfilter.v1.CalendarMode.
  */
 export const CalendarModeSchema: GenEnum<CalendarMode> = /*@__PURE__*/
-  enumDesc(file_frozik_callsfilter_v1_ruleset, 5);
+  enumDesc(file_frozik_callsfilter_v1_ruleset, 10);
 

@@ -2,10 +2,10 @@ package io.github.frozik.callsfilter.screening.adapters.android
 
 import android.content.Context
 import android.content.Intent
+import io.github.frozik.callfilter.domain.Decision
+import io.github.frozik.callfilter.domain.Ruleset
 import io.github.frozik.callsfilter.screening.application.AfterDecision
 import io.github.frozik.callsfilter.screening.application.CallRecord
-import io.github.frozik.callsfilter.screening.domain.Decision
-import io.github.frozik.callsfilter.screening.domain.Ruleset
 
 const val CALL_SCREENED_ACTION = "io.github.frozik.callsfilter.CALL_SCREENED"
 

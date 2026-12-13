@@ -1,9 +1,9 @@
 package io.github.frozik.callsfilter.screening.adapters.android
 
 import android.content.ContentValues
+import io.github.frozik.callfilter.domain.Redactor
 import io.github.frozik.callsfilter.screening.application.Diagnostics
 import io.github.frozik.callsfilter.screening.application.Level
-import io.github.frozik.callsfilter.screening.domain.Redactor
 import org.json.JSONObject
 
 private const val KEPT_ENTRIES = 5_000

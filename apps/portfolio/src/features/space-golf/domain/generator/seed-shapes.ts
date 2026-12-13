@@ -1,7 +1,7 @@
 import { assertNever } from '@frozik/utils/assert/assertNever';
 
+import type { Random } from '@frozik/utils/math/random';
 import type { Cell } from './cell-grid';
-import type { Random } from './random';
 
 /** What an island is seeded as: its cells, measured from the lower left corner of its box. */
 export interface Footprint {

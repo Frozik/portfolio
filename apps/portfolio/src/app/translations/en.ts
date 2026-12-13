@@ -58,6 +58,7 @@ export const appTranslationsEn = {
     binance: 'Binance Orderbook',
     stereometry: 'Stereometry',
     spaceGolf: 'Space Golf',
+    spaceShooter: 'Space Shooter',
     sitePlanner: 'Site Planner',
     osmMap: 'OSM Map',
     controls: 'Controls',

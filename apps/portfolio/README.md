@@ -9,10 +9,11 @@ own `README.md` with what it does and how.
 
 ## Engineering
 
-Every check is a Moon task (`moon.yml`, `apps/*/moon.yml`): oxlint and oxfmt for lint and
-format, TypeScript 7, dependency-cruiser for layer boundaries and cycles
-(`libs/tooling/dependency-cruiser.cjs`), knip for dead code, Vitest projects, Playwright
-smoke tests (`apps/portfolio/e2e`). Dependency versions live once in
+Every check is a Moon task, and every package runs its own (`.moon/tasks/`): oxlint and oxfmt
+for lint and format, TypeScript 7, dependency-cruiser for layer boundaries and cycles
+(`libs/tooling/dependency-cruiser.cjs`), Vitest (`vitest.config.ts` per package), Playwright
+smoke tests (`apps/portfolio/e2e`); knip for dead code runs once over the workspace. A change
+re-checks its package and the packages that import it, nothing else. Dependency versions live once in
 `pnpm-workspace.yaml` (`catalog:`); git hooks are `lefthook.yml`; CI runs
 `moon ci` and deploys to GitHub Pages from `main`.
 

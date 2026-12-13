@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Random } from '@frozik/utils/math/random';
 import { distanceToSegment } from '../collision';
 import { CELL_METERS, FLOATER_LARGE_SIDE_METERS } from '../constants';
 import { createRod, rodPath, rodWidth } from '../rods';
 import { placeFloaters } from './place-floaters';
-import type { Random } from './random';
 
 /** As many floaters as may be, always the first admissible spot, never nudged off the grid. */
 const STEADY: Random = {

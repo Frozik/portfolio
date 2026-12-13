@@ -1,0 +1,8 @@
+Smart Dialer
+Copyright 2026 Dmitry Sharov
+
+This product includes material from the following works, under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0):
+
+- Material Symbols (https://github.com/google/material-design-icons), Google LLC:
+  the handset of the launcher icons (skins/*/src/main/res/drawable/*_launcher_*.xml).

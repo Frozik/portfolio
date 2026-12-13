@@ -3,12 +3,19 @@ import { memo, useMemo } from 'react';
 import { STEREOMETRY_STYLES } from '../../application/render/scene-styles';
 import type { ResolvedElementStyle } from '../../application/render/style-resolver';
 import { resolveStyle } from '../../application/render/style-resolver';
-import type { Point2, PreviewMarker, PreviewSegment } from '../../domain/solution-preview';
+import type {
+  Point2,
+  PreviewMarker,
+  PreviewReveal,
+  PreviewSegment,
+} from '../../domain/solution-preview';
 import { buildSolutionPreview } from '../../domain/solution-preview';
 import type { PuzzleDefinition } from '../../domain/types';
 
 /** The picture is square; strokes and markers are in CSS pixels of the rendered box. */
 const PREVIEW_SIZE = 400;
+/** Margin around the projected picture, so a solid framed edge to edge still breathes. */
+const PREVIEW_MARGIN = 36;
 /** Dash pattern of hidden lines, in pixels: the live scene dashes in world units. */
 const HIDDEN_DASH = '5 4';
 const MARKER_TYPE_CIRCLE = 'circle';
@@ -33,32 +40,35 @@ function markerStyle(marker: PreviewMarker): ResolvedElementStyle {
   );
 }
 
-/** The solved puzzle, projected through its own camera and drawn with the scene's style map. */
+/**
+ * The puzzle projected through its own camera and drawn with the scene's style
+ * map, on a transparent ground so it sits on whatever paper the page lays out.
+ */
 export const SolutionPreview = memo(
   ({
     puzzle,
+    reveal,
     className,
     label,
   }: {
     readonly puzzle: PuzzleDefinition;
+    readonly reveal: PreviewReveal;
     readonly className?: string;
     readonly label: string;
   }) => {
     const preview = useMemo(
-      () => buildSolutionPreview(puzzle, PREVIEW_SIZE, PREVIEW_SIZE),
-      [puzzle]
+      () => buildSolutionPreview(puzzle, PREVIEW_SIZE, PREVIEW_SIZE, reveal),
+      [puzzle, reveal]
     );
-    const background = resolveStyle(STEREOMETRY_STYLES, 'background', []).color;
     const face = resolveStyle(STEREOMETRY_STYLES, 'face', ['solution']);
 
     return (
       <svg
-        viewBox={`0 0 ${PREVIEW_SIZE} ${PREVIEW_SIZE}`}
+        viewBox={`${-PREVIEW_MARGIN} ${-PREVIEW_MARGIN} ${PREVIEW_SIZE + 2 * PREVIEW_MARGIN} ${PREVIEW_SIZE + 2 * PREVIEW_MARGIN}`}
         className={className}
         role="img"
         aria-label={label}
       >
-        <rect width={PREVIEW_SIZE} height={PREVIEW_SIZE} fill={background} />
         {preview.faces.map(polygon => (
           <polygon
             key={pointsAttribute(polygon)}

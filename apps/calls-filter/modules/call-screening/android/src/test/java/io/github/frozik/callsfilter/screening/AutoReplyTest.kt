@@ -1,19 +1,19 @@
 package io.github.frozik.callsfilter.screening
 
+import io.github.frozik.callfilter.domain.Action
+import io.github.frozik.callfilter.domain.Activity
+import io.github.frozik.callfilter.domain.Decision
+import io.github.frozik.callfilter.domain.Group
+import io.github.frozik.callfilter.domain.GroupKind
+import io.github.frozik.callfilter.domain.MemberSet
+import io.github.frozik.callfilter.domain.Ruleset
+import io.github.frozik.callfilter.domain.Verdict
 import io.github.frozik.callsfilter.screening.application.AUTO_REPLY_COOLDOWN_MS
 import io.github.frozik.callsfilter.screening.application.AfterDecision
 import io.github.frozik.callsfilter.screening.application.AutoReply
 import io.github.frozik.callsfilter.screening.application.AutoReplyLedger
 import io.github.frozik.callsfilter.screening.application.CallRecord
 import io.github.frozik.callsfilter.screening.application.SmsSender
-import io.github.frozik.callsfilter.screening.domain.Action
-import io.github.frozik.callsfilter.screening.domain.Activity
-import io.github.frozik.callsfilter.screening.domain.Decision
-import io.github.frozik.callsfilter.screening.domain.Group
-import io.github.frozik.callsfilter.screening.domain.GroupKind
-import io.github.frozik.callsfilter.screening.domain.MemberSet
-import io.github.frozik.callsfilter.screening.domain.Ruleset
-import io.github.frozik.callsfilter.screening.domain.Verdict
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

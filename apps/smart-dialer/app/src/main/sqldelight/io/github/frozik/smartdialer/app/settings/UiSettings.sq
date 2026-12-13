@@ -1,0 +1,11 @@
+-- The app's own settings of the interface: skin, theme, the shell last detected.
+CREATE TABLE ui_settings (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+valueOf:
+SELECT value FROM ui_settings WHERE key = ?;
+
+put:
+INSERT OR REPLACE INTO ui_settings (key, value) VALUES (?, ?);

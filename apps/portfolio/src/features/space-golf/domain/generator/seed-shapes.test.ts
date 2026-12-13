@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { createRandom } from '@frozik/utils/math/random';
 import { gridOfCells, hasDiagonalOnlyContact, isConnected } from './cell-grid';
-import { createRandom } from './random';
 import type { Footprint } from './seed-shapes';
 import { MAX_THICKNESS_CELLS, seedFootprint } from './seed-shapes';
 

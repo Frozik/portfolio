@@ -1,9 +1,9 @@
 package io.github.frozik.callsfilter.screening.adapters.android
 
 import android.content.ContentValues
+import io.github.frozik.callfilter.domain.Verdict
 import io.github.frozik.callsfilter.screening.application.CallJournal
 import io.github.frozik.callsfilter.screening.application.CallRecord
-import io.github.frozik.callsfilter.screening.domain.Verdict
 
 private const val DAY_MS = 86_400_000L
 

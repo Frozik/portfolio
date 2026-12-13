@@ -6,9 +6,9 @@ import android.database.Cursor
 import android.os.Handler
 import android.os.HandlerThread
 import android.provider.CallLog
+import io.github.frozik.callfilter.domain.NameNormalizer
 import io.github.frozik.callsfilter.screening.application.Diagnostics
 import io.github.frozik.callsfilter.screening.application.Level
-import io.github.frozik.callsfilter.screening.domain.NameNormalizer
 
 /** Inside the ten seconds a receiver may keep working after the phone goes idle. */
 private const val ROW_WAIT_MS = 8_000L

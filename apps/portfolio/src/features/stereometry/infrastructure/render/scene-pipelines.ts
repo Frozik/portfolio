@@ -1,4 +1,6 @@
+import type { BackgroundGridStyle } from '../../application/render/styled-scene';
 import { MSAA_SAMPLE_COUNT } from '../../domain/constants';
+import backgroundGridSpecificSource from '../shaders/background-grid.wgsl?raw';
 import commonShaderSource from '../shaders/common.wgsl?raw';
 import depthFacesSpecificSource from '../shaders/depth-faces.wgsl?raw';
 import lineIdSpecificSource from '../shaders/line-id.wgsl?raw';
@@ -17,6 +19,7 @@ import {
   STYLED_LINE_STRIDE,
 } from './scene-instances';
 
+const backgroundGridShaderSource = commonShaderSource + backgroundGridSpecificSource;
 const depthFacesShaderSource = commonShaderSource + depthFacesSpecificSource;
 const lineShaderSource = commonShaderSource + lineSpecificSource;
 const lineIdShaderSource = commonShaderSource + lineIdSpecificSource;
@@ -57,6 +60,7 @@ export interface ScenePipelines {
   /** Uniforms + face depth + line-id textures: the marker passes. */
   readonly markerBindGroupLayout: GPUBindGroupLayout;
   readonly depthPrePass: GPURenderPipeline;
+  readonly backgroundGrid: GPURenderPipeline;
   readonly solutionFace: GPURenderPipeline;
   readonly hiddenLine: GPURenderPipeline;
   readonly visibleLine: GPURenderPipeline;
@@ -68,7 +72,11 @@ export interface ScenePipelines {
   readonly visibleLineId: GPURenderPipeline;
 }
 
-export function createScenePipelines(device: GPUDevice, format: GPUTextureFormat): ScenePipelines {
+export function createScenePipelines(
+  device: GPUDevice,
+  format: GPUTextureFormat,
+  grid: BackgroundGridStyle
+): ScenePipelines {
   const uniformEntry: GPUBindGroupLayoutEntry = {
     binding: 0,
     visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
@@ -118,6 +126,7 @@ export function createScenePipelines(device: GPUDevice, format: GPUTextureFormat
     depthBindGroupLayout,
     markerBindGroupLayout,
     depthPrePass: createDepthPrePassPipeline(device, uniformLayout),
+    backgroundGrid: createBackgroundGridPipeline(device, format, uniformLayout, grid),
     solutionFace: createSolutionFacePipeline(device, format, uniformLayout),
     hiddenLine: createLinePipeline(device, format, depthLayout, lineModule, {
       renderMode: RENDER_MODE_HIDDEN_ONLY,
@@ -208,6 +217,37 @@ function createDepthPrePassPipeline(
       depthBias: FACE_DEPTH_BIAS,
       depthBiasSlopeScale: FACE_DEPTH_BIAS_SLOPE_SCALE,
     },
+  });
+}
+
+function createBackgroundGridPipeline(
+  device: GPUDevice,
+  format: GPUTextureFormat,
+  layout: GPUPipelineLayout,
+  grid: BackgroundGridStyle
+): GPURenderPipeline {
+  const module = device.createShaderModule({ code: backgroundGridShaderSource });
+  const [gridRed, gridGreen, gridBlue] = grid.color;
+
+  return device.createRenderPipeline({
+    layout,
+    vertex: { module, entryPoint: 'vs' },
+    fragment: {
+      module,
+      entryPoint: 'fs',
+      constants: {
+        gridRed,
+        gridGreen,
+        gridBlue,
+        gridAlpha: grid.alpha,
+        gridCellSize: grid.cellSize,
+        gridLineWidth: grid.lineWidth,
+      },
+      targets: [{ format, blend: PREMULTIPLIED_ALPHA_BLEND }],
+    },
+    primitive: { topology: 'triangle-list' },
+    depthStencil: { depthWriteEnabled: false, depthCompare: 'always', format: DEPTH_FORMAT },
+    multisample: { count: MSAA_SAMPLE_COUNT },
   });
 }
 

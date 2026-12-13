@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- A phone line without a modem for the emulator's tests: the shell registers its account as a
+       SIM (`telecom register-sim-phone-account`), and the tests ring through it with any number,
+       name and timing — what the emulator's modem cannot send. -->
+  <application android:label="@string/testline_name">
+    <service
+      android:name=".TestlineConnectionService"
+      android:exported="true"
+      android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+      <intent-filter>
+        <action android:name="android.telecom.ConnectionService" />
+      </intent-filter>
+    </service>
+
+    <receiver
+      android:name=".TestlineCommands"
+      android:exported="true"
+      android:permission="android.permission.DUMP" />
+    <!-- A messenger's action on a contact, as the dialer's card offers it. -->
+    <activity
+      android:name=".TestlineMessageActivity"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="vnd.android.cursor.item/vnd.io.github.frozik.testline.message" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

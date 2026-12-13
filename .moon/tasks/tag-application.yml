@@ -1,10 +1,10 @@
-# An application compiles the libraries' sources as its own (package exports
-# point at src): a library change must re-run its build and its type-check, or
-# a cached green hides an app that no longer compiles.
+# An application bundles the sources of the libraries it depends on (package exports point at
+# src): a change in one of them must re-run its build, or a cached green hides a broken bundle.
+# `project://^` follows the project graph, so a library reaches only the apps that import it.
+inheritedBy:
+  tags: ['application']
+
 tasks:
   build:
     inputs:
-      - '/libs/*/src/**/*'
-  type-check:
-    inputs:
-      - '/libs/*/src/**/*'
+      - 'project://^'

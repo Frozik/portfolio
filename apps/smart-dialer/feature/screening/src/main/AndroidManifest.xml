@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The apps that may screen calls instead of the dialer, to warn that one may reject the callback
+       from emergency services. -->
+  <queries>
+    <intent>
+      <action android:name="android.telecom.CallScreeningService" />
+    </intent>
+    <!-- Calls Filter publishes the ruleset the dialer takes over. -->
+    <package android:name="io.github.frozik.callsfilter" />
+  </queries>
+
+  <uses-permission android:name="io.github.frozik.callsfilter.permission.EXPORT" />
+  <uses-permission android:name="android.permission.READ_CONTACTS" />
+  <!-- The group's SMS to a contact it turned away; asked for when the user writes the first one. -->
+  <uses-permission android:name="android.permission.SEND_SMS" />
+  <!-- A group in force «except during meetings» reads the calendar at the call's minute. -->
+  <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+  <application>
+    <!-- The first stage, by number, when the user gives the dialer the screening role; before the
+         first unlock too, from the ruleset kept in device-protected storage. -->
+    <service
+      android:name=".infrastructure.DialerScreeningService"
+      android:directBootAware="true"
+      android:exported="true"
+      android:permission="android.permission.BIND_SCREENING_SERVICE">
+      <intent-filter>
+        <action android:name="android.telecom.CallScreeningService" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

@@ -5,6 +5,12 @@ stack: frontend
 tags:
   - application
 
+# The layer rules written for this app have never run over it: it stays out of `layers` until
+# `depcruise --config libs/tooling/dependency-cruiser.cjs <app>/src` is clean.
+workspace:
+  inheritedTasks:
+    exclude: ['layers']
+
 fileGroups:
   vite:
     - 'public/**/*'

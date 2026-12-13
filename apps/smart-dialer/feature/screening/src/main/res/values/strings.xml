@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="filter_rejections_channel">Calls the filter rejected</string>
+  <string name="filter_rejections_open">Tap to see them in the filter</string>
+  <plurals name="filter_rejected_calls">
+    <item quantity="one">The filter rejected %1$d call</item>
+    <item quantity="other">The filter rejected %1$d calls</item>
+  </plurals>
+</resources>

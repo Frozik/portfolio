@@ -28,6 +28,7 @@ export interface IStereometryRunParams {
   /** The camera asks its owner which gesture a drag means; the mode lives in the store alone. */
   readonly getInteractionMode: () => CameraInteractionMode;
   readonly onFpsUpdate: (fps: number) => void;
+  readonly onSolved: VoidFunction;
 }
 
 export interface StereometryControls {
@@ -43,7 +44,7 @@ export interface StereometryControls {
  * it only connects the pieces and owns their teardown.
  */
 export function runStereometry(params: IStereometryRunParams): StereometryControls {
-  const { canvas, puzzle, getInteractionMode, onFpsUpdate } = params;
+  const { canvas, puzzle, getInteractionMode, onFpsUpdate, onSolved } = params;
 
   let sceneLayerReference: SceneLayer | undefined;
 
@@ -52,7 +53,7 @@ export function runStereometry(params: IStereometryRunParams): StereometryContro
   const fpsController = new FpsController(FPS_IDLE);
   const projection = puzzle.camera?.projection ?? 'perspective';
 
-  const sceneState = createSceneStateController({ puzzle, figureTopology });
+  const sceneState = createSceneStateController({ puzzle, figureTopology, onSolved });
 
   const hitTester = createSceneHitTester({
     canvas,

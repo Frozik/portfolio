@@ -1,0 +1,11 @@
+-- The schema version of each owner's set of tables: one database file, one version per set.
+CREATE TABLE schema_versions (
+  owner TEXT NOT NULL PRIMARY KEY,
+  version INTEGER NOT NULL
+);
+
+versionOf:
+SELECT version FROM schema_versions WHERE owner = ?;
+
+setVersion:
+INSERT OR REPLACE INTO schema_versions (owner, version) VALUES (?, ?);

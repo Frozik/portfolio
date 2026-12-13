@@ -1,0 +1,19 @@
+# A package with a `vitest.config.ts` runs its own Vitest project. Its tests exercise the libraries
+# it imports, so their changes re-run it. One suite at a time: each one already uses every core.
+inheritedBy:
+  layers: ['application', 'library', 'tool']
+  files: ['vitest.config.ts']
+
+tasks:
+  test:
+    command: 'vitest run'
+    inputs:
+      - 'src/**/*'
+      - 'vite-plugins/**/*'
+      - 'fixtures/**/*'
+      - 'vitest.config.ts'
+      - 'project://^'
+      - '/vitest.shared.ts'
+    options:
+      runInCI: true
+      mutex: 'heavy-suites'

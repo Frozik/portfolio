@@ -1,6 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
-import { createRandom } from '../../domain/generator/random';
+import { createRandom } from '@frozik/utils/math/random';
 
 /**
  * Faint dust drifting the way gravity pulls, so the field itself shows

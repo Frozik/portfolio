@@ -1,0 +1,21 @@
+[versions]
+kotlin = "2.5.0"
+# The standard library the core is compiled against and hands on: Calls Filter's Kotlin 2.1 reads 2.2 at most.
+kotlin-stdlib = "2.2.21"
+protobuf = "4.36.2"
+protobuf-plugin = "0.10.1"
+junit = "4.13.2"
+json = "20260814"
+konsist = "0.18.1"
+
+[libraries]
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin-stdlib" }
+protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
+protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
+junit = { module = "junit:junit", version.ref = "junit" }
+json = { module = "org.json:json", version.ref = "json" }
+konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+protobuf = { id = "com.google.protobuf", version.ref = "protobuf-plugin" }

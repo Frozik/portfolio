@@ -1,5 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import { createRandom } from '@frozik/utils/math/random';
 import type { BallState } from './ball';
 import { createBall } from './ball';
 import { distanceToSegment } from './collision';
@@ -14,7 +15,6 @@ import {
   sectorKey,
 } from './generator/generate-sector';
 import { placeCup } from './generator/place-cup';
-import { createRandom } from './generator/random';
 import type { Bounds, Edge, Level } from './level';
 import { edgeOf } from './level';
 import { rodSeat } from './rods';

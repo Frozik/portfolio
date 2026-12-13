@@ -134,15 +134,22 @@ function midpoint(pointA: Vec3Array, pointB: Vec3Array): Vec3Array {
   return [(pointA[0] + pointB[0]) / 2, (pointA[1] + pointB[1]) / 2, (pointA[2] + pointB[2]) / 2];
 }
 
-/** Projects the solved puzzle through its own camera into a `width` × `height` picture. */
+/** What a preview reveals: only what the player is given, or the answer drawn in as well. */
+export type PreviewReveal = 'task' | 'solution';
+
+/** Projects the puzzle through its own camera into a `width` × `height` picture. */
 export function buildSolutionPreview(
   puzzle: PuzzleDefinition,
   width: number,
-  height: number
+  height: number,
+  reveal: PreviewReveal
 ): SolutionPreview {
   const { topology: figureTopology } = preparePuzzle(puzzle);
   const cache = new IntersectionCache();
-  const topology = buildSolvedTopology(puzzle, figureTopology, cache);
+  const topology =
+    reveal === 'solution'
+      ? buildSolvedTopology(puzzle, figureTopology, cache)
+      : createTopologyFromPuzzle(figureTopology, puzzle.input, cache);
   const solutionStatus = computeSolutionStatus(puzzle.expected, topology);
   const representation = buildRepresentation(
     figureTopology,
@@ -210,7 +217,8 @@ export function buildSolutionPreview(
     ];
   });
 
-  const faces = (puzzle.expected.faces ?? []).map(face =>
+  const revealedFaces = reveal === 'solution' ? (puzzle.expected.faces ?? []) : [];
+  const faces = revealedFaces.map(face =>
     face
       .map(point => projectPoint(mvp, point, width, height))
       .filter(projected => !projected.behindCamera)

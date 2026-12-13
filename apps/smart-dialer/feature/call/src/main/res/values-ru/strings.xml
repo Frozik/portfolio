@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="call_channel_incoming">Входящие вызовы</string>
+  <string name="call_channel_ringtone">Входящие в режиме «Не беспокоить»</string>
+  <string name="call_channel_silent">Вызовы без звука</string>
+  <string name="call_channel_quiet">Вызовы, скрытые «Не беспокоить»</string>
+  <string name="call_channel_ongoing">Текущие вызовы</string>
+  <string name="call_unknown_caller">Неизвестный номер</string>
+  <string name="call_incoming">Входящий вызов</string>
+  <string name="call_silent">Входящий вызов без звука</string>
+  <string name="call_ongoing">Текущий вызов</string>
+  <string name="call_held">На удержании</string>
+  <string name="redial_channel">Автодозвон</string>
+  <string name="redial_title">Повтор вызова %1$s</string>
+  <string name="redial_text">Попытка %1$d из 10</string>
+  <string name="redial_cancel">Отменить</string>
+</resources>

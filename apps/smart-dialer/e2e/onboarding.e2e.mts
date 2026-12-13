@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { after, describe } from 'node:test';
+
+import { adb, waitFor } from '@frozik/tooling/src/android-e2e/device.ts';
+import { defineE2eTest } from '@frozik/tooling/src/android-e2e/e2e-test.ts';
+
+import { CALL_TIMEOUT_MS, dialerHoldsRole, taggedOnScreen, tapTagged } from './support/phone.mts';
+
+const DIALER = 'io.github.frozik.smartdialer';
+const FIRST_START_LIMIT_MS = 120_000;
+
+/** As after a fresh install: no data, no role, battery limits on. */
+async function freshStart(): Promise<void> {
+  await adb('shell', 'pm', 'clear', DIALER);
+  await adb('shell', 'cmd', 'role', 'remove-role-holder', 'android.app.role.DIALER', DIALER);
+  await adb('shell', 'dumpsys', 'deviceidle', 'whitelist', `-${DIALER}`);
+  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+  await adb('shell', 'wm', 'dismiss-keyguard');
+}
+
+const e2eTest = defineE2eTest(freshStart);
+
+after(async () => {
+  await adb('shell', 'cmd', 'role', 'add-role-holder', 'android.app.role.DIALER', DIALER);
+  await adb('shell', 'dumpsys', 'deviceidle', 'whitelist', `+${DIALER}`);
+});
+
+describe('the first start', () => {
+  e2eTest(
+    "tells what changes and asks Android for the role; turned down, it offers to keep the phone's dialer and opens as the filter alone",
+    FIRST_START_LIMIT_MS,
+    async () => {
+      await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
+      await tapTagged('onboarding.primary');
+      await tapTagged('onboarding.primary');
+      await waitFor(
+        "Android's question about the phone app",
+        () => taggedOnScreen('com.android.permissioncontroller:id/title'),
+        shown => shown > 0,
+        CALL_TIMEOUT_MS
+      );
+      await adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+
+      await tapTagged('onboarding.secondary');
+      await waitFor(
+        'the filter alone',
+        () => taggedOnScreen('filter-only'),
+        shown => shown > 0,
+        CALL_TIMEOUT_MS
+      );
+      assert.equal(await dialerHoldsRole(), false);
+    }
+  );
+});

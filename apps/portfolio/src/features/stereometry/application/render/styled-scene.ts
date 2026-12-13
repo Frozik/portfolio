@@ -181,6 +181,25 @@ export function resolvePreviewLineStyle(): PreviewLineStyle {
   return { width: resolved.width, color: hexToRgb(resolved.color), alpha: resolved.alpha };
 }
 
+export interface BackgroundGridStyle {
+  readonly color: RgbFloat;
+  readonly alpha: number;
+  /** Line thickness, CSS pixels */
+  readonly lineWidth: number;
+  /** Cell side, CSS pixels */
+  readonly cellSize: number;
+}
+
+export function resolveBackgroundGridStyle(): BackgroundGridStyle {
+  const resolved = resolveStyle(STEREOMETRY_STYLES, 'grid', []);
+  return {
+    color: hexToRgb(resolved.color),
+    alpha: resolved.alpha,
+    lineWidth: resolved.width,
+    cellSize: resolved.size,
+  };
+}
+
 export function resolveBackgroundColor(): GPUColor {
   const [red, green, blue] = hexToRgb(resolveStyle(STEREOMETRY_STYLES, 'background', []).color);
   return { r: red, g: green, b: blue, a: 1.0 };

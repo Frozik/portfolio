@@ -1,5 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { distanceToSegment } from '../collision';
 import { CELL_METERS, FLOATER_CLEARANCE_METERS, FLOATER_LARGE_SIDE_METERS } from '../constants';
 import { createFloater } from '../floaters';
@@ -7,7 +8,6 @@ import type { Bounds, Floater, FloaterShape, Rod, Wall } from '../level';
 import { rodPath, rodWidth } from '../rods';
 import { distance } from '../vector';
 import { containsPoint } from '../walls';
-import type { Random } from './random';
 
 const MIN_FLOATERS = 3;
 const MAX_FLOATERS = 10;

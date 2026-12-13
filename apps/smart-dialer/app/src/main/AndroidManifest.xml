@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <application
+    android:name=".SmartDialerApplication"
+    android:allowBackup="true"
+    android:dataExtractionRules="@xml/data_extraction_rules"
+    android:icon="@mipmap/pixel_launcher"
+    android:label="@string/app_name"
+    android:roundIcon="@mipmap/pixel_launcher"
+    android:supportsRtl="true"
+    android:theme="@style/Theme.SmartDialer">
+
+    <!-- The launcher shows it through the enabled skin's activity-alias. Handling DIAL, with a tel:
+         number and without, is one of the two conditions of the dialer role. -->
+    <activity
+      android:name=".MainActivity"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="tel" />
+      </intent-filter>
+      <!-- «To group…» of the missed-call notification. -->
+      <intent-filter>
+        <action android:name="io.github.frozik.smartdialer.action.TO_GROUP" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <!-- A favourite's shortcut under the launcher icon. -->
+      <intent-filter>
+        <action android:name="io.github.frozik.smartdialer.action.OPEN_CONTACT" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <!-- The summary of the calls the filter turned away. -->
+      <intent-filter>
+        <action android:name="io.github.frozik.smartdialer.action.OPEN_FILTER" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+
+    <receiver
+      android:name=".diagnostics.DiagnosticsCommands"
+      android:directBootAware="true"
+      android:exported="true"
+      android:permission="android.permission.DUMP" />
+  </application>
+</manifest>

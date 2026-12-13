@@ -1,3 +1,4 @@
+import { createFixedStepSimulation } from '@frozik/utils/simulation/fixedStepSimulation';
 import { createGpuContext } from '@frozik/utils/webgpu/createGpuContext';
 import { RenderLayerManager } from '@frozik/utils/webgpu/renderLayerManager';
 import { startRenderLoop } from '@frozik/utils/webgpu/renderLoop';
@@ -5,6 +6,7 @@ import type { GpuAppSession } from '@frozik/utils/webgpu/runGpuApp';
 import { runGpuApp } from '@frozik/utils/webgpu/runGpuApp';
 import { createUpdateOnlyLayer } from '@frozik/utils/webgpu/updateOnlyLayer';
 
+import { TICKS_PER_SECOND } from '../../domain/constants';
 import { EffectList } from '../../infrastructure/effect-list';
 import { ForestLayer } from '../../infrastructure/layers/forest-layer';
 import { SpriteLayer } from '../../infrastructure/layers/sprite-layer';
@@ -18,7 +20,6 @@ import { createSpriteCatalog } from '../../infrastructure/sprites/sprite-catalog
 import { createTanksUniforms } from '../../infrastructure/tanks-uniforms';
 import type { TanksWorldRef } from '../../infrastructure/tanks-world-ref';
 import { TerrainInstanceCache } from '../../infrastructure/terrain-instance-cache';
-import { createFixedStepSimulation } from '../fixed-step-simulation';
 import type { ITanksSimulationHost } from '../tanks-session';
 
 export interface ITanksRenderOptions {
@@ -45,6 +46,7 @@ function createSimulationLayer(
   host: ITanksSimulationHost
 ) {
   const simulation = createFixedStepSimulation({
+    ticksPerSecond: TICKS_PER_SECOND,
     isRunning: () => host.isSimulating() || host.areEffectsRunning(),
     step: () => {
       if (host.isSimulating()) {

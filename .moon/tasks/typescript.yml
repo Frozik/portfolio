@@ -1,0 +1,25 @@
+# Every TypeScript package checks itself: `moon ci` runs a package's tasks when its own files
+# change, and — through `project://^` — when a package it imports changes. A change in one app
+# never re-checks another, and an Android app never re-runs the web's checks.
+inheritedBy:
+  languages: ['typescript']
+  layers: ['application', 'library', 'tool']
+
+fileGroups:
+  formatted:
+    - '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,scss}'
+
+tasks:
+  # tsc reads the sources of every workspace library the package imports (exports point at src).
+  type-check:
+    inputs:
+      - 'project://^'
+
+  format-check:
+    command: 'oxfmt --check --no-error-on-unmatched-pattern $projectSource'
+    inputs:
+      - '@group(formatted)'
+      - '/.oxfmtrc.json'
+    options:
+      runFromWorkspaceRoot: true
+      runInCI: true

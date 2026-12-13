@@ -5,6 +5,7 @@ import { memo, useState } from 'react';
 import { Tooltip } from '../../../../shared/ui/Tooltip';
 import type { PuzzleDefinition } from '../../domain/types';
 import { CLOSE_ICON_SIZE, TOOLBAR_ICON_SIZE, TOOLBAR_TOOLTIP_DELAY_MS } from '../constants';
+import { GRID_BACKGROUND_STYLE } from '../grid-background';
 import { stereometryT } from '../translations';
 import { SolutionPreview } from './SolutionPreview';
 
@@ -60,11 +61,17 @@ export const PuzzlePopover = memo(({ puzzle }: { readonly puzzle: PuzzleDefiniti
               <X size={CLOSE_ICON_SIZE} />
             </Popover.Close>
           </div>
-          <SolutionPreview
-            puzzle={puzzle}
-            label={stereometryT.solutionImageAlt}
-            className="mb-3 w-full rounded-md border border-neutral-700"
-          />
+          <div
+            className="mb-3 overflow-hidden rounded-md border border-neutral-700"
+            style={GRID_BACKGROUND_STYLE}
+          >
+            <SolutionPreview
+              puzzle={puzzle}
+              reveal="task"
+              label={stereometryT.solutionImageAlt}
+              className="w-full"
+            />
+          </div>
           <p className="text-neutral-300">{translation.description}</p>
           <Popover.Arrow className="fill-neutral-900" />
         </Popover.Content>

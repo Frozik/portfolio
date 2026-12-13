@@ -4,7 +4,11 @@ import type { MsaaTextureManager } from '@frozik/utils/webgpu/msaaTextureManager
 import type { FrameState, RenderLayer } from '@frozik/utils/webgpu/renderLayer';
 import { isNil } from 'lodash-es';
 
-import { resolveBackgroundColor, styleScene } from '../../application/render/styled-scene';
+import {
+  resolveBackgroundColor,
+  resolveBackgroundGridStyle,
+  styleScene,
+} from '../../application/render/styled-scene';
 import {
   DEPTH_FADE_MIN,
   DEPTH_FADE_RATE,
@@ -38,6 +42,7 @@ import { SceneTargets } from '../render/scene-targets';
 import { SceneUniforms } from '../render/scene-uniforms';
 
 const VERTICES_PER_MARKER_QUAD = 6;
+const FULL_SCREEN_TRIANGLE_VERTICES = 3;
 const LINE_ID_SENTINEL_CLEAR: GPUColor = { r: -1, g: -1, b: 0, a: 0 };
 const VERTEX_BUFFER_USAGE = GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST;
 
@@ -46,7 +51,7 @@ const VERTEX_BUFFER_USAGE = GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST;
  *
  * 1. Depth pre-pass: solid faces into a non-MSAA depth texture the later passes sample.
  * 2. Hidden line-id pass: endpoint indices of occluded lines, for the marker topology check.
- * 3. Hidden pass (MSAA, colour cleared): solution face, occluded lines, occluded markers.
+ * 3. Hidden pass (MSAA, colour cleared): background grid, solution face, occluded lines, occluded markers.
  * 4. Visible line-id pass: endpoint indices of visible lines.
  * 5. Visible pass (MSAA, colour kept): visible lines and markers, then the drag preview on top.
  */
@@ -103,7 +108,7 @@ export class SceneLayer implements RenderLayer {
     this.previewBuffers = new PreviewBuffers(this.device);
 
     this.uniforms = new SceneUniforms(this.device);
-    this.pipelines = createScenePipelines(this.device, this.format);
+    this.pipelines = createScenePipelines(this.device, this.format, resolveBackgroundGridStyle());
     this.depthSampler = this.device.createSampler({ minFilter: 'nearest', magFilter: 'nearest' });
     this.uniformBindGroup = this.device.createBindGroup({
       layout: this.pipelines.uniformBindGroupLayout,
@@ -248,7 +253,11 @@ export class SceneLayer implements RenderLayer {
       },
     });
 
-    // The solution face goes first: a blended region behind the wireframe.
+    pass.setPipeline(this.pipelines.backgroundGrid);
+    pass.setBindGroup(0, this.uniformBindGroup);
+    pass.draw(FULL_SCREEN_TRIANGLE_VERTICES);
+
+    // The solution face goes next: a blended region behind the wireframe.
     if (this.solutionFaceVertexCount > 0) {
       pass.setPipeline(this.pipelines.solutionFace);
       pass.setBindGroup(0, this.uniformBindGroup);

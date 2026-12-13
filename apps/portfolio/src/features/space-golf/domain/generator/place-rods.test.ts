@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Random } from '@frozik/utils/math/random';
 import { distanceBetweenSegments } from '../collision';
 import { createRod, rodPath, rodWidth } from '../rods';
 import { createBlock } from '../walls';
 import { placeRods } from './place-rods';
-import type { Random } from './random';
 
 /** Always the first face, the middle of it, and as many rods as may be. */
 const STEADY: Random = {

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="call_channel_incoming">Incoming calls</string>
+  <string name="call_channel_ringtone">Incoming calls in Do Not Disturb</string>
+  <string name="call_channel_silent">Silent calls</string>
+  <string name="call_channel_quiet">Calls held back by Do Not Disturb</string>
+  <string name="call_channel_ongoing">Ongoing calls</string>
+  <string name="call_unknown_caller">Unknown caller</string>
+  <string name="call_incoming">Incoming call</string>
+  <string name="call_silent">Incoming call, no sound</string>
+  <string name="call_ongoing">Ongoing call</string>
+  <string name="call_held">On hold</string>
+  <string name="redial_channel">Auto-redial</string>
+  <string name="redial_title">Calling %1$s again</string>
+  <string name="redial_text">Try %1$d of 10</string>
+  <string name="redial_cancel">Cancel</string>
+</resources>

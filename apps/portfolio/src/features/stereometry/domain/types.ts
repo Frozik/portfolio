@@ -113,9 +113,20 @@ export interface PuzzleCamera {
   readonly distance?: PuzzleCameraDistance;
 }
 
+/**
+ * The catalogue's chapters: build a projection, find a point, find a line,
+ * build a section through given points, build a section under a condition
+ * (parallel or perpendicular to something given).
+ */
+export type PuzzleBlock = 'projection' | 'point' | 'line' | 'section' | 'condition';
+
 export interface PuzzleDefinition {
   /** Unique puzzle identifier, used as translation key and for persistence */
   readonly id: string;
+  /** The catalogue chapter the level belongs to */
+  readonly block: PuzzleBlock;
+  /** Length of the shortest known construction; the level's difficulty is read from it */
+  readonly moves: number;
   /** Geometric scene and given elements shown to the user */
   readonly input: PuzzleInput;
   /** Correct answer -- constructions the user must produce to solve the puzzle */

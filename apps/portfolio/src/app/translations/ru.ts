@@ -54,6 +54,7 @@ export const appTranslationsRu: TranslationOf<typeof appTranslationsEn> = {
     binance: 'Стакан Binance',
     stereometry: 'Стереометрия',
     spaceGolf: 'Космический гольф',
+    spaceShooter: 'Космический шутер',
     sitePlanner: 'Планировщик участка',
     osmMap: 'Карта OSM',
     controls: 'Элементы управления',

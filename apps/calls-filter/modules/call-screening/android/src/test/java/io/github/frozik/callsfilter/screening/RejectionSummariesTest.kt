@@ -1,23 +1,23 @@
 package io.github.frozik.callsfilter.screening
 
+import io.github.frozik.callfilter.domain.Action
+import io.github.frozik.callfilter.domain.Activity
+import io.github.frozik.callfilter.domain.CalendarMode
+import io.github.frozik.callfilter.domain.CalendarRule
+import io.github.frozik.callfilter.domain.CalendarSource
+import io.github.frozik.callfilter.domain.Conditions
+import io.github.frozik.callfilter.domain.Decision
+import io.github.frozik.callfilter.domain.EventFilter
+import io.github.frozik.callfilter.domain.Group
+import io.github.frozik.callfilter.domain.GroupKind
+import io.github.frozik.callfilter.domain.MemberSet
+import io.github.frozik.callfilter.domain.Moment
+import io.github.frozik.callfilter.domain.Verdict
+import io.github.frozik.callfilter.domain.Window
 import io.github.frozik.callsfilter.screening.application.Meeting
 import io.github.frozik.callsfilter.screening.application.PendingSummary
 import io.github.frozik.callsfilter.screening.application.RejectionSummaries
 import io.github.frozik.callsfilter.screening.application.SummaryStore
-import io.github.frozik.callsfilter.screening.domain.Action
-import io.github.frozik.callsfilter.screening.domain.Activity
-import io.github.frozik.callsfilter.screening.domain.CalendarMode
-import io.github.frozik.callsfilter.screening.domain.CalendarRule
-import io.github.frozik.callsfilter.screening.domain.CalendarSource
-import io.github.frozik.callsfilter.screening.domain.Conditions
-import io.github.frozik.callsfilter.screening.domain.Decision
-import io.github.frozik.callsfilter.screening.domain.EventFilter
-import io.github.frozik.callsfilter.screening.domain.Group
-import io.github.frozik.callsfilter.screening.domain.GroupKind
-import io.github.frozik.callsfilter.screening.domain.MemberSet
-import io.github.frozik.callsfilter.screening.domain.Moment
-import io.github.frozik.callsfilter.screening.domain.Verdict
-import io.github.frozik.callsfilter.screening.domain.Window
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

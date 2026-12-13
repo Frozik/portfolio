@@ -1,14 +1,13 @@
 id: root
 language: typescript
 
-# Repository-wide tasks. Everything a developer or CI runs goes through Moon:
-# `moon check --all` is the full gate, `moon ci` runs only affected tasks in CI,
-# and every task declares its inputs so unchanged work is served from the cache.
-# Moon runs every task in CI unless it opts out, so developer-only tasks
-# (fixers, coverage) carry `runInCI: false`.
+# Every package checks itself through the tasks it inherits from `.moon/tasks/` (lint,
+# format-check, conventions, layers, test, type-check), so `moon ci` runs only the packages a
+# change reaches. What stays here is the repository's own files, knip, and developer tools
+# (fixers, watch, coverage) that opt out of CI with `runInCI: false`.
 
 fileGroups:
-  sources:
+  packages:
     - 'apps/*/src/**/*'
     - 'libs/*/src/**/*'
     - 'libs/*/fixtures/**/*'
@@ -16,7 +15,7 @@ fileGroups:
     - 'apps/*/vite.config.ts'
     - 'apps/*/vite-plugins/**/*'
     - 'apps/*/playwright.config.ts'
-    - 'vitest.config.ts'
+    - '*/*/vitest.config.ts'
   manifests:
     - 'package.json'
     - 'apps/*/package.json'
@@ -25,13 +24,19 @@ fileGroups:
 
 tasks:
   lint:
-    command: 'oxlint .'
+    command: 'oxlint --ignore-pattern apps/** --ignore-pattern libs/** --ignore-pattern infra/** .'
     inputs:
-      - '@group(sources)'
-      - '@group(manifests)'
+      - '*.{ts,js,mjs,cjs}'
       - '.oxlintrc.json'
       - 'libs/tooling/oxlint.json'
-      - '*.{ts,js,json}'
+    options:
+      runInCI: true
+
+  format-check:
+    command: 'oxfmt --check --no-error-on-unmatched-pattern . !apps/** !libs/** !infra/**'
+    inputs:
+      - '*.{ts,js,mjs,cjs,json,jsonc}'
+      - '.oxfmtrc.json'
     options:
       runInCI: true
 
@@ -47,21 +52,14 @@ tasks:
       cache: false
       runInCI: false
 
-  format-check:
-    command: 'oxfmt --check'
+  # Unused files, exports and dependencies are a property of the whole graph: an export is dead
+  # only when no package imports it, so knip runs once over the workspace.
+  knip:
+    command: 'knip --no-progress --config libs/tooling/knip.json'
     inputs:
-      - '@group(sources)'
+      - '@group(packages)'
       - '@group(manifests)'
-      - '.oxfmtrc.json'
-      - '*.{ts,js,json}'
-    options:
-      runInCI: true
-
-  test:
-    command: 'vitest run'
-    inputs:
-      - '@group(sources)'
-      - 'vitest.config.ts'
+      - 'libs/tooling/knip.json'
     options:
       runInCI: true
 
@@ -76,32 +74,6 @@ tasks:
       - 'coverage'
     options:
       runInCI: false
-
-  layers:
-    command: 'depcruise --config libs/tooling/dependency-cruiser.cjs apps/portfolio/src apps/communication/src libs/utils/src libs/components/src libs/communication-protocol/src libs/tooling/src libs/table/src libs/transport/src libs/proto/src libs/vault/src libs/vault-app/src libs/vault-react/src libs/vault-browser/src libs/cloud-storage/src apps/vault-extension/src'
-    inputs:
-      - '@group(sources)'
-      - 'libs/tooling/dependency-cruiser.cjs'
-    options:
-      runInCI: true
-
-  knip:
-    command: 'knip --no-progress --config libs/tooling/knip.json'
-    inputs:
-      - '@group(sources)'
-      - '@group(manifests)'
-      - 'libs/tooling/knip.json'
-    options:
-      runInCI: true
-
-  conventions:
-    command: 'pnpm exec check-source-conventions'
-    inputs:
-      - '@group(sources)'
-      - 'libs/tooling/src/**/*'
-      - 'libs/tooling/file-size-baseline.json'
-    options:
-      runInCI: true
 
   conventions-baseline:
     command: 'pnpm exec check-source-conventions --update-baseline'

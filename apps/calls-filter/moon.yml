@@ -6,6 +6,15 @@ tags:
   - application
   - android
 
+# The layer rules written for this app have never run over it: it stays out of `layers` until
+# `depcruise --config libs/tooling/dependency-cruiser.cjs <app>/src` is clean.
+workspace:
+  inheritedTasks:
+    exclude: ['layers']
+
+dependsOn:
+  - 'call-filter-core'
+
 fileGroups:
   sources:
     - 'src/**/*'
@@ -25,11 +34,12 @@ fileGroups:
     - 'modules/call-screening/expo-module.config.json'
   fixtures:
     - 'src/fixtures/**/*'
-  # The workspace libraries ship TypeScript the app compiles itself: a change there is a change here.
-  libraries:
-    - '/libs/*/src/**/*'
-    - '/libs/*/package.json'
-    - '/libs/proto/proto/**/*'
+    - '/libs/call-filter-core/fixtures/**/*'
+  # The decision engine the screening module is built with.
+  core:
+    - '/libs/call-filter-core/src/**/*'
+    - '/libs/call-filter-core/*.gradle.kts'
+    - '/libs/call-filter-core/gradle/libs.versions.toml'
 
 # What runs on the user's machine and in CI is type-check and jest; the bundle, the APK, the Kotlin
 # tests and anything else that needs Android's toolchain run in the `calls-filter-native` CI job
@@ -39,7 +49,7 @@ tasks:
     command: 'pnpm run types'
     inputs:
       - '@group(sources)'
-      - '@group(libraries)'
+      - 'project://^'
       - 'tsconfig.json'
       - 'e2e/**/*.mts'
       - 'e2e/tsconfig.json'
@@ -50,7 +60,7 @@ tasks:
     command: 'pnpm run test'
     inputs:
       - '@group(sources)'
-      - '@group(libraries)'
+      - 'project://^'
     options:
       runInCI: true
       mutex: 'heavy-suites'
@@ -60,6 +70,7 @@ tasks:
     command: 'pnpm run kotlin-check'
     inputs:
       - '@group(native)'
+      - '@group(core)'
       - '@group(fixtures)'
       - '/libs/proto/proto/**/*'
     options:
@@ -69,7 +80,7 @@ tasks:
     command: 'pnpm run bundle-check'
     inputs:
       - '@group(sources)'
-      - '@group(libraries)'
+      - 'project://^'
     outputs:
       - 'dist'
     options:
@@ -81,7 +92,8 @@ tasks:
     inputs:
       - '@group(sources)'
       - '@group(native)'
-      - '@group(libraries)'
+      - '@group(core)'
+      - 'project://^'
       # The release stamped into the APK: a cached build must never carry an old one.
       - '$CALLS_FILTER_VERSION'
       - '$CALLS_FILTER_VERSION_CODE'

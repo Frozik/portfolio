@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The dialer role grants both: placing a call, and hearing of the calls placed past the dialer. -->
+  <uses-permission android:name="android.permission.CALL_PHONE" />
+  <uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS" />
+
+  <application>
+    <!-- Only the system sends this broadcast: it is protected. -->
+    <receiver
+      android:name=".OutgoingCallsReceiver"
+      android:directBootAware="true"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.NEW_OUTGOING_CALL" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

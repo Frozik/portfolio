@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Random } from '@frozik/utils/math/random';
+import { createRandom } from '@frozik/utils/math/random';
 import { createEmptyGrid, fillRect } from './cell-grid';
 import { createIslandWall } from './island-wall';
 import { traceOutlines } from './outline';
 import { placeSurfaces } from './place-surfaces';
-import type { Random } from './random';
-import { createRandom } from './random';
 
 /** A tee nowhere near the walls under test: no corner is spared for it. */
 const FAR_TEE = { x: -100, y: -100 };

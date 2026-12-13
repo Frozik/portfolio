@@ -3,7 +3,7 @@ package io.github.frozik.callsfilter.screening.adapters.android
 import android.content.ContentResolver
 import android.database.Cursor
 import android.provider.CallLog
-import io.github.frozik.callsfilter.screening.domain.NameNormalizer
+import io.github.frozik.callfilter.domain.NameNormalizer
 
 /** An incoming call from Android's own call log: the history from before the app, and beside it. */
 data class SystemCall(val epochMs: Long, val rawNumber: String?, val networkName: String?, val dialerName: String?, val kind: String)

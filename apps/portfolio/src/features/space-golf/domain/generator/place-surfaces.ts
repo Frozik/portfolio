@@ -1,12 +1,12 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import type { Random } from '@frozik/utils/math/random';
 import { CELL_METERS } from '../constants';
 import type { Edge, SurfaceKind, Wall } from '../level';
 import { pointAlongEdge } from '../level';
 import type { Surface } from '../surfaces';
 import type { CellGrid } from './cell-grid';
 import { isBlock } from './cell-grid';
-import type { Random } from './random';
 
 /** A face gets a surface only when it is long enough to keep plain floor on both sides of it. */
 const MIN_FACE_METERS = 1.5;

@@ -1,5 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Smart Dialer reads the ruleset to take the filter over; only an app signed with the same key may. -->
+  <permission
+    android:name="io.github.frozik.callsfilter.permission.EXPORT"
+    android:protectionLevel="signature" />
+
   <application>
+    <provider
+      android:name=".adapters.android.RulesetExportProvider"
+      android:authorities="io.github.frozik.callsfilter.export"
+      android:exported="true"
+      android:readPermission="io.github.frozik.callsfilter.permission.EXPORT" />
     <service
       android:name=".adapters.android.ScreeningService"
       android:exported="true"

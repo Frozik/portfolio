@@ -1,0 +1,10 @@
+{
+  "extends": "@frozik/typescript-config/node",
+  "include": ["e2e/**/*.mts", "probe/summary/**/*.mts"],
+  "compilerOptions": {
+    "tsBuildInfoFile": "node_modules/.tmp/tsconfig.tsbuildinfo",
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}

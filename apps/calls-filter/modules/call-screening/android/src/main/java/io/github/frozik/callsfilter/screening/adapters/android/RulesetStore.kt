@@ -1,8 +1,8 @@
 package io.github.frozik.callsfilter.screening.adapters.android
 
-import io.github.frozik.callsfilter.screening.adapters.proto.Decoded
-import io.github.frozik.callsfilter.screening.adapters.proto.RulesetDecoder
-import io.github.frozik.callsfilter.screening.adapters.proto.RulesetFailure
+import io.github.frozik.callfilter.infrastructure.Decoded
+import io.github.frozik.callfilter.infrastructure.RulesetDecoder
+import io.github.frozik.callfilter.infrastructure.RulesetFailure
 import io.github.frozik.callsfilter.screening.application.RulesetLoad
 import io.github.frozik.callsfilter.screening.application.RulesetSource
 

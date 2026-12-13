@@ -1,10 +1,10 @@
 package io.github.frozik.callsfilter.screening.application
 
-import io.github.frozik.callsfilter.screening.domain.CalendarRule
-import io.github.frozik.callsfilter.screening.domain.CalendarSource
-import io.github.frozik.callsfilter.screening.domain.Decision
-import io.github.frozik.callsfilter.screening.domain.Moment
-import io.github.frozik.callsfilter.screening.domain.Ruleset
+import io.github.frozik.callfilter.domain.CalendarRule
+import io.github.frozik.callfilter.domain.CalendarSource
+import io.github.frozik.callfilter.domain.Decision
+import io.github.frozik.callfilter.domain.Moment
+import io.github.frozik.callfilter.domain.Ruleset
 
 private const val MILLISECONDS_PER_MINUTE = 60_000L
 private const val DIGEST_DELAY_MS = 3_600_000L

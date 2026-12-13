@@ -1,5 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import { createRandom } from '@frozik/utils/math/random';
 import { CELL_METERS, FLOATER_CLEARANCE_METERS } from '../constants';
 import type { Bounds, Floater, Rod, SpikeRow, Wall } from '../level';
 import { rodSeat } from '../rods';
@@ -12,7 +13,6 @@ import { placeFloaters } from './place-floaters';
 import { placeRods } from './place-rods';
 import { placeSpikes } from './place-spikes';
 import { placeSurfaces } from './place-surfaces';
-import { createRandom } from './random';
 
 /** How far an island may reach into the sectors next door, in cells: no ruler-cut islands, no empty lanes along the borders. */
 export const SECTOR_OVERHANG_CELLS = 6;

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Telecom tells a dialer whether Do Not Disturb holds a call back only if it may read contacts. -->
+  <uses-permission android:name="android.permission.READ_CONTACTS" />
+  <!-- The call notification posted plain, when the system refuses it as a foreground one. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+  <!-- Declared always: with the permission revoked the system shows a sticky heads-up instead,
+       without the declaration it throws. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <!-- The dialer's in-call service: it draws every call (UI), and plays the ringtone itself
+         (RINGING), so the phone stays silent while the filter waits for the caller's name. -->
+    <service
+      android:name=".infrastructure.DialerInCallService"
+      android:directBootAware="true"
+      android:exported="true"
+      android:foregroundServiceType="phoneCall"
+      android:permission="android.permission.BIND_INCALL_SERVICE">
+      <meta-data
+        android:name="android.telecom.IN_CALL_SERVICE_UI"
+        android:value="true" />
+      <meta-data
+        android:name="android.telecom.IN_CALL_SERVICE_RINGING"
+        android:value="true" />
+      <meta-data
+        android:name="android.telecom.INCLUDE_EXTERNAL_CALLS"
+        android:value="false" />
+      <intent-filter>
+        <action android:name="android.telecom.InCallService" />
+      </intent-filter>
+    </service>
+    <!-- The call screen: its own task, so the dialer's other screens never stack under a call. -->
+    <activity
+      android:name=".presentation.InCallActivity"
+      android:directBootAware="true"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:taskAffinity="io.github.frozik.smartdialer.call"
+      android:theme="@style/Theme.CallScreen" />
+    <receiver
+      android:name=".infrastructure.CallActionReceiver"
+      android:exported="false" />
+    <!-- Auto-redial's alarm and its notification's «Cancel»: the dialer's own, never another app's. -->
+    <receiver
+      android:name=".infrastructure.AutoRedialReceiver"
+      android:exported="false" />
+  </application>
+</manifest>

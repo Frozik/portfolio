@@ -1,8 +1,8 @@
 package io.github.frozik.callsfilter.screening.adapters.android
 
+import io.github.frozik.callfilter.domain.GroupChoice
 import io.github.frozik.callsfilter.screening.application.PendingAsk
 import io.github.frozik.callsfilter.screening.application.PendingAsks
-import io.github.frozik.callsfilter.screening.domain.GroupChoice
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject

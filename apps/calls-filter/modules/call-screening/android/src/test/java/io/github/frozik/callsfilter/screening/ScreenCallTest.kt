@@ -1,5 +1,14 @@
 package io.github.frozik.callsfilter.screening
 
+import io.github.frozik.callfilter.domain.Action
+import io.github.frozik.callfilter.domain.Caller
+import io.github.frozik.callfilter.domain.Group
+import io.github.frozik.callfilter.domain.GroupKind
+import io.github.frozik.callfilter.domain.Member
+import io.github.frozik.callfilter.domain.MemberSet
+import io.github.frozik.callfilter.domain.Moment
+import io.github.frozik.callfilter.domain.RepeatPass
+import io.github.frozik.callfilter.domain.Ruleset
 import io.github.frozik.callsfilter.screening.application.AfterDecision
 import io.github.frozik.callsfilter.screening.application.CallJournal
 import io.github.frozik.callsfilter.screening.application.CallRecord
@@ -9,15 +18,6 @@ import io.github.frozik.callsfilter.screening.application.RulesetLoad
 import io.github.frozik.callsfilter.screening.application.RuntimeState
 import io.github.frozik.callsfilter.screening.application.ScreenCall
 import io.github.frozik.callsfilter.screening.application.ScreeningReply
-import io.github.frozik.callsfilter.screening.domain.Action
-import io.github.frozik.callsfilter.screening.domain.Caller
-import io.github.frozik.callsfilter.screening.domain.Group
-import io.github.frozik.callsfilter.screening.domain.GroupKind
-import io.github.frozik.callsfilter.screening.domain.Member
-import io.github.frozik.callsfilter.screening.domain.MemberSet
-import io.github.frozik.callsfilter.screening.domain.Moment
-import io.github.frozik.callsfilter.screening.domain.RepeatPass
-import io.github.frozik.callsfilter.screening.domain.Ruleset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

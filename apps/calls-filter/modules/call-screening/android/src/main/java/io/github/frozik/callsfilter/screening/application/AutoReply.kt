@@ -1,7 +1,7 @@
 package io.github.frozik.callsfilter.screening.application
 
-import io.github.frozik.callsfilter.screening.domain.Decision
-import io.github.frozik.callsfilter.screening.domain.Ruleset
+import io.github.frozik.callfilter.domain.Decision
+import io.github.frozik.callfilter.domain.Ruleset
 
 /** A contact turned away during a meeting hears from the app at most this often. */
 const val AUTO_REPLY_COOLDOWN_MS = 3 * 60 * 60 * 1_000L

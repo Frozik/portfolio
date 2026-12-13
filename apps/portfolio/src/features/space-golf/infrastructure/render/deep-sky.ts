@@ -1,6 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
-import { createRandom } from '../../domain/generator/random';
+import { createRandom } from '@frozik/utils/math/random';
 import type { DustWindow } from './particles';
 
 /** How many far things are abroad at once. Most of the time none of them is on the screen, which is the point. */

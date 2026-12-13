@@ -1,7 +1,7 @@
 import { assertNever } from '@frozik/utils/assert/assertNever';
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
-import { createRandom } from '../../domain/generator/random';
+import { createRandom } from '@frozik/utils/math/random';
 import type { Splash, SplashMaterial } from '../../domain/splash';
 import { SPLASH_SECONDS } from '../../domain/splash';
 import type { MeshWriter, Rgba } from './mesh-writer';

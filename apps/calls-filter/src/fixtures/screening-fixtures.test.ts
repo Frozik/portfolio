@@ -14,10 +14,11 @@ import { SCENARIOS } from './screening-scenarios';
 
 /**
  * The file both runtimes answer to. TypeScript writes it from the scenarios through the
- * domain; the Kotlin service's JVM tests read the same file and must give the same answers.
+ * domain; the JVM tests of `libs/call-filter-core`, the engine both apps run, read the same file
+ * and must give the same answers.
  * `UPDATE_FIXTURES=1 pnpm --filter @frozik/calls-filter test` regenerates it.
  */
-const FIXTURE_FILE = join(__dirname, 'screening.json');
+const FIXTURE_FILE = join(__dirname, '../../../../libs/call-filter-core/fixtures/screening.json');
 const COMPILED_AT = Temporal.Instant.from('2026-11-01T00:00:00Z');
 
 function callerOf(scenario: IScenario): ICaller {

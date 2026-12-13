@@ -6,11 +6,11 @@ import android.provider.ContactsContract
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.google.i18n.phonenumbers.PhoneNumberUtil.PhoneNumberType
+import io.github.frozik.callfilter.domain.Caller
+import io.github.frozik.callfilter.domain.CallerContact
+import io.github.frozik.callfilter.domain.NumberType
 import io.github.frozik.callsfilter.screening.application.CallerResolver
 import io.github.frozik.callsfilter.screening.application.IncomingCall
-import io.github.frozik.callsfilter.screening.domain.Caller
-import io.github.frozik.callsfilter.screening.domain.CallerContact
-import io.github.frozik.callsfilter.screening.domain.NumberType
 
 private val NON_DIGITS = Regex("\\D")
 

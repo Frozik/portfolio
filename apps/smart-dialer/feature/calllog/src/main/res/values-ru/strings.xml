@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="missed_channel">Пропущенные вызовы</string>
+  <string name="missed_unknown">Неизвестный номер</string>
+  <string name="missed_call_back">Перезвонить</string>
+  <string name="missed_message">Сообщение</string>
+  <plurals name="missed_calls">
+    <item quantity="one">%d пропущенный вызов</item>
+    <item quantity="few">%d пропущенных вызова</item>
+    <item quantity="many">%d пропущенных вызовов</item>
+    <item quantity="other">%d пропущенного вызова</item>
+  </plurals>
+  <string name="missed_to_group">В группу…</string>
+  <string name="missed_remind">Напомнить через час</string>
+  <string name="reminders_channel">Напоминания перезвонить</string>
+  <string name="reminder_title">Перезвонить: %1$s</string>
+  <string name="reminder_text">Вы просили напомнить об этом пропущенном звонке</string>
+</resources>

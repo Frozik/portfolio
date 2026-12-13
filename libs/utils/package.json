@@ -15,6 +15,7 @@
     "types": "tsc --noEmit"
   },
   "dependencies": {
+    "alea": "catalog:",
     "earcut": "catalog:",
     "idb": "catalog:",
     "lodash-es": "catalog:",

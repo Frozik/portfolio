@@ -259,7 +259,8 @@ Metro serves the development build without lazy bundles (`metro.config.js`): laz
 `import()`s of a package with `.cjs` and `.mjs` side by side asked for a module the split bundle
 never defined. Release bundles never split, so development loads code the way the APK does.
 
-Only `type-check`, `test` and `shellcheck` run in `moon ci`; the bundle, the APK and the e2e tests run in
+Only `type-check`, `test` (jest), `lint`, `format-check`, `conventions` and `shellcheck` run in `moon ci`, and only when
+the app or a library it imports changed; the bundle, the APK and the e2e tests run in
 the `native` and `native-e2e` jobs of «Android CI», which need Java and an emulator; a failure
 there holds back the Android releases, never the site's deploy.
 

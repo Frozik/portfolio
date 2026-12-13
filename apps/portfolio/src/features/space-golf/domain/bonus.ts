@@ -1,5 +1,6 @@
 import type { Vector2 } from '@frozik/utils/math/vector2';
 
+import { createRandom } from '@frozik/utils/math/random';
 import { distanceToSegment } from './collision';
 import {
   BALL_RADIUS_METERS,
@@ -11,7 +12,6 @@ import {
   FLOATER_LARGE_SIDE_METERS,
   MAX_FORESIGHT,
 } from './constants';
-import { createRandom } from './generator/random';
 import type { Level, Segment, Wall } from './level';
 import { rodSeat, rodWidth } from './rods';
 import { distance, normalize, rightNormal, subtract } from './vector';

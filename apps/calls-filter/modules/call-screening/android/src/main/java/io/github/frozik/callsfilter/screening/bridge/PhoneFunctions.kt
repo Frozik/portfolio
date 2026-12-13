@@ -11,9 +11,9 @@ import android.os.LocaleList
 import android.provider.ContactsContract
 import android.provider.Settings
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
+import io.github.frozik.callfilter.domain.CallerContact
 import io.github.frozik.callsfilter.screening.adapters.android.PhoneCallerResolver
 import io.github.frozik.callsfilter.screening.adapters.android.SystemCallLog
-import io.github.frozik.callsfilter.screening.domain.CallerContact
 import java.time.Instant
 import java.time.ZoneId
 

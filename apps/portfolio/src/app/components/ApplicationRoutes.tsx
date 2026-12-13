@@ -52,6 +52,11 @@ const SpaceGolf = lazy(() =>
     default: m.SpaceGolf,
   }))
 );
+const SpaceShooter = lazy(() =>
+  import('../../features/space-shooter/presentation/SpaceShooter').then(m => ({
+    default: m.SpaceShooter,
+  }))
+);
 const OsmMap = lazy(() =>
   import('../../features/osm-map/presentation/OsmMap').then(m => ({
     default: m.OsmMap,
@@ -141,6 +146,7 @@ export const ApplicationRoutes = memo(() => {
             <Route path="stereometry" element={<StereometryPicker />} />
             <Route path="stereometry/:puzzleId" element={<Stereometry />} />
             <Route path="space-golf" element={<SpaceGolf />} />
+            <Route path="space-shooter" element={<SpaceShooter />} />
             <Route path="site-planner" element={<SitePlanner />} />
             <Route path="osm-map" element={<OsmMap />} />
             <Route path="controls" element={<Controls />} />

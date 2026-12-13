@@ -3,7 +3,6 @@ import { isNil } from 'lodash-es';
 import { Move, Redo2, RotateCcw, Undo2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useEventCallback } from 'usehooks-ts';
 
 import { useRegisterTopNavBack } from '../../../../app/components/TopNavBackContext';
@@ -12,6 +11,7 @@ import { runStereometry } from '../../application/render/draw';
 import { useStereometryStore } from '../../application/useStereometryStore';
 import type { PuzzleDefinition } from '../../domain/types';
 import { TOOLBAR_ICON_SIZE } from '../constants';
+import { useMoveHistory } from '../hooks/useMoveHistory';
 import { stereometryT } from '../translations';
 import { HelpPopover } from './HelpPopover';
 import { PuzzlePopover } from './PuzzlePopover';
@@ -22,14 +22,11 @@ const IS_HOSTED = getIsHosted();
 export const StereometrySolver = observer(({ puzzle }: { readonly puzzle: PuzzleDefinition }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const store = useStereometryStore();
-  const navigate = useNavigate();
+  const moveHistory = useMoveHistory(store);
 
-  const handleBackToPuzzles = useEventCallback(() => {
-    void navigate('/stereometry');
-  });
   useRegisterTopNavBack({
     label: stereometryT.nav.backToPuzzlesLabel,
-    onActivate: handleBackToPuzzles,
+    onActivate: moveHistory.leave,
   });
 
   useEffect(() => {
@@ -44,6 +41,7 @@ export const StereometrySolver = observer(({ puzzle }: { readonly puzzle: Puzzle
       puzzle,
       getInteractionMode: () => store.interactionMode,
       onFpsUpdate: store.setFps,
+      onSolved: () => store.markSolved(puzzle.id),
     });
 
     store.attach(controls);
@@ -75,14 +73,14 @@ export const StereometrySolver = observer(({ puzzle }: { readonly puzzle: Puzzle
           <PuzzlePopover puzzle={puzzle} />
           <HelpPopover />
           <ToolbarButton
-            onClick={store.undo}
+            onClick={moveHistory.undo}
             label={stereometryT.toolbar.undo}
             disabled={!store.canUndo}
           >
             <Undo2 size={TOOLBAR_ICON_SIZE} />
           </ToolbarButton>
           <ToolbarButton
-            onClick={store.redo}
+            onClick={moveHistory.redo}
             label={stereometryT.toolbar.redo}
             disabled={!store.canRedo}
           >

@@ -126,4 +126,11 @@ export const STEREOMETRY_STYLES = {
   background: {
     color: SCENE_BACKGROUND_HEX,
   },
+
+  grid: {
+    color: '#8FA6C4',
+    alpha: 0.07,
+    width: 1,
+    size: 24,
+  },
 } satisfies Readonly<Record<string, PartialElementStyle>>;

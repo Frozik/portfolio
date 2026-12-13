@@ -38,12 +38,16 @@ interface SceneRepresentationSink {
 export interface ISceneStateControllerParams {
   readonly puzzle: PuzzleDefinition;
   readonly figureTopology: FigureTopology;
+  /** Called each time the construction turns from unsolved to solved. */
+  readonly onSolved: VoidFunction;
 }
 
-/** Observable depth of the undo/redo stacks; the toolbar reads it, nothing else writes it. */
+/** Observable undo/redo availability, plus how many new moves the player has made. */
 export interface SceneHistoryState {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
+  /** Counts new moves only — undo and redo leave it alone. */
+  readonly moveCount: number;
 }
 
 /**
@@ -73,20 +77,25 @@ export interface SceneStateController {
 export function createSceneStateController(
   params: ISceneStateControllerParams
 ): SceneStateController {
-  const { puzzle, figureTopology } = params;
+  const { puzzle, figureTopology, onSolved } = params;
 
   const intersectionCache = new IntersectionCache();
   const innerPoints = new FigureInnerPointCache();
   const history = createSceneHistory();
-  const historyState = observable({ canUndo: false, canRedo: false });
+  const historyState = observable({ canUndo: false, canRedo: false, moveCount: 0 });
 
   let renderer: SceneRepresentationSink | undefined;
   let sceneTopology = createTopologyFromPuzzle(figureTopology, puzzle.input, intersectionCache);
   let selection: SelectionState = SELECTION_NONE;
   let previewLine: PreviewLine | undefined;
+  let wasSolved = false;
 
   function render(): void {
     const solutionStatus = computeSolutionStatus(puzzle.expected, sceneTopology);
+    if (solutionStatus.isSolved && !wasSolved) {
+      onSolved();
+    }
+    wasSolved = solutionStatus.isSolved;
     const representation = buildRepresentation(
       figureTopology,
       sceneTopology.lines,
@@ -105,12 +114,17 @@ export function createSceneStateController(
     historyState.canRedo = history.canRedo();
   });
 
+  const countMove = action((): void => {
+    historyState.moveCount += 1;
+  });
+
   /** Applies a new topology state, saving the previous one to history. */
   function applyTopologyChange(nextTopology: SceneTopology): void {
     history.push(sceneTopology);
     sceneTopology = nextTopology;
     render();
     notifyHistoryChange();
+    countMove();
   }
 
   function getTopology(): SceneTopology {
