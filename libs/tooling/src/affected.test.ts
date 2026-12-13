@@ -1,4 +1,4 @@
-import { affectedProjectIds, everythingAffectedBy } from './affected.ts';
+import { affectedProjectIds, changesReach, everythingAffectedBy } from './affected.ts';
 
 describe('affectedProjectIds', () => {
   it('drops the root project, which every change touches', () => {
@@ -40,5 +40,35 @@ describe('everythingAffectedBy', () => {
 
   it('leaves ordinary source changes alone', () => {
     expect(everythingAffectedBy(['apps/communication/src/main.ts'])).toBeNull();
+  });
+});
+
+describe('changesReach', () => {
+  const app = { root: 'apps/phone', dependencyRoots: ['libs/utils'] };
+  const importsNothing = () => false;
+
+  it('counts a file of the project itself', () => {
+    expect(changesReach(app, ['apps/phone/src/main.ts'], importsNothing)).toBe(true);
+  });
+
+  it('skips a library module the project never imports', () => {
+    expect(changesReach(app, ['libs/utils/src/webgpu/renderLoop.ts'], importsNothing)).toBe(false);
+  });
+
+  it('counts a library module the project imports', () => {
+    const imports = (file: string) => file === 'libs/utils/src/date/now.ts';
+    expect(changesReach(app, ['libs/utils/src/date/now.ts'], imports)).toBe(true);
+  });
+
+  it('counts a library file no import can trace, such as its manifest', () => {
+    expect(changesReach(app, ['libs/utils/package.json'], importsNothing)).toBe(true);
+  });
+
+  it("skips a library's documentation", () => {
+    expect(changesReach(app, ['libs/utils/README.md'], importsNothing)).toBe(false);
+  });
+
+  it('ignores files of projects it does not depend on', () => {
+    expect(changesReach(app, ['apps/site/package.json'], importsNothing)).toBe(false);
   });
 });

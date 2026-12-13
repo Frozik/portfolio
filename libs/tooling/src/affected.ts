@@ -33,3 +33,37 @@ export function everythingAffectedBy(files: readonly string[]): TEverythingReaso
     ? 'ci-environment'
     : null;
 }
+
+const MODULE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.css'];
+const DOCUMENT_EXTENSION = '.md';
+
+/** A file another package can only reach by importing it; anything else (a manifest, a config, a script) is untraceable. */
+export function isModuleFile(file: string): boolean {
+  return MODULE_EXTENSIONS.some(extension => file.endsWith(extension));
+}
+
+function isInside(file: string, folder: string): boolean {
+  return file.startsWith(`${folder}/`);
+}
+
+/**
+ * Whether a range Moon attributes to a project's dependencies really reaches it: a file of its own,
+ * an untraceable file of a dependency other than its documentation, or a dependency module its imports reach. A change to a
+ * library module the project never imports — another app's corner of `libs/utils` — does not.
+ */
+export function changesReach(
+  project: { readonly root: string; readonly dependencyRoots: readonly string[] },
+  files: readonly string[],
+  isImported: (file: string) => boolean
+): boolean {
+  if (files.some(file => isInside(file, project.root))) {
+    return true;
+  }
+  const dependencyFiles = files.filter(file =>
+    project.dependencyRoots.some(root => isInside(file, root))
+  );
+  if (dependencyFiles.some(file => !isModuleFile(file) && !file.endsWith(DOCUMENT_EXTENSION))) {
+    return true;
+  }
+  return dependencyFiles.some(isImported);
+}

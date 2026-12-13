@@ -25,6 +25,8 @@
     "@types/semver": "catalog:",
     "conventional-changelog-conventionalcommits": "catalog:",
     "lodash-es": "catalog:",
+    "oxc-parser": "catalog:",
+    "oxc-resolver": "catalog:",
     "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
