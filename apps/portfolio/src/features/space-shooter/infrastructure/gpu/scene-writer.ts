@@ -19,7 +19,7 @@ import { type RigPose, RigWriter } from './rig-writer';
 import { writeScars } from './scar-writer';
 import { writeEnemyWaves } from './wave-writer';
 
-const DRAW_MARGIN = 60;
+const DRAW_MARGIN = 160;
 const BEAM_REACH = 1200;
 const BEAM_COLOR = '#8fb8ff';
 const BARRIER_FLASH_SECONDS = 0.3;

@@ -9,12 +9,16 @@ describe('fitViewport', () => {
     expect(viewport.width).toBe(720);
     expect(viewport.x).toBe(640);
     expect(viewport.y).toBe(0);
+    expect(viewport.top).toBe(0);
+    expect(viewport.worldHeight).toBe(640);
   });
 
-  it('fills the width of a tall canvas and centres the window vertically', () => {
+  it('fills a tall canvas with the world above and below the window instead of bars', () => {
     const viewport = fitViewport(720, 2000, 360, 640);
     expect(viewport.width).toBe(720);
-    expect(viewport.height).toBe(1280);
-    expect(viewport.y).toBe(360);
+    expect(viewport.height).toBe(2000);
+    expect(viewport.y).toBe(0);
+    expect(viewport.worldHeight).toBe(1000);
+    expect(viewport.top).toBe(-180);
   });
 });

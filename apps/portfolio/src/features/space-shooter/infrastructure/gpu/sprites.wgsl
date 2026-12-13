@@ -5,7 +5,7 @@ struct View {
   height: f32,
   fieldWidth: f32,
   time: f32,
-  pad0: f32,
+  top: f32,
   pad1: f32,
 };
 
@@ -56,7 +56,7 @@ fn vertexMain(@builtin(vertex_index) index: u32, instance: Instance) -> Varyings
   var out: Varyings;
   out.position = vec4f(
     (world.x - view.cameraX) / view.width * 2.0 - 1.0,
-    1.0 - world.y / view.height * 2.0,
+    1.0 - (world.y - view.top) / view.height * 2.0,
     0.0,
     1.0,
   );

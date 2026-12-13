@@ -5,7 +5,7 @@ struct View {
   height: f32,
   fieldWidth: f32,
   time: f32,
-  pad0: f32,
+  top: f32,
   pad1: f32,
   /** Per wave: (x, y, radius, width), then (arc angle, arc half-width, strength, unused). */
   lenses: array<vec4f, 12>,
@@ -236,7 +236,7 @@ fn holeShade(color: vec3f, p: vec2f) -> vec3f {
 
 @fragment
 fn fragmentMain(in: Varyings) -> @location(0) vec4f {
-  let p = vec2f(view.cameraX + in.uv.x * view.width, in.uv.y * view.height);
+  let p = vec2f(view.cameraX + in.uv.x * view.width, view.top + in.uv.y * view.height);
   let bent = holeLens(lensed(p));
   return vec4f(holeShade(scene(bent.x, bent.y), p), 1.0);
 }

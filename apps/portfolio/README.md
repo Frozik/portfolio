@@ -14,8 +14,11 @@ for lint and format, TypeScript 7, dependency-cruiser for layer boundaries and c
 (`libs/tooling/dependency-cruiser.cjs`), Vitest (`vitest.config.ts` per package), Playwright
 smoke tests (`apps/portfolio/e2e`); knip for dead code runs once over the workspace. A change
 re-checks its package and the packages that import it, nothing else. Dependency versions live once in
-`pnpm-workspace.yaml` (`catalog:`); git hooks are `lefthook.yml`; CI runs
-`moon ci` and deploys to GitHub Pages from `main`.
+`pnpm-workspace.yaml` (`catalog:`); git hooks are `lefthook.yml`. CI runs `moon ci` in three
+parallel jobs, each over its slice of the workspace (a Moon query in `.github/actions/moon-ci`):
+the portfolio's checks and unit tests, its build and e2e (which Lighthouse waits for), and
+everything else; browsers are installed only for e2e suites the change reaches. A change inside
+`apps/portfolio` leaves the third job with nothing but knip. It deploys to GitHub Pages from `main`.
 
 **Colours** come from one source, `libs/components/src/tokens/color-roles.ts`: semantic
 roles (`bg`, `fg`, `accent`, `danger`, `line`, …) with a light and a dark value each. A

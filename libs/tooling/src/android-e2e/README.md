@@ -51,7 +51,8 @@ schedule, then… — repeats all of that just to get the app into a state.
 5. **Events, not sleeps.** Every wait polls something cheap until it happens (100 ms steps) and is
    bounded only to catch a hang: a call is hung up the moment the service has answered, the next
    one dialled the moment the line is idle. Each test has a limit far above its normal time; one
-   that runs past it fails, and the screen, the view tree and logcat land in `e2e-artifacts/`,
+   that runs past it fails, and the screen, the view tree, logcat (the last 30 000 lines) and the
+   `dumpsys` of Telecom and of the notifications land in `e2e-artifacts/`,
    which CI uploads.
 
    A fresh emulator's Play services restart themselves while they update, and Android takes

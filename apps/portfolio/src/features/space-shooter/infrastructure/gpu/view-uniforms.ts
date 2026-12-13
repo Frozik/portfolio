@@ -1,6 +1,7 @@
 import { isNil } from 'lodash-es';
 
 import type { World } from '../../domain/sim/world';
+import type { Viewport } from './viewport';
 
 const CAMERA_FLOATS = 8;
 /** The terrain pass bends the view under this many of the newest waves. */
@@ -23,14 +24,15 @@ export class ViewUniforms {
     });
   }
 
-  write(world: World, time: number): void {
+  write(world: World, viewport: Viewport, time: number): void {
     const { data } = this;
     data[0] = world.cameraX;
     data[1] = world.scroll;
     data[2] = world.level.view.width;
-    data[3] = world.level.view.height;
+    data[3] = viewport.worldHeight;
     data[4] = world.level.field.width;
     data[5] = time;
+    data[6] = viewport.top;
     this.writeLenses(world);
     this.device.queue.writeBuffer(this.buffer, 0, data);
   }

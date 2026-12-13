@@ -14,8 +14,11 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Checks (moon ci)
+  # The checks split by what changes most: the portfolio alone runs on two runners (its unit
+  # tests beside its build and browser tests), everything else on a third. Each job runs only the
+  # tasks the change affects in its slice and installs browsers only for e2e suites that will run.
+  portfolio-checks:
+    name: 'Portfolio: checks and unit tests'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
@@ -24,44 +27,53 @@ jobs:
       - uses: moonrepo/setup-toolchain@v0
         with:
           auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/moon-ci
+        with:
+          query: 'project=portfolio && task!=[build,e2e,install-browsers]'
+          cache-scope: portfolio-checks
+          report-token: ${{ github.event_name == 'pull_request' && secrets.GITHUB_TOKEN || '' }}
+
+  portfolio-e2e:
+    name: 'Portfolio: build and e2e'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is portfolio; then
+            echo "portfolio=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Cache Playwright browsers
+        if: steps.affected.outputs.portfolio == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: playwright-${{ runner.os }}-
+          key: playwright-portfolio-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-portfolio-${{ runner.os }}-
       - name: Install the Playwright browser for the e2e task
+        if: steps.affected.outputs.portfolio == 'true'
         run: moon run portfolio:install-browsers -- --with-deps
-      - name: Install the Chromium the extension's e2e loads it into
-        run: moon run vault-extension:install-browsers
-      - name: Install the WebKit the vault web app's iPhone project runs on
-        run: moon run vault-web:install-browsers -- --with-deps
-      - uses: actions/cache@v6
+      - uses: ./.github/actions/moon-ci
         with:
-          path: .moon/cache
-          key: moon-${{ runner.os }}-${{ github.sha }}
-          restore-keys: moon-${{ runner.os }}-
-      # The version the release job will tag once this run is green, computed
-      # from the same commits and rules — so the build below is the one that
-      # gets deployed, and its cache hash changes with the version.
-      - name: Predict the release version
-        run: echo "PORTFOLIO_VERSION=$(pnpm exec predict-version)" >> "$GITHUB_ENV"
-      - name: Affected checks, tests and builds
-        run: moon ci --color
-      # Posts the moon report as a pull request comment; a push has no pull request to comment on.
-      - uses: moonrepo/run-report-action@v1
-        if: github.event_name == 'pull_request' && (success() || failure())
-        with:
-          access-token: ${{ secrets.GITHUB_TOKEN }}
+          query: 'project=portfolio && task=[build,e2e]'
+          cache-scope: portfolio-e2e
+          report-token: ${{ github.event_name == 'pull_request' && secrets.GITHUB_TOKEN || '' }}
       # Playwright keeps a trace for every failed test; without this it dies with the runner.
       - name: Keep the e2e traces of a failed run
         uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-test-results
-          path: |
-            apps/portfolio/test-results
-            apps/vault-extension/test-results
+          path: apps/portfolio/test-results
           if-no-files-found: ignore
           retention-days: 7
       - name: Keep the portfolio build for the Lighthouse job
@@ -72,6 +84,56 @@ jobs:
           path: apps/portfolio/dist
           if-no-files-found: ignore
           retention-days: 3
+
+  workspace:
+    name: 'Libraries, server and vault apps'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is vault-web; then
+            echo "vault-web=true" >> "$GITHUB_OUTPUT"
+          fi
+          if pnpm exec affected-projects "$BASE" "$GITHUB_SHA" --is vault-extension; then
+            echo "vault-extension=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Cache Playwright browsers
+        if: steps.affected.outputs.vault-web == 'true' || steps.affected.outputs.vault-extension == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-vault-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-vault-${{ runner.os }}-
+      - name: Install the Chromium the extension's e2e loads it into
+        if: steps.affected.outputs.vault-extension == 'true'
+        run: moon run vault-extension:install-browsers -- --with-deps
+      - name: Install the WebKit the vault web app's iPhone project runs on
+        if: steps.affected.outputs.vault-web == 'true'
+        run: moon run vault-web:install-browsers -- --with-deps
+      - uses: ./.github/actions/moon-ci
+        with:
+          query: 'project!=portfolio'
+          cache-scope: workspace
+          report-token: ${{ github.event_name == 'pull_request' && secrets.GITHUB_TOKEN || '' }}
+      - name: Keep the e2e traces of a failed run
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-test-results-vault
+          path: |
+            apps/vault-extension/test-results
+            apps/vault-web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
   # Blocking: a high advisory against a production dependency of the site, the vault's web
   # clients or the server fails the run, and with it their deploys, until the lockfile is bumped.
@@ -107,7 +169,7 @@ jobs:
   lighthouse:
     name: Lighthouse budgets
     runs-on: ubuntu-26.04
-    needs: check
+    needs: portfolio-e2e
     permissions:
       contents: read
       # Unused while `upload.target` is `filesystem` — LHCI only posts a commit
@@ -128,8 +190,8 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: .moon/cache
-          key: moon-${{ runner.os }}-${{ github.sha }}
-          restore-keys: moon-${{ runner.os }}-
+          key: moon-${{ runner.os }}-portfolio-e2e-${{ github.sha }}
+          restore-keys: moon-${{ runner.os }}-portfolio-e2e-
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -168,7 +230,7 @@ jobs:
   server-image:
     name: Server image (${{ matrix.image.name }})
     runs-on: ubuntu-26.04
-    needs: check
+    needs: workspace
     permissions:
       contents: read
       packages: write

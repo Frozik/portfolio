@@ -13,6 +13,8 @@ const OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
 /** Enough of a failed tool's output to see the step it failed on. */
 const OUTPUT_TAIL_LINES = 15;
 const POLL_MS = 100;
+/** A test's polling fills logcat fast: this reaches back over minutes, not the last few seconds. */
+const LOGCAT_LINES = 30_000;
 
 function exec(
   file: string,
@@ -61,7 +63,10 @@ export async function waitFor<T>(
   return last;
 }
 
-/** What the phone showed when a test failed: the screen, the view tree and logcat. */
+/**
+ * What the phone showed when a test failed: the screen, the view tree, logcat, and what Telecom and
+ * the notification shade held — a call or a full-screen notice left by the test before is often why.
+ */
 export async function keepEvidence(name: string): Promise<void> {
   await mkdir(ARTIFACTS, { recursive: true });
   const base = join(ARTIFACTS, name.replace(/[^\w-]+/g, '-'));
@@ -70,7 +75,13 @@ export async function keepEvidence(name: string): Promise<void> {
       writeFile(`${base}.png`, stdout)
     ),
     dumpViewTree().then(xml => writeFile(`${base}.xml`, xml)),
-    adb('logcat', '-d', '-t', '3000').then(log => writeFile(`${base}.logcat.txt`, log)),
+    adb('logcat', '-d', '-t', String(LOGCAT_LINES)).then(log =>
+      writeFile(`${base}.logcat.txt`, log)
+    ),
+    adb('shell', 'dumpsys', 'telecom').then(dump => writeFile(`${base}.telecom.txt`, dump)),
+    adb('shell', 'dumpsys', 'notification', '--noredact').then(dump =>
+      writeFile(`${base}.notification.txt`, dump)
+    ),
   ]);
   const missed = saved.filter(result => result.status === 'rejected').length;
   process.stderr.write(

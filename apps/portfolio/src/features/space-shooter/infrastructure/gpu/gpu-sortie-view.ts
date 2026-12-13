@@ -37,7 +37,7 @@ interface Session {
  */
 export class GpuSortieView implements ISortieView {
   private session: Session | undefined;
-  private viewport: Viewport = { x: 0, y: 0, width: 1, height: 1 };
+  private viewport: Viewport = { x: 0, y: 0, width: 1, height: 1, top: 0, worldHeight: 1 };
   private viewSize: { readonly width: number; readonly height: number } = DEFAULT_VIEW;
   private readonly stop: VoidFunction;
 
@@ -72,7 +72,7 @@ export class GpuSortieView implements ISortieView {
       session.level = world.level;
     }
     this.fit(world);
-    session.viewUniforms.write(world, time);
+    session.viewUniforms.write(world, this.viewport, time);
     session.scene.write(world, events, dt, time);
     const encoder = session.device.createCommandEncoder();
     const state = {

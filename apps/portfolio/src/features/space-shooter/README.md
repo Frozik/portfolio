@@ -16,7 +16,9 @@ sorties, eleven weapon levels, switching weapons in flight).
 - **The world is wider than the window** (540 against 360 units): the ship flies freely inside the
   window and pushes it sideways once it comes within a tenth of the window from an edge; at the edge
   of the world the window stops and the ship flies on to the edge.
-  The window keeps a 9:16 proportion on every screen; the rest is backdrop.
+  The window keeps a 9:16 proportion on every screen. On a screen taller than that (most phones) the
+  world is drawn on above and below the window instead of black bars — only drawn: nothing spawns,
+  scores or hits there, so the game is the same on every screen; a wider screen gets backdrop at the sides.
 - **Territories**: open space (asteroid belt, nebula) and planet surfaces — mining outpost, dunes,
   lunar plain, ice moon, mossy highlands, lava field, a flagship's hull; turret bases are dressed
   for the ground they stand on (pads, ice bunkers, basalt pillars, riveted hull plates).

@@ -22,12 +22,18 @@ import {
 
 const CALL_LIMIT_MS = 90_000;
 
-/** The screen off: a ringing call's full-screen intent then opens the call screen itself; with it on, a heads-up shows instead. */
+/**
+ * The screen off: a ringing call's full-screen intent then opens the call screen itself; with it
+ * on, a heads-up shows instead. Pressed again until it stays off: a full-screen notification still
+ * fading from the test before wakes the screen once, a few milliseconds after it went dark.
+ */
 async function screenOff(): Promise<void> {
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP');
   await waitFor(
     'the screen off',
-    async () => adb('shell', 'dumpsys', 'power'),
+    async () => {
+      await adb('shell', 'input', 'keyevent', 'KEYCODE_SLEEP');
+      return adb('shell', 'dumpsys', 'power');
+    },
     power => power.includes('mWakefulness=Asleep'),
     CALL_TIMEOUT_MS
   );
