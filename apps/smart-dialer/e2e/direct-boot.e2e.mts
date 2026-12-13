@@ -16,6 +16,7 @@ import {
 } from './support/phone.mts';
 
 const DIALER = 'io.github.frozik.smartdialer';
+const PROBE = 'io.github.frozik.smartdialer.probe';
 const PIN = '1234';
 const BOOT_LIMIT_MS = 420_000;
 /** A loaded two-core emulator takes a minute or two to boot to its lock screen. */
@@ -32,9 +33,11 @@ const e2eTest = defineE2eTest(async () => {
 });
 
 // Clearing the PIN opens the credential storage as well: a test that failed before its own unlock
-// must not leave every later suite on a locked phone.
+// must not leave every later suite on a locked phone. The reboot also put the probe's
+// MANAGE_ONGOING_CALLS back to default, and Telecom binds the probe only while it is allowed.
 after(async () => {
   await quietly('shell', 'locksettings', 'clear', '--old', PIN);
+  await adb('shell', 'appops', 'set', PROBE, 'MANAGE_ONGOING_CALLS', 'allow');
   await waitFor('the phone unlocked', credentialStorageOpen, Boolean, UNLOCK_TIMEOUT_MS);
   await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
   await adb('shell', 'wm', 'dismiss-keyguard');

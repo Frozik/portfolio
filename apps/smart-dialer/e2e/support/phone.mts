@@ -361,17 +361,28 @@ export async function dialerLog(): Promise<readonly ILogRow[]> {
   return resultData<{ readonly rows: readonly ILogRow[] }>(output).rows;
 }
 
+const UI_DUMP = '/sdcard/sd-e2e-ui.xml';
+
+/**
+ * The view tree of the screen in front, or nothing while uiautomator finds no settled window to
+ * dump (a window coming or going): it then writes no file, and a wait simply looks again.
+ */
+async function viewTree(): Promise<string> {
+  return adb(
+    'shell',
+    `rm -f ${UI_DUMP}; uiautomator dump ${UI_DUMP} >/dev/null; cat ${UI_DUMP} 2>/dev/null || true`
+  );
+}
+
 /** How many elements with this test tag the screen in front shows, from the view tree (never their text). */
 export async function taggedOnScreen(tag: string): Promise<number> {
-  await adb('shell', 'uiautomator', 'dump', '/sdcard/sd-e2e-ui.xml');
-  const tree = await adb('shell', 'cat', '/sdcard/sd-e2e-ui.xml');
+  const tree = await viewTree();
   return tree.split(`resource-id="${tag}"`).length - 1;
 }
 
 /** Whether the first element with this test tag is checked, as a chosen radio row is. */
 export async function taggedChecked(tag: string): Promise<boolean> {
-  await adb('shell', 'uiautomator', 'dump', '/sdcard/sd-e2e-ui.xml');
-  const tree = await adb('shell', 'cat', '/sdcard/sd-e2e-ui.xml');
+  const tree = await viewTree();
   const node = tree.split('<node ').find(part => part.includes(`resource-id="${tag}"`));
   return node?.includes('checked="true"') ?? false;
 }
@@ -393,8 +404,7 @@ async function touchTagged(tag: string, long: boolean): Promise<void> {
   const bounds = await waitFor(
     `«${tag}» on screen`,
     async () => {
-      await adb('shell', 'uiautomator', 'dump', '/sdcard/sd-e2e-ui.xml');
-      const tree = await adb('shell', 'cat', '/sdcard/sd-e2e-ui.xml');
+      const tree = await viewTree();
       const node = tree.split('<node ').find(part => part.includes(`resource-id="${tag}"`));
       return /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/u.exec(node ?? '');
     },
@@ -592,8 +602,7 @@ const SYSTEM_END_CALL = ['com.google.android.dialer:id/incall_end_call', 'end_ca
 
 /** Taps the first element with one of these resource ids the screen in front shows; nothing if none. */
 async function tapIfShown(ids: readonly string[]): Promise<void> {
-  await adb('shell', 'uiautomator', 'dump', '/sdcard/sd-e2e-ui.xml');
-  const tree = await adb('shell', 'cat', '/sdcard/sd-e2e-ui.xml');
+  const tree = await viewTree();
   const node = tree
     .split('<node ')
     .find(part => ids.some(id => part.includes(`resource-id="${id}"`)));

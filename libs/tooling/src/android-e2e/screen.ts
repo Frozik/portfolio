@@ -10,6 +10,9 @@ const SWIPE_MS = 250;
 const SWIPE_FROM = 0.7;
 const SWIPE_TO = 0.35;
 
+/** The keyboard slides away within a second; one still up past this stays. */
+const KEYBOARD_TIMEOUT_MS = 10_000;
+
 /** What a test waits to see of an element besides its being on screen. */
 type TExpected = Partial<Pick<IPlace, 'enabled' | 'checked'>>;
 
@@ -47,11 +50,29 @@ export async function waitForAbsent(id: string, timeoutMs = ELEMENT_TIMEOUT_MS):
   );
 }
 
+async function keyboardShown(): Promise<boolean> {
+  return (await adb('shell', 'dumpsys', 'input_method')).includes('mInputShown=true');
+}
+
+/**
+ * Closes the keyboard a focused field raised. Tests fill fields without it, so all it does is lie
+ * over the form: an element under it counts as on screen, and a tap or a swipe there lands on its
+ * keys. Back is pressed only while it shows: without a keyboard it would leave the screen.
+ */
+async function keyboardAway(): Promise<void> {
+  if (!(await keyboardShown())) {
+    return;
+  }
+  await adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+  await waitFor('the keyboard closed', keyboardShown, shown => !shown, KEYBOARD_TIMEOUT_MS);
+}
+
 /**
  * Taps the middle of an element once it can take the tap: on screen, enabled, and no longer
  * moving — a sheet sliding in reports where it is mid-way, and a tap there lands beside it.
  */
 export async function tap(id: string): Promise<void> {
+  await keyboardAway();
   let previous: IPlace | null = null;
   const place = await waitFor(
     `«${id}» to take a tap`,
@@ -112,6 +133,7 @@ async function screenHeight(): Promise<number> {
 
 /** Swipes the screen's content up until the element is wholly on screen. */
 export async function scrollIntoView(id: string): Promise<IPlace> {
+  await keyboardAway();
   const height = await screenHeight();
   const x = String(Math.round(height / 4));
   for (let swipe = 0; swipe <= MAX_SWIPES; swipe++) {

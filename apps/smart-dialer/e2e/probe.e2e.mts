@@ -35,17 +35,7 @@ async function lineIdle(): Promise<boolean> {
   return /mCallState=0/.test(await adb('shell', 'dumpsys', 'telephony.registry'));
 }
 
-/**
- * Telecom binds the probe only while its MANAGE_ONGOING_CALLS app-op is allowed, and a reboot under
- * a PIN (the direct-boot suite) puts it back to default: allowed here again, as the runner script
- * allows it once.
- */
-async function allowOngoingCalls(): Promise<void> {
-  await adb('shell', 'appops', 'set', PROBE, 'MANAGE_ONGOING_CALLS', 'allow');
-}
-
 const e2eTest = defineE2eTest(async () => {
-  await allowOngoingCalls();
   await waitFor('an idle line', lineIdle, idle => idle, EVENT_TIMEOUT_MS);
 });
 
