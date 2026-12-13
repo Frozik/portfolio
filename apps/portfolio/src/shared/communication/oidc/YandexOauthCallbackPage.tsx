@@ -1,3 +1,5 @@
+import '../../../styles/app.css';
+
 import type { ReactElement } from 'react';
 import { useEffect } from 'react';
 

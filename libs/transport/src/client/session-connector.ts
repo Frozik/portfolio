@@ -3,11 +3,25 @@ import type { ITransportSession, TransportProtocol } from '../shared/session';
 
 export type TransportMode = 'auto' | TransportProtocol;
 
+/** Why HTTP/3 was not used. The browser exposes no network error, only what is below. */
+export type Http3Failure =
+  /** The browser has no WebTransport. */
+  | { readonly kind: 'unsupported' }
+  /** The browser gave up on the handshake, with its own message, this long after the attempt began. */
+  | { readonly kind: 'refused'; readonly message: string; readonly afterMs: number }
+  /** No session within the connect timeout: nothing came back over UDP. */
+  | { readonly kind: 'timeout'; readonly afterMs: number }
+  /** A session, but no stream within the connect timeout. */
+  | { readonly kind: 'no-stream'; readonly afterMs: number };
+
 export type TransportState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'connecting' }
-  | { readonly kind: 'open'; readonly protocol: TransportProtocol }
-  | { readonly kind: 'failed'; readonly reason: string };
+  | { readonly kind: 'open'; readonly protocol: 'http3' }
+  /** `http3Failure` is set when `auto` fell back; a forced WebSocket has none. */
+  | { readonly kind: 'open'; readonly protocol: 'websocket'; readonly http3Failure?: Http3Failure }
+  /** `http3Failure` is set when `auto` gave up on HTTP/3 before the WebSocket failed too. */
+  | { readonly kind: 'failed'; readonly reason: string; readonly http3Failure?: Http3Failure };
 
 export interface SessionOpeners {
   /** Absent where the browser has no WebTransport. */
@@ -24,16 +38,49 @@ export interface SessionConnectorOptions {
   readonly now: () => number;
 }
 
-interface OpenedSession {
-  readonly session: ITransportSession;
-  readonly protocol: TransportProtocol;
+type OpenedSession =
+  | { readonly session: ITransportSession; readonly protocol: 'http3' }
+  | {
+      readonly session: ITransportSession;
+      readonly protocol: 'websocket';
+      readonly http3Failure?: Http3Failure;
+    };
+
+type Http3Attempt =
+  | { readonly kind: 'opened'; readonly opened: OpenedSession }
+  | { readonly kind: 'not-wanted' }
+  | { readonly kind: 'unavailable'; readonly failure: Http3Failure };
+
+type ConnectStage = 'session' | 'stream';
+
+/** The WebSocket failed after HTTP/3 already had: carries both, so neither reason is lost. */
+class FallbackFailedError extends Error {
+  constructor(
+    cause: unknown,
+    readonly http3Failure: Http3Failure
+  ) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause });
+  }
+}
+
+class ConnectTimeoutError extends Error {
+  constructor(
+    readonly stage: ConnectStage,
+    readonly afterMs: number
+  ) {
+    super(
+      stage === 'session'
+        ? `no session within ${afterMs} ms`
+        : `HTTP/3 session opened, but no stream within ${afterMs} ms`
+    );
+  }
 }
 
 /** Owns the one live session: opens it lazily, prefers HTTP/3, falls back, reopens after a drop. */
 export class SessionConnector {
   private current: Promise<ITransportSession> | undefined;
   private generation = 0;
-  private http3FailedAt: number | undefined;
+  private lastHttp3Failure: { readonly at: number; readonly failure: Http3Failure } | undefined;
   private stateValue: TransportState = { kind: 'idle' };
   private mode: TransportMode;
   private readonly listeners = new Set<(state: TransportState) => void>();
@@ -61,7 +108,7 @@ export class SessionConnector {
 
   setMode(mode: TransportMode): void {
     this.mode = mode;
-    this.http3FailedAt = undefined;
+    this.lastHttp3Failure = undefined;
     this.drop();
   }
 
@@ -88,22 +135,19 @@ export class SessionConnector {
   private async connect(generation: number): Promise<ITransportSession> {
     this.setState({ kind: 'connecting' });
     try {
-      const { session, protocol } = await this.open();
+      const opened = await this.open();
       if (this.generation !== generation) {
-        session.close();
+        opened.session.close();
         throw new Error('transport mode changed while connecting');
       }
-      this.setState({ kind: 'open', protocol });
+      this.setState(openState(opened));
       const forget = () => this.forget(generation);
-      session.closed.then(forget, forget);
-      return session;
+      opened.session.closed.then(forget, forget);
+      return opened.session;
     } catch (error) {
       if (this.generation === generation) {
         this.current = undefined;
-        this.setState({
-          kind: 'failed',
-          reason: error instanceof Error ? error.message : String(error),
-        });
+        this.setState(failedState(error));
       }
       throw error;
     }
@@ -117,38 +161,64 @@ export class SessionConnector {
   }
 
   private async open(): Promise<OpenedSession> {
-    const http3 = this.options.openers.http3;
-    if (http3 !== undefined && this.shouldTryHttp3()) {
-      try {
-        return { session: await this.established(await http3(), 'http3'), protocol: 'http3' };
-      } catch (error) {
-        this.http3FailedAt = this.options.now();
-        if (this.mode === 'http3') {
-          throw error;
+    const attempt = await this.tryHttp3();
+    switch (attempt.kind) {
+      case 'opened':
+        return attempt.opened;
+      case 'not-wanted':
+        return this.openWebSocket(undefined);
+      case 'unavailable':
+        try {
+          return await this.openWebSocket(attempt.failure);
+        } catch (error) {
+          throw new FallbackFailedError(error, attempt.failure);
         }
-      }
     }
-    if (this.mode === 'http3') {
-      throw new Error('HTTP/3 is not available in this browser');
-    }
-    return {
-      session: await this.established(this.options.openers.websocket(), 'websocket'),
-      protocol: 'websocket',
-    };
   }
 
-  private shouldTryHttp3(): boolean {
-    switch (this.mode) {
-      case 'websocket':
-        return false;
-      case 'http3':
-        return true;
-      case 'auto':
-        return (
-          this.http3FailedAt === undefined ||
-          this.options.now() - this.http3FailedAt >= this.options.http3RetryAfterMs
-        );
+  private async tryHttp3(): Promise<Http3Attempt> {
+    if (this.mode === 'websocket') {
+      return { kind: 'not-wanted' };
     }
+    const http3 = this.options.openers.http3;
+    if (http3 === undefined) {
+      if (this.mode === 'http3') {
+        throw new Error('HTTP/3 is not available in this browser');
+      }
+      return { kind: 'unavailable', failure: { kind: 'unsupported' } };
+    }
+    const recent = this.recentHttp3Failure();
+    if (recent !== undefined) {
+      return { kind: 'unavailable', failure: recent };
+    }
+    const startedAt = this.options.now();
+    try {
+      const session = await this.established(await http3(), 'http3');
+      return { kind: 'opened', opened: { session, protocol: 'http3' } };
+    } catch (error) {
+      if (this.mode === 'http3') {
+        throw error;
+      }
+      const failure = describeHttp3Failure(error, this.options.now() - startedAt);
+      this.lastHttp3Failure = { at: this.options.now(), failure };
+      return { kind: 'unavailable', failure };
+    }
+  }
+
+  private async openWebSocket(http3Failure: Http3Failure | undefined): Promise<OpenedSession> {
+    const session = await this.established(this.options.openers.websocket(), 'websocket');
+    return http3Failure === undefined
+      ? { session, protocol: 'websocket' }
+      : { session, protocol: 'websocket', http3Failure };
+  }
+
+  /** In `auto`, reconnects skip HTTP/3 for a while after it failed and report that failure. */
+  private recentHttp3Failure(): Http3Failure | undefined {
+    const last = this.lastHttp3Failure;
+    if (this.mode !== 'auto' || last === undefined) {
+      return undefined;
+    }
+    return this.options.now() - last.at < this.options.http3RetryAfterMs ? last.failure : undefined;
   }
 
   /**
@@ -162,18 +232,15 @@ export class SessionConnector {
     protocol: TransportProtocol
   ): Promise<ITransportSession> {
     const timeoutMs = this.options.connectTimeoutMs;
-    let waitingFor = 'no session';
+    let stage: ConnectStage = 'session';
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(
-        () => reject(new Error(`${waitingFor} within ${timeoutMs} ms`)),
-        timeoutMs
-      );
+      timer = setTimeout(() => reject(new ConnectTimeoutError(stage, timeoutMs)), timeoutMs);
     });
     try {
       await Promise.race([session.ready, timeout]);
       if (protocol === 'http3') {
-        waitingFor = 'HTTP/3 session opened, but no stream';
+        stage = 'stream';
         await Promise.race([openProbeStream(session), timeout]);
       }
       return session;
@@ -193,6 +260,35 @@ export class SessionConnector {
       listener(state);
     }
   }
+}
+
+function openState(opened: OpenedSession): TransportState {
+  if (opened.protocol === 'http3') {
+    return { kind: 'open', protocol: 'http3' };
+  }
+  return opened.http3Failure === undefined
+    ? { kind: 'open', protocol: 'websocket' }
+    : { kind: 'open', protocol: 'websocket', http3Failure: opened.http3Failure };
+}
+
+function failedState(error: unknown): TransportState {
+  const reason = error instanceof Error ? error.message : String(error);
+  return error instanceof FallbackFailedError
+    ? { kind: 'failed', reason, http3Failure: error.http3Failure }
+    : { kind: 'failed', reason };
+}
+
+function describeHttp3Failure(error: unknown, afterMs: number): Http3Failure {
+  if (error instanceof ConnectTimeoutError) {
+    return error.stage === 'session'
+      ? { kind: 'timeout', afterMs: error.afterMs }
+      : { kind: 'no-stream', afterMs: error.afterMs };
+  }
+  return {
+    kind: 'refused',
+    message: error instanceof Error ? error.message : String(error),
+    afterMs: Math.round(afterMs),
+  };
 }
 
 /** Opens a stream and resets it at once; the server sees a stream end before its first frame. */

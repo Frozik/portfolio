@@ -36,13 +36,13 @@
         "resource-summary:script:size": [
           "error",
           {
-            "maxNumericValue": 250000
+            "maxNumericValue": 200000
           }
         ],
         "resource-summary:stylesheet:size": [
           "error",
           {
-            "maxNumericValue": 25000
+            "maxNumericValue": 12000
           }
         ],
         "resource-summary:third-party:size": [
@@ -54,7 +54,7 @@
         "resource-summary:total:size": [
           "error",
           {
-            "maxNumericValue": 350000
+            "maxNumericValue": 270000
           }
         ]
       }

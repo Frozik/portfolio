@@ -93,7 +93,9 @@ codec modules are not exported; they are the package's own business.
 - `client/` — the browser side: `createTransport` (addresses derived from the
   server URL by `endpoints.ts`), the `SessionConnector` (lazy session, HTTP/3
   counted only once a stream opens, within a timeout; fallback, failure
-  memory, reconnect after a drop, a forced mode), adapters for native
+  memory, reconnect after a drop, a forced mode). A fallback in `auto` reports why HTTP/3
+  was not used (`Http3Failure`: unsupported, refused with the browser's message and time,
+  timeout, no stream), the remembered failure included, adapters for native
   WebTransport and the browser `WebSocket`.
 - `server/` — Node only: the WebSocket listener (`identify` says who asks),
   `gateway-identity.ts` (the gateway proves itself with the shared secret and

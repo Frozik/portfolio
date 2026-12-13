@@ -387,6 +387,12 @@ catalogs:
     mobx-react-lite:
       specifier: ^5.1.0
       version: 5.1.0
+    oxc-parser:
+      specifier: ^0.150.0
+      version: 0.150.0
+    oxc-resolver:
+      specifier: ^11.24.2
+      version: 11.24.2
     oxfmt:
       specifier: ^0.70.0
       version: 0.70.0
@@ -1180,6 +1186,12 @@ importers:
       fake-indexeddb:
         specifier: 'catalog:'
         version: 6.2.5
+      oxc-parser:
+        specifier: 'catalog:'
+        version: 0.150.0
+      oxc-resolver:
+        specifier: 'catalog:'
+        version: 11.24.2
       rollup-plugin-visualizer:
         specifier: 'catalog:'
         version: 7.1.1(rolldown@1.2.11)(rollup@4.63.1)

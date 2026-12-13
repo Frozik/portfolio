@@ -366,4 +366,7 @@ command channel (`adb shell am broadcast`, DUMP senders only).
 
 Gradle runs with `--max-workers=2`; the e2e tests take a running emulator, never a phone: the run
 picks an `emulator-*` serial (or `ANDROID_SERIAL`, which must be one) and refuses anything else, so
-a phone plugged in at the same time is never touched.
+a phone plugged in at the same time is never touched. The run sets the screen to the stand's
+411×914 dp (`wm size` / `wm density`, reset on exit), so CI's default 320×640 dp emulator shows what
+the flows were written against; the ringer is switched through the command channel, since the
+shell's `cmd audio set-ringer-mode` exists only from Android 15 and CI runs the minimum, Android 14.

@@ -52,9 +52,9 @@ const ProjectCardComponent = ({
           <div className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-landing-accent md:text-[11px]">
             {numberLabel} · {content.meta}
           </div>
-          <h3 className="mb-2 text-[20px] font-medium tracking-tight md:text-[22px]">
+          <h4 className="mb-2 text-[20px] font-medium tracking-tight md:text-[22px]">
             {content.title}
-          </h3>
+          </h4>
           <p className="text-[13.5px] font-light leading-[1.55] text-landing-fg-dim md:text-sm">
             {content.description}
           </p>

@@ -12,9 +12,9 @@ import { SvgRotateToLandscape } from '../../icons/SvgRotateToLandscape';
 import { REPOSITORY_URL } from '../../shared/lib/repository';
 import { APP_VERSION } from '../app-version';
 import { useFullscreenLandscape } from '../hooks/useFullscreenLandscape';
-import { ROUTE_METADATA } from '../routeMetadata';
+import { PROJECT_GROUPS, ROUTE_METADATA } from '../routeMetadata';
 import { appT } from '../translations';
-import type { INavProject } from './navTypes';
+import type { INavProject, INavProjectGroup } from './navTypes';
 import { useTopNavAgentTools } from './TopNavAgentToolsContext';
 import { useTopNavBack } from './TopNavBackContext';
 import { useTopNavCenterHostSetter } from './TopNavCenterContext';
@@ -82,17 +82,23 @@ const TopNavComponent = ({ variant = 'landing' }: { readonly variant?: TopNavVar
     void navigate(route);
   });
 
-  const projects: readonly INavProject[] = useMemo(
+  const projectGroups: readonly INavProjectGroup[] = useMemo(
     () =>
-      ROUTE_METADATA.filter(entry => entry.navVisible).map(entry => {
-        assert(!isNil(entry.icon), 'nav-visible route metadata must declare an icon');
-        return {
-          id: entry.segment,
-          label: appT.pageTitles[entry.titleKey],
-          route: `/${entry.segment}`,
-          icon: entry.icon,
-        };
-      }),
+      PROJECT_GROUPS.map(group => ({
+        id: group,
+        title: appT.projectGroups[group],
+        projects: ROUTE_METADATA.filter(entry => entry.navVisible && entry.group === group).map(
+          (entry): INavProject => {
+            assert(!isNil(entry.icon), 'nav-visible route metadata must declare an icon');
+            return {
+              id: entry.segment,
+              label: appT.pageTitles[entry.titleKey],
+              route: `/${entry.segment}`,
+              icon: entry.icon,
+            };
+          }
+        ),
+      })),
     []
   );
 
@@ -203,7 +209,7 @@ const TopNavComponent = ({ variant = 'landing' }: { readonly variant?: TopNavVar
             onClose={handleMenuClose}
             sections={appT.nav.sections}
             showSections={isLanding}
-            projects={projects}
+            projectGroups={projectGroups}
             title={appT.nav.menuTitle}
             sectionsHeading={appT.nav.sectionsHeading}
             projectsHeading={appT.nav.projectsHeading}

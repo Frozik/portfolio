@@ -8,6 +8,7 @@ import type { IHeroStatTranslation } from '../../translations/types';
 import { HeroMetaBar } from './HeroMetaBar';
 import { HeroOrderbook } from './HeroOrderbook';
 import { HeroStats } from './HeroStats';
+import { SantaHat } from './SantaHat';
 
 const HeroComponent = () => {
   const { yearsOfExperience, stats } = useMemo(() => {
@@ -31,7 +32,11 @@ const HeroComponent = () => {
         <HeroMetaBar />
 
         <h1 className="mb-6 text-[clamp(32px,11vw,48px)] font-medium leading-[1.02] tracking-[-0.04em] md:mb-8 md:text-[clamp(48px,7vw,96px)]">
-          {welcomeT.hero.headline1}
+          <span className="relative inline-block">
+            {welcomeT.hero.headline1.slice(0, 1)}
+            <SantaHat />
+          </span>
+          {welcomeT.hero.headline1.slice(1)}
           <br />
           {welcomeT.hero.headline2}{' '}
           <span className="font-serif text-[0.9em] italic text-landing-fg-dim">&amp;</span>{' '}

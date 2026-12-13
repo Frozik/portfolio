@@ -1,8 +1,7 @@
-import './styles/tailwind.css';
+import './styles/landing.css';
 
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import { z } from 'zod';
 
 import { pageLanguage } from '@frozik/utils/i18n/page-language';
 import { BASENAME } from './app/basename';
@@ -13,8 +12,6 @@ import { Application } from './app/components/Application';
 import { bootstrapOfflinePack } from './app/offline/bootstrapOfflinePack';
 import { createServiceWorkerOfflinePackPort } from './app/offline/offlinePackPort';
 
-// The CSP forbids `eval`; zod's code-generating fast path would trip it on the first parse.
-z.config({ jitless: true });
 setupCloudflareBeacon();
 setupServiceWorkerUpdate();
 const offlinePack = bootstrapOfflinePack(createServiceWorkerOfflinePackPort());

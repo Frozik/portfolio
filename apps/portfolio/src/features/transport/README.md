@@ -68,7 +68,14 @@ wait again. HTTP/3 is served by a Go gateway in front of the Node server
 quic-go/webtransport-go), which bridges each WebTransport session onto the
 same multiplexed WebSocket the fallback uses — so Safari, which needs the
 newer WebTransport flow control, works over HTTP/3 too. The connection panel shows the state and lets the visitor force
-either path to compare them. Each call is its own stream: a slow echo never
+either path to compare them. When *Auto* lands on the WebSocket, the panel says why HTTP/3
+was not used, as far as a page can know: no WebTransport in the browser, the handshake
+refused (with the browser's own message and how soon; the time does not tell where it
+broke — a filter on the device, such as AdGuard blocking browsers' QUIC, resets it in 18 to
+270 ms without a packet leaving the machine), no answer over UDP in time, or a session that
+never allowed a stream. The real
+network error (`ERR_CONNECTION_RESET`, `ERR_QUIC_PROTOCOL_ERROR`) stays in the browser's
+`chrome://net-export` log; WebTransport hands a page only "Opening handshake failed". Each call is its own stream: a slow echo never
 holds back a plot.
 
 **BIN or JSON.** By default every call is binary protobuf in binary

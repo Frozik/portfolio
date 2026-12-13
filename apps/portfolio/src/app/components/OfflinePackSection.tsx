@@ -2,9 +2,8 @@ import { assertNever } from '@frozik/utils/assert/assertNever';
 import { isNil } from 'lodash-es';
 import type { LucideIcon } from 'lucide-react';
 import { AlertTriangle, CheckCircle2, CloudDownload, WifiOff } from 'lucide-react';
-import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
-import { useEffect, useId } from 'react';
+import { memo, useEffect, useId, useSyncExternalStore } from 'react';
 
 import type { OfflinePackStore } from '../offline/OfflinePackStore';
 import { appT } from '../translations';
@@ -30,10 +29,10 @@ const StatusLine = ({
   </div>
 );
 
-export const OfflinePackSection = observer(({ store }: { readonly store: OfflinePackStore }) => {
+export const OfflinePackSection = memo(({ store }: { readonly store: OfflinePackStore }) => {
   useEffect(() => store.refresh(), [store]);
   const progressLabelId = useId();
-  const { status } = store;
+  const { status, automatic } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   if (isNil(status)) {
     return null;
   }
@@ -110,7 +109,7 @@ export const OfflinePackSection = observer(({ store }: { readonly store: Offline
         {t.heading}
       </h3>
       {renderStatus()}
-      {!store.automatic && status.state !== 'ready' && (
+      {!automatic && status.state !== 'ready' && (
         <p className="px-3 text-xs text-landing-fg-faint">{t.installHint}</p>
       )}
     </section>

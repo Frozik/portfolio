@@ -7,7 +7,7 @@ import { planToScreen } from '../../../domain/view/plan-viewport';
 
 /**
  * The plan speaks the landing page's dark palette (`--color-landing-*` in
- * `styles/tailwind.css`). The values are duplicated as literals because the
+ * `styles/design-system.css`). The values are duplicated as literals because the
  * drawing modules render off-DOM with no access to the CSS cascade — keeping
  * them in this one object is what stops the two from drifting apart.
  */

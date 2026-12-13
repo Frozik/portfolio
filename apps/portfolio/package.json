@@ -97,6 +97,8 @@
     "@vitejs/plugin-react": "catalog:",
     "@webgpu/types": "catalog:",
     "fake-indexeddb": "catalog:",
+    "oxc-parser": "catalog:",
+    "oxc-resolver": "catalog:",
     "rollup-plugin-visualizer": "catalog:",
     "vite": "catalog:",
     "vite-plugin-pwa": "catalog:"

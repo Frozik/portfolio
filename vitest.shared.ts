@@ -11,5 +11,7 @@ export const sharedVitestConfig = defineProject({
     // suite in parallel on a two-core CI runner runs CPU-bound tests many times slower than locally.
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // Node 25+ defines its own `localStorage`, unusable without a backing file, and it shadows happy-dom's.
+    execArgv: ['--no-webstorage'],
   },
 });

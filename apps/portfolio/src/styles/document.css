@@ -1,0 +1,117 @@
+/* Document-wide rules every stylesheet of the app carries: colours, cursor, print, scrollbars. */
+
+@layer base {
+  /* Body-level landing defaults so unclassed headings / paragraphs inherit the
+     landing foreground color (previously they fell through to the browser's
+     black default). Demo routes override via their own containers / utility
+     classes, so setting this at the root is safe. */
+  /* The portfolio is dark; a part that offers a choice sets its own `data-theme`. */
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background: var(--color-landing-bg);
+    color: var(--color-landing-fg);
+  }
+
+  /* Tailwind v4's preflight resets button cursor to `auto`, which leaves
+     our custom-styled CTAs without a pointer affordance. Restore it
+     globally; disabled buttons fall back to `not-allowed`. */
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [type='button']:not(:disabled),
+  [type='submit']:not(:disabled),
+  [type='reset']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role='button'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Print mode: white paper, black ink. Each landing section opts in via
+     `print:hidden` for decorations and uses `print:` Tailwind variants to
+     compact spacing. Forcing palette tokens to ink-friendly values means
+     `<h4>`, `<a>` and faint metadata in `.exp-description` stay readable. */
+  @media print {
+    html,
+    body {
+      background: #fff !important;
+      color: #000 !important;
+    }
+    :root {
+      --color-landing-bg: #fff;
+      --color-landing-bg-elev: #fff;
+      --color-landing-bg-card: #fff;
+      --color-landing-fg: #000;
+      --color-landing-fg-dim: #1a1a1a;
+      --color-landing-fg-faint: #555;
+      --color-landing-accent: #000;
+      --color-landing-accent-dim: #555;
+      --color-landing-yellow: #555;
+      --color-landing-purple: #555;
+      --color-landing-border: #d0d0d0;
+      --color-landing-border-soft: #d0d0d0;
+    }
+    a {
+      color: #000 !important;
+      text-decoration: none !important;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-landing-accent) 40%, transparent);
+    color: #fff;
+  }
+
+  /* Custom scrollbar — thin & dark */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.3 0.01 250) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: oklch(0.3 0.01 250);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.4 0.01 250);
+  }
+}
+
+/* Global document chrome (formerly main.scss). */
+body {
+  background: #000;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}
+
+/* Disable the rubber-band bounce on mobile Safari (the only engine with -webkit-touch-callout). */
+@supports (-webkit-touch-callout: none) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}

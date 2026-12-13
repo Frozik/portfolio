@@ -1,3 +1,5 @@
+import './zod-jitless';
+
 import { z } from 'zod';
 
 import type { IAgentTool } from '@frozik/utils/webmcp/agentTool';

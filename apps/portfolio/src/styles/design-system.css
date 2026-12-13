@@ -1,10 +1,5 @@
-@import 'tailwindcss';
 @import '../../../../libs/components/src/tokens/theme.css';
 @import '../../../../libs/components/src/ui/ui.css';
-
-/* Scan shared library sources for utility classes */
-@source "../../../../libs/components/src";
-@source "../../../../libs/vault-react/src";
 
 /* Class-based dark mode toggle */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -43,6 +38,8 @@
   --animate-zzz-2: zzz-float 2.5s ease-in-out 0.4s infinite;
   --animate-zzz-3: zzz-float 2.5s ease-in-out 0.8s infinite;
   --animate-bulb-swing: bulb-swing 3s ease-in-out infinite;
+  --animate-hat-sway: hat-sway 4s ease-in-out infinite;
+  --animate-hat-snow: hat-snow 4s linear infinite;
   --animate-bulb-glow: bulb-glow 2s ease-in-out infinite;
   --animate-bulb-rays: bulb-rays 2s ease-in-out infinite;
   --animate-status-pulse: status-pulse 2s ease-in-out infinite;
@@ -84,6 +81,28 @@
     50% {
       opacity: 1;
       transform: translateY(-6px);
+    }
+  }
+  @keyframes hat-sway {
+    0%,
+    100% {
+      rotate: -10deg;
+    }
+    50% {
+      rotate: -5deg;
+    }
+  }
+  @keyframes hat-snow {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    15% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(0.08em, 0.75em);
     }
   }
   @keyframes bulb-swing {
@@ -273,32 +292,6 @@
   }
 }
 
-/*
-  The generations table repeats these two icons once per robot per generation —
-  more than a thousand of them on screen. Drawn as `lucide` components each is
-  an `<svg>` with half a dozen children, and mounting one generation's row then
-  costs tens of milliseconds; as a mask each is a single element. The artwork is
-  copied from lucide-react 1.47.0 (`bot` and `network`, ISC) and has to be
-  refreshed by hand if those icons change there.
-*/
-@layer utilities {
-  .icon-mask {
-    display: inline-block;
-    background-color: currentColor;
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
-  }
-
-  .icon-mask-bot {
-    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%208V4H8'/%3E%3Crect%20width='16'%20height='12'%20x='4'%20y='8'%20rx='2'/%3E%3Cpath%20d='M2%2014h2'/%3E%3Cpath%20d='M20%2014h2'/%3E%3Cpath%20d='M15%2013v2'/%3E%3Cpath%20d='M9%2013v2'/%3E%3C/svg%3E");
-  }
-
-  .icon-mask-network {
-    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='16'%20y='16'%20width='6'%20height='6'%20rx='1'/%3E%3Crect%20x='2'%20y='16'%20width='6'%20height='6'%20rx='1'/%3E%3Crect%20x='9'%20y='2'%20width='6'%20height='6'%20rx='1'/%3E%3Cpath%20d='M5%2016v-3a1%201%200%200%201%201-1h12a1%201%200%200%201%201%201v3'/%3E%3Cpath%20d='M12%2012V8'/%3E%3C/svg%3E");
-  }
-}
-
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -392,120 +385,4 @@
       12px 1px no-repeat,
     linear-gradient(0deg, var(--color-landing-accent) 0 12px, transparent 12px) bottom right / 1px
       12px no-repeat;
-}
-
-@layer base {
-  /* Body-level landing defaults so unclassed headings / paragraphs inherit the
-     landing foreground color (previously they fell through to the browser's
-     black default). Demo routes override via their own containers / utility
-     classes, so setting this at the root is safe. */
-  /* The portfolio is dark; a part that offers a choice sets its own `data-theme`. */
-  html {
-    color-scheme: dark;
-    scroll-behavior: smooth;
-  }
-
-  html,
-  body {
-    background: var(--color-landing-bg);
-    color: var(--color-landing-fg);
-  }
-
-  /* Tailwind v4's preflight resets button cursor to `auto`, which leaves
-     our custom-styled CTAs without a pointer affordance. Restore it
-     globally; disabled buttons fall back to `not-allowed`. */
-  button:not(:disabled),
-  [role='button']:not(:disabled),
-  [type='button']:not(:disabled),
-  [type='submit']:not(:disabled),
-  [type='reset']:not(:disabled) {
-    cursor: pointer;
-  }
-
-  button:disabled,
-  [role='button'][aria-disabled='true'] {
-    cursor: not-allowed;
-  }
-
-  /* Print mode: white paper, black ink. Each landing section opts in via
-     `print:hidden` for decorations and uses `print:` Tailwind variants to
-     compact spacing. Forcing palette tokens to ink-friendly values means
-     `<h4>`, `<a>` and faint metadata in `.exp-description` stay readable. */
-  @media print {
-    html,
-    body {
-      background: #fff !important;
-      color: #000 !important;
-    }
-    :root {
-      --color-landing-bg: #fff;
-      --color-landing-bg-elev: #fff;
-      --color-landing-bg-card: #fff;
-      --color-landing-fg: #000;
-      --color-landing-fg-dim: #1a1a1a;
-      --color-landing-fg-faint: #555;
-      --color-landing-accent: #000;
-      --color-landing-accent-dim: #555;
-      --color-landing-yellow: #555;
-      --color-landing-purple: #555;
-      --color-landing-border: #d0d0d0;
-      --color-landing-border-soft: #d0d0d0;
-    }
-    a {
-      color: #000 !important;
-      text-decoration: none !important;
-    }
-  }
-
-  body {
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  ::selection {
-    background: color-mix(in oklab, var(--color-landing-accent) 40%, transparent);
-    color: #fff;
-  }
-
-  /* Custom scrollbar — thin & dark */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: oklch(0.3 0.01 250) transparent;
-  }
-
-  *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  *::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background: oklch(0.3 0.01 250);
-    border-radius: 9999px;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.4 0.01 250);
-  }
-}
-
-/* Global document chrome (formerly main.scss). */
-body {
-  background: #000;
-}
-
-@media print {
-  body {
-    background: white;
-  }
-}
-
-/* Disable the rubber-band bounce on mobile Safari (the only engine with -webkit-touch-callout). */
-@supports (-webkit-touch-callout: none) {
-  html {
-    overscroll-behavior-y: none;
-  }
 }

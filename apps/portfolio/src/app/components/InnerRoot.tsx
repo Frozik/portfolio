@@ -1,3 +1,6 @@
+import '../zod-jitless';
+import '../../styles/app.css';
+
 import { memo } from 'react';
 
 import { TooltipProvider } from '../../shared/ui/Tooltip';

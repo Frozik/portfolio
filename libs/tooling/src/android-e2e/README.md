@@ -127,7 +127,7 @@ schedule, then… — repeats all of that just to get the app into a state.
   guard and the evidence.
 - In an app: `e2e-android.sh [--prebuilt] [--only <pattern>]` builds (with the channel switched
   on where there is one), installs, grants, starts the agent and runs `node --test` over
-  `e2e/*.e2e.mts`; the TypeScript runs straight in Node 24.
+  `e2e/*.e2e.mts`; the TypeScript runs straight in Node 26.
 - The APK build (`build-apk`) runs `expo prebuild --clean` only when what it makes `android/`
   from has changed: `../../scripts/android/prebuild.sh` keeps a key — the Expo fingerprint of the
   native modules, plugins and dependencies, plus the variables the app's config reads — in

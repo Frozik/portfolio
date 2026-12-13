@@ -1,3 +1,5 @@
+import '../../../../../styles/app.css';
+
 import { cn } from '@frozik/components/components/cn';
 import { DialogShell } from '@frozik/components/ui/DialogShell';
 import { Check } from 'lucide-react';

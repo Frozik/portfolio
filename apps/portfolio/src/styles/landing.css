@@ -1,0 +1,16 @@
+@import 'tailwindcss' source(none);
+@import './design-system.css';
+@import './document.css';
+
+/* The landing's render-blocking stylesheet: only the modules the entry imports statically, print
+   variants included. What loads lazily brings `app.css`. */
+@source '../features/welcome';
+@source not '../features/welcome/presentation/components/contacts/QRContactModal.tsx';
+@source not '../features/welcome/presentation/components/hero/sky-dial';
+@source not '../features/welcome/presentation/pdf';
+@source '../main.tsx';
+@source '../app/components/{Application,ApplicationRoutes,BackgroundCanvas,ErrorBoundary,LandingLayout,TopNav,TopNav*Context,WebMcpBadge}.tsx';
+@source '../app/bootstrap/updateBanner.ts';
+@source '../icons';
+@source '../shared/components/OverlayLoader.tsx';
+@source '../../../../libs/components/src/ui/Spinner.tsx';

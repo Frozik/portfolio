@@ -21,15 +21,15 @@
 # -----------------------------------------------------------------------------
 # Stage 1: builder
 # -----------------------------------------------------------------------------
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 
 ENV PNPM_HOME=/root/.local/share/pnpm \
     PATH=/root/.local/share/pnpm:$PATH \
     CI=true
 
+# Node 25 stopped shipping corepack, so pnpm comes from npm, pinned to the root packageManager.
 RUN apk add --no-cache git \
- && corepack enable \
- && corepack prepare pnpm@11.25.0 --activate
+ && npm install --global pnpm@11.25.0
 
 WORKDIR /workspace
 
@@ -67,7 +67,7 @@ RUN pnpm --filter @frozik/communication deploy --legacy --prod --ignore-scripts 
 # -----------------------------------------------------------------------------
 # Stage 2: runtime
 # -----------------------------------------------------------------------------
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 
 RUN addgroup -g 1001 -S communication \
  && adduser  -u 1001 -S -G communication -h /app -s /sbin/nologin communication

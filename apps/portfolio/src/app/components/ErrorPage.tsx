@@ -1,3 +1,5 @@
+import '../../styles/app.css';
+
 import { cn } from '@frozik/components/components/cn';
 import { Button } from '@frozik/components/ui/Button';
 import { Home } from 'lucide-react';

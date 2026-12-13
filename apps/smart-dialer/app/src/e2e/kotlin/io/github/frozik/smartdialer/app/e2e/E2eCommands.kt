@@ -25,6 +25,7 @@ import java.time.ZoneId
 private const val COMMAND_EXTRA = "command"
 private const val HOLD_MS_EXTRA = "ms"
 private const val NUMBER_EXTRA = "number"
+private const val MODE_EXTRA = "mode"
 private const val LEDGER_ROWS = 20L
 private const val LOG_ROWS = 10
 
@@ -93,7 +94,7 @@ class E2eCommands : BroadcastReceiver() {
           JSONObject().put("crashing", true)
         }
 
-        else -> filterCommand(context, graph, command, intent) ?: emergencyCommand(context, graph, command) ?: JSONObject().put("error", "unknown command $command")
+        else -> otherCommand(context, graph, command, intent)
       }.toString()
   }
 
@@ -112,6 +113,13 @@ class E2eCommands : BroadcastReceiver() {
   private fun callJson(call: CallView) =
     JSONObject().put("id", call.id).put("phase", call.phase::class.simpleName).put("numberShown", call.numberShown).put("conference", call.details.conference.name)
 }
+
+/** A command of one of the groups beyond the calls themselves, or an error naming an unknown one. */
+private fun otherCommand(context: android.content.Context, graph: io.github.frozik.smartdialer.app.AppGraph, command: String?, intent: android.content.Intent): JSONObject =
+  filterCommand(context, graph, command, intent)
+    ?: emergencyCommand(context, graph, command)
+    ?: deviceCommand(context, command, intent)
+    ?: JSONObject().put("error", "unknown command $command")
 
 /** The emergency calls' commands: the system dialer's call screen, the last emergency mark; null for another command. */
 private fun emergencyCommand(context: android.content.Context, graph: io.github.frozik.smartdialer.app.AppGraph, command: String?): JSONObject? = when (command) {
@@ -138,6 +146,24 @@ private fun emergencyCommand(context: android.content.Context, graph: io.github.
   }
 
   "emergency-mark" -> JSONObject().put("mark", graph.emergencyMarks.read()?.let { JSONObject().put("atWallMs", it.atWallMs).put("source", it.source.name) })
+
+  else -> null
+}
+
+/**
+ * The phone's own settings a test changes: the ringer mode as the volume panel sets it. The shell's
+ * `cmd audio set-ringer-mode` exists only from Android 15, and the dialer runs from Android 14.
+ */
+private fun deviceCommand(context: android.content.Context, command: String?, intent: android.content.Intent): JSONObject? = when (command) {
+  "ringer-mode" -> {
+    val audio = context.getSystemService(android.media.AudioManager::class.java)
+    audio.ringerMode =
+      when (intent.getStringExtra(MODE_EXTRA)) {
+        "VIBRATE" -> android.media.AudioManager.RINGER_MODE_VIBRATE
+        else -> android.media.AudioManager.RINGER_MODE_NORMAL
+      }
+    JSONObject().put("ringerMode", audio.ringerMode)
+  }
 
   else -> null
 }

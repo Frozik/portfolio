@@ -40,7 +40,7 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  target: 'node24',
+  target: 'node26',
   sourcemap: true,
   external: [...(await npmDependencies(new URL('./package.json', import.meta.url)))],
 });

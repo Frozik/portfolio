@@ -1,3 +1,5 @@
+import '../../../../../../styles/app.css';
+
 import { MS_PER_SECOND, SECONDS_PER_MINUTE } from '@frozik/utils/date/constants';
 import { isNil } from 'lodash-es';
 import { memo, useMemo } from 'react';

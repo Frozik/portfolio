@@ -68,11 +68,22 @@ for permission in READ_CALL_LOG READ_CONTACTS READ_PHONE_STATE; do
   adb shell pm grant "$probe" "android.permission.$permission"
 done
 
+# The flows are written for the stand the dialer is built on, a 411x914 dp phone (Medium Phone), and
+# run on that screen whatever the emulator: CI's default one is 320x640 dp, where a menu's lower
+# items and a card's actions sit below the fold.
+adb shell wm size 1080x2400
+adb shell wm density 420
+restore() {
+  adb shell wm size reset
+  adb shell wm density reset
+  adb shell cmd audio clear-hardening >/dev/null 2>&1 || true
+}
+trap restore EXIT
+
 # Android 17 silences sound an app plays from where it may not; throwing instead makes a test that
 # plays from the wrong place fail where it does it. Older images have no such switch.
 if grep -q set-hardening <<<"$(adb shell cmd audio 2>&1)"; then
   adb shell cmd audio set-hardening throw
-  trap 'adb shell cmd audio clear-hardening >/dev/null 2>&1 || true' EXIT
 fi
 
 # No call left over from an earlier run: Telecom keeps a call whose dialer was reinstalled under it.

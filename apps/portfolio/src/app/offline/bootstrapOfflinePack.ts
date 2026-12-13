@@ -10,7 +10,7 @@ import { OfflinePackStore } from './OfflinePackStore';
  */
 export function bootstrapOfflinePack(port: IOfflinePackPort): OfflinePackStore {
   const store = new OfflinePackStore(port, isRunningInstalled());
-  if (store.automatic) {
+  if (store.getSnapshot().automatic) {
     store.download();
   }
   onAppInstalled(store.markInstalled);

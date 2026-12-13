@@ -2,6 +2,7 @@ import { makeAutoObservable, observableRef } from 'mobx';
 
 import type {
   ConnectionState,
+  Http3Failure,
   TransportMode,
   TransportProtocol,
   WireFormat,
@@ -24,6 +25,15 @@ export class ConnectionModel {
       { autoBind: true }
     );
     this.unsubscribe = link.subscribe(this.applyState);
+  }
+
+  /** Why `auto` did not get HTTP/3, when it fell back — whether the WebSocket then opened or not. */
+  get http3Failure(): Http3Failure | undefined {
+    const { state } = this;
+    if (state.kind === 'failed' || (state.kind === 'open' && state.protocol === 'websocket')) {
+      return state.http3Failure;
+    }
+    return undefined;
   }
 
   get protocol(): TransportProtocol | undefined {

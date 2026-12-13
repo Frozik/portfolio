@@ -36,6 +36,10 @@ export const appTranslationsEn = {
     webMcpAvailable:
       'This page offers tools to AI agents via WebMCP; this browser does not expose WebMCP yet.',
   },
+  projectGroups: {
+    experiments: 'Experiments',
+    inFlight: 'Killing time on a flight',
+  },
   offline: {
     heading: 'offline',
     incomplete: 'Not available offline',

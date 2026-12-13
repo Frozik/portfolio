@@ -1,3 +1,5 @@
+import '../../styles/app.css';
+
 import { memo } from 'react';
 import { Outlet } from 'react-router-dom';
 

@@ -12,9 +12,26 @@ export const transportTranslationsEn = {
       open: (protocol: string) => `Open over ${protocol}`,
       failed: (reason: string) => `Failed: ${reason}`,
     },
-    protocols: { http3: 'HTTP/3 (WebTransport)', websocket: 'WebSocket (fallback)' },
+    protocols: { http3: 'HTTP/3 (WebTransport)', websocket: 'WebSocket' },
+    http3Failure: {
+      unsupported: 'HTTP/3 did not work: this browser has no WebTransport.',
+      refused: (message: string, afterMs: number) =>
+        `HTTP/3 did not work: the browser refused the handshake after ${afterMs} ms ("${message}"). It does not tell a page why.`,
+      timeout: (afterMs: number) =>
+        `HTTP/3 did not work: nothing came back over UDP within ${afterMs} ms.`,
+      noStream: (afterMs: number) =>
+        `HTTP/3 did not work: the session opened, but the server allowed no stream within ${afterMs} ms.`,
+      culpritsHeading: 'What usually stands in the way of HTTP/3 (it runs over UDP, port 443):',
+      culprits: [
+        'an ad blocker or antivirus that filters the browser’s traffic (AdGuard and the like): add this site to its exclusions or turn it off for the browser;',
+        'a VPN or a corporate filter (Cisco Secure Client and the like): try without it;',
+        'a firewall or a network that closes UDP (office, hotel, mobile carrier): try another network;',
+        'the server does not answer HTTP/3 right now.',
+      ],
+    },
     modes: { auto: 'Auto', http3: 'HTTP/3 only', websocket: 'WebSocket only' },
-    modeHint: 'Auto tries HTTP/3 first and falls back by itself; the others force one path.',
+    modeHint:
+      'Auto tries HTTP/3 first and, when it does not open, the WebSocket, and says why; the others force one path.',
     wireFormats: { binary: 'BIN', json: 'JSON' },
     wireFormatHint:
       'BIN is protobuf. JSON is for debugging: calls that move no bytes go as JSON, and on the WebSocket every message but raw file bytes is readable text in DevTools.',

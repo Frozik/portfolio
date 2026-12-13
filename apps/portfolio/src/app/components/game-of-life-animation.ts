@@ -17,7 +17,7 @@ const CELL_PADDING_PX = 1;
 const UPDATE_INTERVAL_MS = 450;
 const SEED_DENSITY = 0.28;
 const RESEED_DENSITY_THRESHOLD = 0.04;
-const ALIVE_ALPHA = 0.03;
+const ALIVE_ALPHA = 0.2;
 const NEIGHBOR_OFFSETS: readonly (readonly [number, number])[] = [
   [-1, -1],
   [0, -1],

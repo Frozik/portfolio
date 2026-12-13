@@ -52,6 +52,6 @@ describe('bootstrapOfflinePack', () => {
     const store = bootstrapOfflinePack(port);
     window.dispatchEvent(new Event('appinstalled'));
     expect(requests).toEqual(['status', 'warm']);
-    expect(store.automatic).toBe(true);
+    expect(store.getSnapshot().automatic).toBe(true);
   });
 });

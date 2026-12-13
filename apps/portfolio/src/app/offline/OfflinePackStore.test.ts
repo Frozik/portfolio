@@ -1,3 +1,5 @@
+import { isNil } from 'lodash-es';
+
 import type { TOfflinePackStatus } from '../../sw/offline-pack-protocol';
 import type { IOfflinePackPort } from './offlinePackPort';
 import { OfflinePackStore } from './OfflinePackStore';
@@ -35,13 +37,31 @@ describe('OfflinePackStore', () => {
   it('knows nothing until the worker answers, then mirrors every status it sends', () => {
     const { port, emit } = fakePort();
     const store = new OfflinePackStore(port, false);
-    expect(store.status).toBeNull();
+    expect(store.getSnapshot().status).toBeNull();
 
     emit({ state: 'downloading', cached: 3, total: 10 });
-    expect(store.status).toEqual({ state: 'downloading', cached: 3, total: 10 });
+    expect(store.getSnapshot().status).toEqual({ state: 'downloading', cached: 3, total: 10 });
 
     emit({ state: 'ready', total: 10 });
-    expect(store.status).toEqual({ state: 'ready', total: 10 });
+    expect(store.getSnapshot().status).toEqual({ state: 'ready', total: 10 });
+  });
+
+  it('tells its subscribers about every change, until they leave', () => {
+    const { port, emit } = fakePort();
+    const store = new OfflinePackStore(port, false);
+    const notified: TOfflinePackStatus[] = [];
+    const leave = store.subscribe(() => {
+      const { status } = store.getSnapshot();
+      if (!isNil(status)) {
+        notified.push(status);
+      }
+    });
+
+    emit({ state: 'downloading', cached: 1, total: 2 });
+    leave();
+    emit({ state: 'ready', total: 2 });
+
+    expect(notified).toEqual([{ state: 'downloading', cached: 1, total: 2 }]);
   });
 
   it('forwards a download request to the worker', () => {

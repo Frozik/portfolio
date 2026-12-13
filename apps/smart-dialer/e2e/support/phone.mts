@@ -152,8 +152,24 @@ export async function holdForName(ms: number): Promise<void> {
   assert.equal(resultData<{ readonly heldMs: number }>(output).heldMs, ms);
 }
 
-export async function setRingerMode(mode: 'NORMAL' | 'VIBRATE' | 'SILENT'): Promise<void> {
-  await adb('shell', 'cmd', 'audio', 'set-ringer-mode', mode);
+const RINGER_MODES = { NORMAL: 2, VIBRATE: 1 } as const;
+
+/** Switches the ringer as the volume panel does, through the dialer's command channel. */
+export async function setRingerMode(mode: keyof typeof RINGER_MODES): Promise<void> {
+  const output = await adb(
+    'shell',
+    'am',
+    'broadcast',
+    '-n',
+    `${DIALER}/.app.e2e.E2eCommands`,
+    '--es',
+    'command',
+    'ringer-mode',
+    '--es',
+    'mode',
+    mode
+  );
+  assert.equal(resultData<{ readonly ringerMode: number }>(output).ringerMode, RINGER_MODES[mode]);
 }
 
 export interface ICallNotice {

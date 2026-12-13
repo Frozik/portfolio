@@ -15,10 +15,26 @@ export const transportTranslationsRu: TranslationOf<typeof transportTranslations
       open: (protocol: string) => `Открыто через ${protocol}`,
       failed: (reason: string) => `Ошибка: ${reason}`,
     },
-    protocols: { http3: 'HTTP/3 (WebTransport)', websocket: 'WebSocket (запасной путь)' },
+    protocols: { http3: 'HTTP/3 (WebTransport)', websocket: 'WebSocket' },
+    http3Failure: {
+      unsupported: 'HTTP/3 не сработал: в этом браузере нет WebTransport.',
+      refused: (message: string, afterMs: number) =>
+        `HTTP/3 не сработал: браузер отказался от рукопожатия через ${afterMs} мс («${message}»). Почему — странице он не сообщает.`,
+      timeout: (afterMs: number) =>
+        `HTTP/3 не сработал: по UDP за ${afterMs} мс ничего не вернулось.`,
+      noStream: (afterMs: number) =>
+        `HTTP/3 не сработал: сессия открылась, но сервер не дал открыть поток за ${afterMs} мс.`,
+      culpritsHeading: 'Что обычно мешает HTTP/3 (он идёт по UDP, порт 443):',
+      culprits: [
+        'блокировщик рекламы или антивирус, фильтрующий трафик браузера (AdGuard и подобные): добавьте этот сайт в его исключения или выключите его для браузера;',
+        'VPN или корпоративный фильтр (Cisco Secure Client и подобные): попробуйте без него;',
+        'файрвол или сеть, где UDP закрыт (офис, гостиница, мобильный оператор): попробуйте другую сеть;',
+        'сервер сейчас не отвечает по HTTP/3.',
+      ],
+    },
     modes: { auto: 'Авто', http3: 'Только HTTP/3', websocket: 'Только WebSocket' },
     modeHint:
-      '«Авто» сначала пробует HTTP/3 и сам переходит на запасной путь; остальные режимы задают путь жёстко.',
+      '«Авто» сначала пробует HTTP/3, а если он не открылся — WebSocket, и пишет почему; остальные режимы задают путь жёстко.',
     wireFormats: { binary: 'BIN', json: 'JSON' },
     wireFormatHint:
       'BIN — protobuf. JSON — для отладки: вызовы без байтов идут в JSON, а в WebSocket каждое сообщение, кроме сырых байтов файла, — читаемый текст в DevTools.',

@@ -20,7 +20,7 @@ const MAX_ATTEMPTS = 60;
  *
  * Relies on `scroll-margin-top` on target sections so the sticky nav does
  * not cover their titles, and on the global `scroll-behavior: smooth` in
- * `tailwind.css` for animated scrolling.
+ * `styles/document.css` for animated scrolling.
  */
 export function useHashScroll(): void {
   const { hash } = useLocation();

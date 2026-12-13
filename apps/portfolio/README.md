@@ -77,7 +77,9 @@ representative):
   shared vendor code are separate `modulepreload`ed chunks that stay cached
   across deploys. Everything else — every demo, the auth/signaling stack
   (Google Identity, MobX session), the QR / menu / contact dialogs, the PDF
-  export — loads on navigation or on click.
+  export — loads on navigation or on click. MobX and zod stay off it too: the offline-pack
+  store that starts with the page is a plain external store (`useSyncExternalStore`), and zod's
+  `jitless` switch (`src/app/zod-jitless.ts`) is imported by the lazy roots that reach zod.
 - **Ambient canvases have a CPU budget.** `useAmbientCanvas` sizes canvases
   from `ResizeObserver` (no forced layout after React commits), caps the
   device-pixel ratio and frame rate per surface, pauses off-screen and
@@ -172,6 +174,19 @@ representative):
   back only Calls Filter's APK, which is published once its release is tagged *and* «Android CI»
   has passed on that commit. `audit-production` (`libs/tooling`) splits `pnpm audit --prod` the
   same way: an advisory fails the pipeline of the projects that reach the vulnerable package.
+- **The landing waits only for its own CSS.** `src/styles/landing.css` is the one
+  render-blocking stylesheet: Tailwind scans just the modules the entry imports statically, so it
+  holds the landing's utilities, its print variants and the document rules (`document.css`) —
+  about 9 KiB gzip. Everything loaded later (the inner layout of every demo, the landing's
+  dialogs and sky panel, the error pages) imports `src/styles/app.css`, which scans the whole app
+  and arrives with the first lazy chunk that needs it. It is a superset of the landing's sheet, so
+  loading it second never reorders two utilities. Both build on `design-system.css` (tokens,
+  variants, `@utility` rules). `src/styles/stylesheets.test.ts` walks the import graph from
+  `main.tsx`: a landing module the sheet does not scan, or a lazy interface without `app.css`,
+  fails the test.
 - **Budgets are enforced** by `pnpm lighthouse` (`apps/portfolio/lighthouserc.json`):
   Performance ≥ 95 on mobile, the other categories at 100, and transfer-size
-  caps for scripts, CSS and third-party code.
+  caps for scripts, CSS and third-party code. What the landing loads before it paints is also
+  pinned by name: `src/app/landing-modules.test.ts` lists the npm packages and shared folders its
+  static import graph may reach, so a new one fails the tests until it is made lazy or added on
+  purpose.

@@ -1,3 +1,5 @@
+import '../../styles/app.css';
+
 import { Drawer } from '@frozik/components/ui/Drawer';
 import { Home } from 'lucide-react';
 import { memo } from 'react';
@@ -7,7 +9,7 @@ import type { INavSectionTranslation } from '../translations';
 import { GameOfLifeBackground } from './GameOfLifeBackground';
 import { NavProjectButton } from './NavProjectButton';
 import { NavSectionButton } from './NavSectionButton';
-import type { INavProject } from './navTypes';
+import type { INavProjectGroup } from './navTypes';
 import { PROJECT_ICON_SIZE_PX } from './navTypes';
 import { OfflinePackSection } from './OfflinePackSection';
 
@@ -21,7 +23,7 @@ const MobileSectionMenuComponent = ({
   onClose,
   sections,
   showSections,
-  projects,
+  projectGroups,
   title,
   sectionsHeading,
   projectsHeading,
@@ -34,7 +36,7 @@ const MobileSectionMenuComponent = ({
   readonly onClose: () => void;
   readonly sections: readonly INavSectionTranslation[];
   readonly showSections: boolean;
-  readonly projects: readonly INavProject[];
+  readonly projectGroups: readonly INavProjectGroup[];
   readonly title: string;
   readonly sectionsHeading: string;
   readonly projectsHeading: string;
@@ -117,11 +119,27 @@ const MobileSectionMenuComponent = ({
           <h3 className="font-mono text-[10px] tracking-[0.1em] text-landing-fg-faint uppercase">
             {projectsHeading}
           </h3>
-          <ul className="flex flex-col gap-1">
-            {projects.map(project => (
-              <NavProjectButton key={project.id} project={project} onSelect={handleProjectClick} />
-            ))}
-          </ul>
+          {projectGroups.map(group => (
+            <div
+              key={group.id}
+              className="flex flex-col gap-1"
+              data-testid={`nav-project-group-${group.id}`}
+            >
+              <div className="flex items-center gap-3 px-3 pt-2">
+                <h4 className="shrink-0 font-mono text-xs text-landing-fg-dim">{group.title}</h4>
+                <span aria-hidden="true" className="h-px flex-1 bg-landing-accent" />
+              </div>
+              <ul className="flex flex-col gap-1">
+                {group.projects.map(project => (
+                  <NavProjectButton
+                    key={project.id}
+                    project={project}
+                    onSelect={handleProjectClick}
+                  />
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
 
         <OfflinePackSection store={offlinePack} />

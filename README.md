@@ -47,7 +47,7 @@ Every demo has its own README with the details; the landing page is the
 ## Getting started
 
 ```bash
-pnpm install    # pnpm 11, Node 24
+pnpm install    # pnpm 11, Node 26
 pnpm dev        # Vite dev server
 pnpm check-all  # lint, format, types, layer boundaries, dead code, conventions, tests
 ```

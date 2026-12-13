@@ -32,6 +32,10 @@ export const appTranslationsRu: TranslationOf<typeof appTranslationsEn> = {
     webMcpAvailable:
       'Эта страница предоставляет инструменты ИИ-агентам через WebMCP; этот браузер пока не поддерживает WebMCP.',
   },
+  projectGroups: {
+    experiments: 'Эксперименты',
+    inFlight: 'Убить время в полёте',
+  },
   offline: {
     heading: 'офлайн',
     incomplete: 'Без интернета не работает',

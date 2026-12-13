@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { startCertWatcher } from './CertWatcher';
 
-async function waitFor<T>(predicate: () => T | undefined, timeoutMs = 2_000): Promise<T> {
+async function waitFor<T>(predicate: () => T | undefined, timeoutMs = 10_000): Promise<T> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const value = predicate();

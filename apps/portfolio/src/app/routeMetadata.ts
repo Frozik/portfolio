@@ -24,6 +24,11 @@ import type { appT } from './translations';
 
 type TPageTitleKey = keyof typeof appT.pageTitles;
 
+export type TProjectGroup = keyof typeof appT.projectGroups;
+
+/** The order of the project subsections, in the navigation menu and on the landing. */
+export const PROJECT_GROUPS: readonly TProjectGroup[] = ['experiments', 'inFlight'];
+
 /**
  * Single source of truth for route-level metadata shared by the router
  * (`Application.tsx`), the navigation menu (`TopNav.tsx`), and the document
@@ -43,6 +48,8 @@ export interface IRouteMetadata {
   readonly icon?: LucideIcon;
   /** Whether the route appears as a project entry in the navigation menu. */
   readonly navVisible: boolean;
+  /** The project subsection the route is listed under. Absent for non-nav routes. */
+  readonly group?: TProjectGroup;
 }
 
 /**
@@ -52,24 +59,90 @@ export interface IRouteMetadata {
  */
 export const ROUTE_METADATA: readonly IRouteMetadata[] = [
   { segment: '', titleKey: 'cv', navVisible: false },
-  { segment: 'pendulum', titleKey: 'pendulum', icon: Brain, navVisible: true },
-  { segment: 'sun', titleKey: 'sun', icon: Sun, navVisible: true },
-  { segment: 'graphics', titleKey: 'graphics', icon: Shapes, navVisible: true },
-  { segment: 'timeseries', titleKey: 'timeseries', icon: LineChart, navVisible: true },
-  { segment: 'binance', titleKey: 'binance', icon: CandlestickChart, navVisible: true },
-  { segment: 'sudoku', titleKey: 'sudoku', icon: Grid3x3, navVisible: true },
-  { segment: 'tanks', titleKey: 'tanks', icon: Gamepad2, navVisible: true },
-  { segment: 'stereometry', titleKey: 'stereometry', icon: Box, navVisible: true },
-  { segment: 'space-golf', titleKey: 'spaceGolf', icon: Orbit, navVisible: true },
-  { segment: 'space-shooter', titleKey: 'spaceShooter', icon: Rocket, navVisible: true },
-  { segment: 'site-planner', titleKey: 'sitePlanner', icon: LandPlot, navVisible: true },
-  { segment: 'osm-map', titleKey: 'osmMap', icon: Map, navVisible: true },
-  { segment: 'retro', titleKey: 'retro', icon: StickyNote, navVisible: true },
-  { segment: 'conf', titleKey: 'conf', icon: Video, navVisible: true },
-  { segment: 'controls', titleKey: 'controls', icon: SlidersHorizontal, navVisible: true },
-  { segment: 'table', titleKey: 'table', icon: Rows3, navVisible: true },
-  { segment: 'bug-reporter', titleKey: 'bugReporter', icon: Bug, navVisible: true },
-  { segment: 'vault', titleKey: 'vault', icon: KeyRound, navVisible: true },
-  { segment: 'transport', titleKey: 'transport', icon: Network, navVisible: true },
+  {
+    segment: 'pendulum',
+    titleKey: 'pendulum',
+    icon: Brain,
+    navVisible: true,
+    group: 'experiments',
+  },
+  { segment: 'sun', titleKey: 'sun', icon: Sun, navVisible: true, group: 'experiments' },
+  {
+    segment: 'graphics',
+    titleKey: 'graphics',
+    icon: Shapes,
+    navVisible: true,
+    group: 'experiments',
+  },
+  {
+    segment: 'timeseries',
+    titleKey: 'timeseries',
+    icon: LineChart,
+    navVisible: true,
+    group: 'experiments',
+  },
+  {
+    segment: 'binance',
+    titleKey: 'binance',
+    icon: CandlestickChart,
+    navVisible: true,
+    group: 'experiments',
+  },
+  { segment: 'sudoku', titleKey: 'sudoku', icon: Grid3x3, navVisible: true, group: 'inFlight' },
+  { segment: 'tanks', titleKey: 'tanks', icon: Gamepad2, navVisible: true, group: 'inFlight' },
+  {
+    segment: 'stereometry',
+    titleKey: 'stereometry',
+    icon: Box,
+    navVisible: true,
+    group: 'inFlight',
+  },
+  {
+    segment: 'space-golf',
+    titleKey: 'spaceGolf',
+    icon: Orbit,
+    navVisible: true,
+    group: 'inFlight',
+  },
+  {
+    segment: 'space-shooter',
+    titleKey: 'spaceShooter',
+    icon: Rocket,
+    navVisible: true,
+    group: 'inFlight',
+  },
+  {
+    segment: 'site-planner',
+    titleKey: 'sitePlanner',
+    icon: LandPlot,
+    navVisible: true,
+    group: 'experiments',
+  },
+  { segment: 'osm-map', titleKey: 'osmMap', icon: Map, navVisible: true, group: 'experiments' },
+  { segment: 'retro', titleKey: 'retro', icon: StickyNote, navVisible: true, group: 'experiments' },
+  { segment: 'conf', titleKey: 'conf', icon: Video, navVisible: true, group: 'experiments' },
+  {
+    segment: 'controls',
+    titleKey: 'controls',
+    icon: SlidersHorizontal,
+    navVisible: true,
+    group: 'experiments',
+  },
+  { segment: 'table', titleKey: 'table', icon: Rows3, navVisible: true, group: 'experiments' },
+  {
+    segment: 'bug-reporter',
+    titleKey: 'bugReporter',
+    icon: Bug,
+    navVisible: true,
+    group: 'experiments',
+  },
+  { segment: 'vault', titleKey: 'vault', icon: KeyRound, navVisible: true, group: 'experiments' },
+  {
+    segment: 'transport',
+    titleKey: 'transport',
+    icon: Network,
+    navVisible: true,
+    group: 'experiments',
+  },
   { segment: 'webmcp', titleKey: 'webmcp', navVisible: false },
 ];

@@ -145,7 +145,7 @@ of its own. The steps below assume a domain such as `vault.example.com`.
 - A static host that serves HTTPS and lets you set response headers: Cloudflare Pages, Netlify,
   or your own nginx or Caddy. HTTPS is not optional — WebCrypto, the service worker, passkeys and
   the clipboard work only in a secure context.
-- Node 24 and pnpm 11 to build.
+- Node 26 and pnpm 11 to build.
 
 ### Build
 

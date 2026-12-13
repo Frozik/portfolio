@@ -74,22 +74,67 @@ describe('session connector', () => {
     expect(states.at(-1)).toEqual({ kind: 'open', protocol: 'http3' });
   });
 
-  it('falls back to the WebSocket when HTTP/3 fails or does not answer in time', async () => {
-    for (const outcome of ['fails', 'hangs'] as const) {
-      const { instance, states } = connector(
-        () => fakeSession('h3', outcome),
-        () => fakeSession('ws', 'opens')
-      );
+  it('falls back to the WebSocket and says the browser refused HTTP/3, with its message', async () => {
+    const { instance, states } = connector(
+      () => fakeSession('h3', 'fails'),
+      () => fakeSession('ws', 'opens')
+    );
 
-      expect(await labelOf(instance.session())).toBe('ws');
-      expect(states.at(-1)).toEqual({ kind: 'open', protocol: 'websocket' });
-    }
+    expect(await labelOf(instance.session())).toBe('ws');
+    expect(states.at(-1)).toEqual({
+      kind: 'open',
+      protocol: 'websocket',
+      http3Failure: { kind: 'refused', message: 'h3 unreachable', afterMs: 0 },
+    });
   });
 
-  it('falls back when an HTTP/3 session opens but cannot open a stream', async () => {
+  it('falls back and says HTTP/3 did not answer in time', async () => {
+    const { instance, states } = connector(
+      () => fakeSession('h3', 'hangs'),
+      () => fakeSession('ws', 'opens')
+    );
+
+    expect(await labelOf(instance.session())).toBe('ws');
+    expect(states.at(-1)).toEqual({
+      kind: 'open',
+      protocol: 'websocket',
+      http3Failure: { kind: 'timeout', afterMs: CONNECT_TIMEOUT_MS },
+    });
+  });
+
+  it('falls back and says so when an HTTP/3 session opens but cannot open a stream', async () => {
     const { instance, states } = connector(
       () => fakeSession('h3', 'no-streams'),
       () => fakeSession('ws', 'opens')
+    );
+
+    expect(await labelOf(instance.session())).toBe('ws');
+    expect(states.at(-1)).toEqual({
+      kind: 'open',
+      protocol: 'websocket',
+      http3Failure: { kind: 'no-stream', afterMs: CONNECT_TIMEOUT_MS },
+    });
+  });
+
+  it('keeps the HTTP/3 reason when the WebSocket fails after it', async () => {
+    const { instance, states } = connector(
+      () => fakeSession('h3', 'fails'),
+      () => fakeSession('ws', 'fails')
+    );
+
+    await expect(instance.session()).rejects.toThrow(/ws unreachable/);
+    expect(states.at(-1)).toEqual({
+      kind: 'failed',
+      reason: 'ws unreachable',
+      http3Failure: { kind: 'refused', message: 'h3 unreachable', afterMs: 0 },
+    });
+  });
+
+  it('names no HTTP/3 failure when the WebSocket was chosen', async () => {
+    const { instance, states } = connector(
+      () => fakeSession('h3', 'opens'),
+      () => fakeSession('ws', 'opens'),
+      'websocket'
     );
 
     expect(await labelOf(instance.session())).toBe('ws');
@@ -107,16 +152,21 @@ describe('session connector', () => {
     expect(states.at(-1)).toEqual(expect.objectContaining({ kind: 'failed' }));
   });
 
-  it('goes straight to the WebSocket where the browser has no WebTransport', async () => {
-    const { instance } = connector(undefined, () => fakeSession('ws', 'opens'));
+  it('goes straight to the WebSocket where the browser has no WebTransport, and says so', async () => {
+    const { instance, states } = connector(undefined, () => fakeSession('ws', 'opens'));
 
     expect(await labelOf(instance.session())).toBe('ws');
+    expect(states.at(-1)).toEqual({
+      kind: 'open',
+      protocol: 'websocket',
+      http3Failure: { kind: 'unsupported' },
+    });
   });
 
   it('skips HTTP/3 on reconnects for a while after it failed, then tries it again', async () => {
     let http3Attempts = 0;
     const sessions: FakeSession[] = [];
-    const { instance, clock } = connector(
+    const { instance, clock, states } = connector(
       () => {
         http3Attempts += 1;
         return fakeSession('h3', 'fails');
@@ -133,6 +183,11 @@ describe('session connector', () => {
     await sessions[0]?.closed;
     await instance.session();
     expect(http3Attempts).toBe(1);
+    expect(states.at(-1)).toEqual({
+      kind: 'open',
+      protocol: 'websocket',
+      http3Failure: { kind: 'refused', message: 'h3 unreachable', afterMs: 0 },
+    });
 
     clock.now = RETRY_AFTER_MS;
     sessions[1]?.drop();

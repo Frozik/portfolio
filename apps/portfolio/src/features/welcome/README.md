@@ -7,6 +7,22 @@ Live: [https://frozik.github.io/portfolio](https://frozik.github.io/portfolio) Â
 Resume page with work experience, skills, education, and contacts.
 Available in PDF format for download.
 
+## The festive hat
+
+From 10 December to 10 January of the visitor's own calendar the "S" of the headline wears a
+Santa hat that sways a little, with snow falling around it (`domain/festive-season.ts`,
+`presentation/components/hero/SantaHat.tsx`). The prerendered page cannot know the date, so the
+hat appears after hydration, absolutely positioned so nothing moves. It is hidden from assistive
+technology and from print, and visitors who ask for reduced motion get the hat without the snow.
+
+## Selected projects
+
+One card per demo, in two subsections: "Experiments" and "Killing time on a flight" (the games:
+sudoku, stereometry, tanks, space golf, space shooter). The navigation menu lists the projects
+under the same two headings. A demo's subsection is part of its route's metadata
+(`src/app/routeMetadata.ts`, `group`; `PROJECT_GROUPS` orders them, the titles are the app's
+translations), so the menu and the landing read one source; the cards are numbered through both.
+
 ## The sky over my clock
 
 The hero bar shows the author's own time: "my time 01:45 Â· UTC+3". Hover it, or tap it on a phone, and a round watch opens. It has no words on it; everything it says is in its accessible label.
