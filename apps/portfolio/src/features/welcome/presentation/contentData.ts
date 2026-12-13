@@ -50,6 +50,7 @@ export const PROJECT_ROUTES: readonly IProjectRoute[] = [
   { id: 'stereometry', route: '/stereometry', fx: 'rotate' },
   { id: 'tanks', route: '/tanks', fx: 'tanks' },
   { id: 'space-golf', route: '/space-golf', fx: 'gravity' },
+  { id: 'space-shooter', route: '/space-shooter', fx: 'shooter' },
   { id: 'site-planner', route: '/site-planner', fx: 'contours' },
   { id: 'osm-map', route: '/osm-map', fx: 'tiles' },
   { id: 'retro', route: '/retro', fx: 'peers' },

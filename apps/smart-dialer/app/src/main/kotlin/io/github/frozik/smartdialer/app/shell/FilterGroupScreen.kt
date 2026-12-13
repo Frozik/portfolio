@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.frozik.smartdialer.app.R
+import io.github.frozik.smartdialer.feature.calllog.domain.CallLogEntry
 import io.github.frozik.smartdialer.feature.screening.application.BookGroup
 import io.github.frozik.smartdialer.feature.screening.application.GroupDoes
 import io.github.frozik.smartdialer.feature.screening.application.MemberView
@@ -73,29 +75,19 @@ fun FilterGroupScreen(screens: FilterScreens, groupId: String, onBack: () -> Uni
     item { Text(shown.title(), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) }
     item { Does(shown.does) { does -> change { screens.book.setDoes(groupId, does) } } }
     if (!shown.conditional || shown.schedule != null) item { ScheduleRow(shown.schedule) { schedule -> change { screens.book.setSchedule(groupId, schedule) } } }
-    item { Heading(R.string.filter_group_calls) }
-    calls?.let { found ->
-      if (found.isEmpty()) item { Note(stringResource(R.string.filter_group_no_calls)) }
-      items(if (allCalls) found else found.take(CALLS_FIRST), key = { it.id }) { GroupCallRow(it) }
-      if (!allCalls && found.size > CALLS_FIRST) {
-        item {
-          TextButton(onClick = { allCalls = true }, modifier = Modifier.padding(horizontal = 12.dp).testTag("filter.group.all-calls")) {
-            Text(stringResource(R.string.filter_group_all_calls, found.size))
-          }
-        }
-      }
-    }
+    groupCalls(calls, allCalls) { allCalls = true }
     if (shown.custom) {
-      item { Heading(R.string.filter_group_members) }
-      if (shown.members.isEmpty()) item { Note(stringResource(R.string.filter_group_empty)) }
-      items(shown.members, key = { it.id }) { member -> MemberRow(member) { change { screens.book.removeMember(groupId, member.id) } } }
-      item { ReplyRow(shown.replyText) { text -> change { screens.book.setReply(groupId, text) } } }
-      item {
-        GroupActions(onAdd = { adding = it }, onRename = { renaming = true }, onDelete = {
-          change { screens.book.delete(groupId) }
-          onBack()
-        })
-      }
+      customGroup(
+        shown,
+        onRemove = { member -> change { screens.book.removeMember(groupId, member.id) } },
+        onReply = { text -> change { screens.book.setReply(groupId, text) } },
+        actions = {
+          GroupActions(onAdd = { adding = it }, onRename = { renaming = true }, onDelete = {
+            change { screens.book.delete(groupId) }
+            onBack()
+          })
+        },
+      )
     }
   }
   adding?.let { kind ->
@@ -117,6 +109,30 @@ fun FilterGroupScreen(screens: FilterScreens, groupId: String, onBack: () -> Uni
       change { screens.book.rename(groupId, name) }
     }, onDismiss = { renaming = false })
   }
+}
+
+/** The group's calls, newest first: the first [CALLS_FIRST] until «all calls» is asked for. */
+private fun LazyListScope.groupCalls(calls: List<CallLogEntry>?, allCalls: Boolean, onAllCalls: () -> Unit) {
+  item { Heading(R.string.filter_group_calls) }
+  val found = calls ?: return
+  if (found.isEmpty()) item { Note(stringResource(R.string.filter_group_no_calls)) }
+  items(if (allCalls) found else found.take(CALLS_FIRST), key = { it.id }) { GroupCallRow(it) }
+  if (!allCalls && found.size > CALLS_FIRST) {
+    item {
+      TextButton(onClick = onAllCalls, modifier = Modifier.padding(horizontal = 12.dp).testTag("filter.group.all-calls")) {
+        Text(stringResource(R.string.filter_group_all_calls, found.size))
+      }
+    }
+  }
+}
+
+/** What only a custom group has: its members, its SMS reply and the actions on it. */
+private fun LazyListScope.customGroup(group: BookGroup, onRemove: (MemberView) -> Unit, onReply: (String) -> Unit, actions: @Composable () -> Unit) {
+  item { Heading(R.string.filter_group_members) }
+  if (group.members.isEmpty()) item { Note(stringResource(R.string.filter_group_empty)) }
+  items(group.members, key = { it.id }) { member -> MemberRow(member) { onRemove(member) } }
+  item { ReplyRow(group.replyText, onReply) }
+  item { actions() }
 }
 
 @Composable

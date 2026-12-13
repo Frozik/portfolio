@@ -12,6 +12,7 @@ export type TProjectFxKind =
   | 'tanks'
   | 'contours'
   | 'gravity'
+  | 'shooter'
   | 'tiles'
   | 'rows'
   | 'shutter'

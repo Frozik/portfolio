@@ -14,6 +14,7 @@ import { drawPeers } from './effects/draw-peers';
 import { drawRotate } from './effects/draw-rotate';
 import { drawRows } from './effects/draw-rows';
 import { createShapesState, drawShapes } from './effects/draw-shapes';
+import { drawShooter } from './effects/draw-shooter';
 import { drawShutter } from './effects/draw-shutter';
 import { drawStreams } from './effects/draw-streams';
 import { drawTanks } from './effects/draw-tanks';
@@ -51,6 +52,7 @@ const FX_EFFECTS: Record<TProjectFxKind, TFxEffectFactory> = {
   tanks: createStatelessFxEffect(drawTanks),
   contours: createStatelessFxEffect(drawContours),
   gravity: createStatelessFxEffect(drawGravity),
+  shooter: createStatelessFxEffect(drawShooter),
   tiles: createStatelessFxEffect(drawTiles),
   rows: createStatelessFxEffect(drawRows),
   shutter: createStatelessFxEffect(drawShutter),

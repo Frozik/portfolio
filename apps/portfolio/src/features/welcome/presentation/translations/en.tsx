@@ -206,6 +206,13 @@ export const welcomeTranslationsEn = {
           'Golf where gravity follows the ball: whichever wall it touches becomes the floor. The course never ends — there is always another cup.',
         status: 'endless levels',
       },
+      'space-shooter': {
+        meta: 'Games · WebGPU arcade',
+        title: 'Space Shooter',
+        description:
+          'A vertical shooter across ten sectors: enemies drop weapons, bosses split into parts, and between sorties a hangar sells ships, guns and upgrades for the coins you picked up.',
+        status: '10 sectors',
+      },
       'site-planner': {
         meta: 'CAD · 2D plan + 3D terrain',
         title: 'Site Planner',
