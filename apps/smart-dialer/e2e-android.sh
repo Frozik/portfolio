@@ -52,7 +52,18 @@ fi
 # The dialer with its command channel, holding the dialer role as the user gives it.
 adb uninstall "$dialer" >/dev/null 2>&1 || true
 adb install -r "$dialer_apk"
-adb shell cmd role add-role-holder android.app.role.DIALER "$dialer"
+# A freshly booted emulator's role controller can time out on the first request: asked again
+# until the dialer holds the role.
+for attempt in 1 2 3 4 5; do
+  adb shell cmd role add-role-holder android.app.role.DIALER "$dialer" || true
+  if grep -qx "$dialer" <<<"$(adb shell cmd role get-role-holders android.app.role.DIALER)"; then
+    break
+  fi
+  if [[ $attempt -eq 5 ]]; then
+    echo "The dialer did not get the dialer role." >&2
+    exit 1
+  fi
+done
 # As the user allows on the first start: no battery limits, so the first start asks nothing more.
 adb shell dumpsys deviceidle whitelist "+$dialer" >/dev/null
 
