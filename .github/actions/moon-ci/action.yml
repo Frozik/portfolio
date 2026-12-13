@@ -10,6 +10,13 @@ inputs:
   cache-scope:
     description: Keeps each job's moon cache apart, so parallel jobs never overwrite one another.
     required: true
+  downstream:
+    description: >
+      Whether the slice also runs the tasks that depend on its own (`deep`) or not (`none`). A
+      slice another slice's tasks depend on passes `none`: vault-web's e2e follows portfolio:build,
+      and it runs in vault-web's job, where its WebKit is.
+    required: false
+    default: deep
   report-token:
     description: Posts the moon run report on a pull request; empty on a push.
     required: false
@@ -34,6 +41,7 @@ runs:
       shell: bash
       env:
         QUERY: ${{ inputs.query }}
+        DOWNSTREAM: ${{ inputs.downstream }}
       run: |
         mapfile -t targets < <(moon query tasks "$QUERY" | jq -r '
           .tasks | to_entries[] | .key as $project | .value | to_entries[]
@@ -44,7 +52,7 @@ runs:
           echo "::error::The query '$QUERY' selects no task"
           exit 1
         fi
-        moon ci --color "${targets[@]}"
+        moon ci --color --downstream "$DOWNSTREAM" "${targets[@]}"
     - uses: moonrepo/run-report-action@v1
       if: inputs.report-token != '' && (success() || failure())
       with:

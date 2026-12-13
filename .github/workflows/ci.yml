@@ -32,6 +32,7 @@ jobs:
         with:
           query: 'project=portfolio && task!=[build,e2e,install-browsers]'
           cache-scope: portfolio-checks
+          downstream: none
           report-token: ${{ github.event_name == 'pull_request' && secrets.GITHUB_TOKEN || '' }}
 
   portfolio-e2e:
@@ -66,6 +67,7 @@ jobs:
         with:
           query: 'project=portfolio && task=[build,e2e]'
           cache-scope: portfolio-e2e
+          downstream: none
           report-token: ${{ github.event_name == 'pull_request' && secrets.GITHUB_TOKEN || '' }}
       # Playwright keeps a trace for every failed test; without this it dies with the runner.
       - name: Keep the e2e traces of a failed run
