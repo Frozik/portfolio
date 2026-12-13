@@ -188,8 +188,9 @@ representative):
   `main.tsx`: a landing module the sheet does not scan, or a lazy interface without `app.css`,
   fails the test.
 - **Budgets are enforced** by `pnpm lighthouse` (`apps/portfolio/lighthouserc.json`):
-  Performance ≥ 95 on mobile, the other categories at 100, and transfer-size
-  caps for scripts, CSS and third-party code. What the landing loads before it paints is also
+  Performance ≥ 95 on mobile (the best of five runs: one build scores 0.74–0.93 across runs on a
+  shared runner), the other categories at 100, and transfer-size caps for scripts, CSS and
+  third-party code. What the landing loads before it paints is also
   pinned by name: `src/app/landing-modules.test.ts` lists the npm packages and shared folders its
   static import graph may reach, so a new one fails the tests until it is made lazy or added on
   purpose.
