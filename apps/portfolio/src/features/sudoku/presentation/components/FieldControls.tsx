@@ -15,12 +15,17 @@ const FONT_SCALE = 0.8;
 const NOTE_ICON_SCALE = 0.8;
 const THIRD_DIVISOR = 3;
 
-const CONTROL_ITEM_BASE_CLASS =
-  'relative flex items-center justify-center bg-neutral-500 text-black hover:shadow-[1px_1px_1px_#f5f5f5,-1px_-1px_1px_#f5f5f5]';
-const CONTROL_ITEM_SELECTED_CLASS = 'bg-neutral-300';
+const CONTROL_ITEM_BASE_CLASS = cn(
+  'relative flex items-center justify-center rounded-[2px] border border-landing-border',
+  'bg-landing-bg-card text-landing-fg-dim transition-colors',
+  'hover:border-landing-accent/40 hover:text-landing-fg',
+  'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-landing-accent'
+);
+const CONTROL_ITEM_SELECTED_CLASS =
+  'border-landing-accent bg-landing-accent text-on-accent hover:border-landing-accent hover:text-on-accent';
 /** `::after` shows how many groups already hold the number; `data-used` feeds it. */
 const USAGE_BADGE_CLASS =
-  'after:absolute after:right-0.5 after:top-0.5 after:text-[40%] after:content-[attr(data-used)] after:[text-shadow:0_0_5px_#fff,0_0_10px_#fff]';
+  'after:absolute after:right-1 after:top-0.5 after:font-mono after:text-[32%] after:opacity-70 after:content-[attr(data-used)]';
 
 export const FieldControls = observer(
   ({
@@ -66,7 +71,7 @@ export const FieldControls = observer(
     const penSelected = tool.mode === 'pen';
 
     return (
-      <div className="mt-2.5 inline-grid select-none gap-1 overflow-hidden bg-neutral-900 p-1">
+      <div className="mt-2.5 inline-grid select-none gap-1 p-1">
         {range(field.size).map(groupIndex => (
           <div
             key={groupIndex}

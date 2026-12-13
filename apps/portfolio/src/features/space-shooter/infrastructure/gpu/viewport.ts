@@ -1,3 +1,5 @@
+import type { WindowPoint } from '../../application/sortie';
+
 /**
  * Where the level's window lands on the canvas, in device pixels. The window keeps its proportion
  * and is centred; on a canvas taller than the window the world goes on above and below it instead
@@ -29,6 +31,17 @@ export function fitViewport(
     top: (viewHeight - worldHeight) / 2,
     worldHeight,
   };
+}
+
+/** The window point under a canvas point, both in device pixels. */
+export function windowPointOf(
+  viewport: Viewport,
+  viewWidth: number,
+  x: number,
+  y: number
+): WindowPoint {
+  const scale = viewport.width / viewWidth;
+  return { x: (x - viewport.x) / scale, y: viewport.top + (y - viewport.y) / scale };
 }
 
 export function applyViewport(pass: GPURenderPassEncoder, viewport: Viewport): void {

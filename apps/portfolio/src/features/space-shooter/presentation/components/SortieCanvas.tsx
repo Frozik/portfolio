@@ -41,7 +41,10 @@ export const SortieCanvas = ({
       if (snapshot.openMenu) {
         store.openQuickMenu(snapshot.openMenu);
       }
-      sortie.advance(time, snapshot, view.unitsPerPixel);
+      const aim = isNil(snapshot.touch)
+        ? undefined
+        : view.windowPointAt(snapshot.touch.x, snapshot.touch.y);
+      sortie.advance(time, snapshot, aim);
       view.draw(sortie.world, sortie.drainEvents(), store.paused ? 0 : dt, time);
       frameId = requestAnimationFrame(frame);
     };

@@ -2,11 +2,15 @@ import type { SpecialKind } from '../hangar/loadout';
 import type { CheatCode } from '../sim/cheat-code';
 import type { WeaponChoice } from '../sim/world';
 
+export interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
 /** What the player did since the last frame, in screen terms. */
 export interface ControlSnapshot {
-  /** Relative pointer travel (mouse or finger), CSS pixels. */
-  readonly pointerDx: number;
-  readonly pointerDy: number;
+  /** Where the steering finger is, CSS pixels from the surface's top-left corner; none when lifted. */
+  readonly touch: ScreenPoint | undefined;
   /** Held movement keys, each axis −1…1. */
   readonly directionX: number;
   readonly directionY: number;

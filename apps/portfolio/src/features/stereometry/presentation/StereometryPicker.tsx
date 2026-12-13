@@ -1,10 +1,10 @@
 import { observer } from 'mobx-react-lite';
 
+import { PAPER_GRID_BACKGROUND_STYLE } from '@frozik/utils/webgpu/paperGrid';
 import { useStereometryStore } from '../application/useStereometryStore';
 import { groupPuzzlesByBlock } from '../domain/puzzle-block';
 import { PUZZLES } from '../domain/puzzles/registry';
 import { PuzzleBlockSection } from './components/PuzzleBlockSection';
-import { GRID_BACKGROUND_STYLE } from './grid-background';
 import { stereometryT } from './translations';
 
 const PUZZLE_GROUPS = groupPuzzlesByBlock(PUZZLES);
@@ -15,7 +15,7 @@ export const StereometryPicker = observer(() => {
   const solvedCount = PUZZLES.filter(puzzle => store.isSolved(puzzle.id)).length;
 
   return (
-    <div className="min-h-full" style={GRID_BACKGROUND_STYLE}>
+    <div className="min-h-full" style={PAPER_GRID_BACKGROUND_STYLE}>
       <div className="mx-auto flex max-w-[var(--container-narrow)] flex-col gap-10 px-5 py-10 md:px-10 md:py-14">
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">

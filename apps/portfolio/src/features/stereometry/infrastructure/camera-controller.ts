@@ -1,4 +1,6 @@
 import { createPointerGestureTracker } from '@frozik/utils/webgpu/pointerGestureTracker';
+import { fitCameraDistance } from '../domain/camera-fit';
+import { viewportAspect } from '../domain/camera-projection';
 import {
   INERTIA_DAMPING,
   INERTIA_MIN_VELOCITY,
@@ -38,21 +40,27 @@ export interface OrbitalCameraController {
  * Pan mode translates the lookAt target along the camera's screen-plane axes.
  * Shift+drag always pans regardless of current mode.
  * Scroll/pinch always zooms.
+ * Until the player zooms, the distance follows the canvas size so the whole
+ * drawing stays on screen, on a portrait phone as much as on a wide monitor.
  *
  * Uses Pointer Events for unified mouse/touch/pen handling.
  */
 export function createOrbitalCameraController(
   canvas: HTMLCanvasElement,
   puzzleCamera: PuzzleCamera | undefined,
+  framingPoints: readonly Vec3Array[],
   getInteractionMode: () => CameraInteractionMode
 ): OrbitalCameraController {
   const settings = resolveCameraSettings(puzzleCamera);
-  const { minDistance, maxDistance, elevation } = settings;
+  const { minDistance, elevation, projection } = settings;
   const rotationCenter = settings.center;
+  const zoomOutRatio = settings.maxDistance / settings.initialDistance;
 
   let azimuth = settings.azimuth;
+  let maxDistance = settings.maxDistance;
   let distance = settings.initialDistance;
   let targetDistance = settings.initialDistance;
+  let hasPlayerZoomed = false;
 
   const target: [number, number, number] = [
     rotationCenter[0],
@@ -123,11 +131,40 @@ export function createOrbitalCameraController(
     }
   }
 
+  function fitToViewport(width: number, height: number): void {
+    if (hasPlayerZoomed || width === 0 || height === 0) {
+      return;
+    }
+    const fittedDistance = Math.max(
+      settings.initialDistance,
+      fitCameraDistance({
+        points: framingPoints,
+        target,
+        azimuth,
+        elevation,
+        projection,
+        aspect: viewportAspect(width, height),
+      })
+    );
+    maxDistance = Math.max(settings.maxDistance, fittedDistance * zoomOutRatio);
+    distance = fittedDistance;
+    targetDistance = fittedDistance;
+  }
+
+  const resizeObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      fitToViewport(entry.contentRect.width, entry.contentRect.height);
+    }
+  });
+  resizeObserver.observe(canvas);
+
   function handlePinch(scale: number): void {
+    hasPlayerZoomed = true;
     targetDistance = clampDistance(targetDistance * scale);
   }
 
   function handleWheel(deltaY: number): void {
+    hasPlayerZoomed = true;
     targetDistance = clampDistance(targetDistance * (1 + deltaY * WHEEL_ZOOM_SENSITIVITY));
   }
 
@@ -213,6 +250,7 @@ export function createOrbitalCameraController(
     },
 
     destroy(): void {
+      resizeObserver.disconnect();
       gestureTracker.destroy();
     },
   };

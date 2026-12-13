@@ -11,8 +11,9 @@ sorties, eleven weapon levels, switching weapons in flight).
 ## Playing
 
 - **Control**: on a desktop WASD and the arrows fly the ship; the mouse never steers, so it stays
-  free to click the special and weapon buttons. On a touch screen a finger steers relatively:
-  moving it moves the ship by as much, at the ship's top speed. The front gun fires on its own.
+  free to click the special and weapon buttons. On a touch screen the ship flies at its top speed
+  to put its tail (the bottom middle of the hull) under the finger, and stays there when the finger
+  lifts; a touch that starts at a screen edge opens a menu instead of steering. The front gun fires on its own.
 - **The world is wider than the window** (540 against 360 units): the ship flies freely inside the
   window and pushes it sideways once it comes within a tenth of the window from an edge; at the edge
   of the world the window stops and the ship flies on to the edge.

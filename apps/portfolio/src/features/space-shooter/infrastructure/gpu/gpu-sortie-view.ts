@@ -3,6 +3,7 @@ import { RenderLayerManager } from '@frozik/utils/webgpu/renderLayerManager';
 import { runGpuApp } from '@frozik/utils/webgpu/runGpuApp';
 import { isNil } from 'lodash-es';
 
+import type { WindowPoint } from '../../application/sortie';
 import type { ISortieView } from '../../application/sortie-view';
 import type { LevelDefinition } from '../../domain/level/level-definition';
 import type { SimEvent, World } from '../../domain/sim/world';
@@ -16,7 +17,7 @@ import { SpriteDrawer } from './sprite-drawer';
 import { SurfaceTextures } from './surface-textures';
 import { TerrainDrawer } from './terrain-drawer';
 import { ViewUniforms } from './view-uniforms';
-import { fitViewport, type Viewport } from './viewport';
+import { fitViewport, type Viewport, windowPointOf } from './viewport';
 
 const DEFAULT_VIEW = { width: 360, height: 640 } as const;
 
@@ -55,10 +56,9 @@ export class GpuSortieView implements ISortieView {
     });
   }
 
-  get unitsPerPixel(): number {
-    const { clientWidth, clientHeight } = this.canvas;
-    const scale = Math.min(clientWidth / this.viewSize.width, clientHeight / this.viewSize.height);
-    return scale > 0 ? 1 / scale : 1;
+  windowPointAt(x: number, y: number): WindowPoint {
+    const ratio = window.devicePixelRatio || 1;
+    return windowPointOf(this.viewport, this.viewSize.width, x * ratio, y * ratio);
   }
 
   draw(world: World, events: readonly SimEvent[], dt: number, time: number): void {

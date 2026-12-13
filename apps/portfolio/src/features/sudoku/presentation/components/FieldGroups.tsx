@@ -5,6 +5,9 @@ import { getPairs } from '../../domain/services';
 import type { IField, ITool } from '../../domain/types';
 import { FieldCell } from './FieldCell';
 
+const THIN_LINE_CLASS =
+  'grid gap-px bg-[color-mix(in_oklab,var(--color-landing-fg-faint)_18%,var(--color-landing-bg-card))]';
+
 export const FieldGroups = observer(
   ({
     field,
@@ -26,7 +29,7 @@ export const FieldGroups = observer(
     getPairs(field.size).map(([groupRow, groupColumn]) => (
       <div
         key={`${groupRow}:${groupColumn}`}
-        className="grid gap-px"
+        className={THIN_LINE_CLASS}
         style={{ ...groupGridStyle, gridColumn: groupColumn + 1, gridRow: groupRow + 1 }}
       >
         {getPairs(field.size).map(([cellRow, cellColumn]) => (

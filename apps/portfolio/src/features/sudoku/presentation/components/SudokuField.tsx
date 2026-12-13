@@ -8,8 +8,13 @@ import type { IField, ITool, ToolMode } from '../../domain/types';
 import { FIELD_CONTROLS_MARGIN_PX, FIELD_GAP_PX, FIELD_GROUP_GAP_PX } from '../layout-constants';
 import { FieldControls } from './FieldControls';
 import { FieldGroups } from './FieldGroups';
+import { SolvedDialog } from './SolvedDialog';
 
 const CONTROL_LINES = 2;
+const FRAME_CLASS =
+  'bg-[color-mix(in_oklab,var(--color-landing-fg-faint)_55%,var(--color-landing-bg))]';
+const SOLVED_FRAME_CLASS =
+  'bg-[color-mix(in_oklab,var(--color-landing-green)_70%,var(--color-landing-bg))]';
 
 export const SudokuField = observer(
   ({
@@ -86,13 +91,25 @@ export const SudokuField = observer(
     const handleOutCell = useEventCallback(() => setSelectedCell(undefined));
 
     const completed = puzzleSolved(field);
+    const [wasCompleted, setWasCompleted] = useState(completed);
+    const [celebrating, setCelebrating] = useState(false);
+    if (completed !== wasCompleted) {
+      setWasCompleted(completed);
+      setCelebrating(completed);
+    }
+    const handleStay = useEventCallback(() => setCelebrating(false));
 
     return (
-      <div ref={ref} className="flex size-full flex-col items-center justify-center">
+      <div
+        ref={ref}
+        data-state={completed ? 'solved' : 'open'}
+        className="flex size-full flex-col items-center justify-center"
+      >
         <div
           className={cn(
-            'inline-grid select-none gap-1 overflow-hidden bg-neutral-900 p-1',
-            completed && 'bg-green-400/50'
+            'inline-grid select-none gap-1 overflow-hidden rounded-[2px] p-1 transition-colors duration-500',
+            'shadow-[0_8px_32px_-12px_rgb(0_0_0/0.8)]',
+            completed ? SOLVED_FRAME_CLASS : FRAME_CLASS
           )}
           style={fieldGridStyle}
           onMouseOut={handleOutCell}
@@ -119,6 +136,7 @@ export const SudokuField = observer(
           onExitGame={onExitGame}
           onRestartGame={onRestartGame}
         />
+        <SolvedDialog open={celebrating} onStay={handleStay} onPickAnother={onExitGame} />
       </div>
     );
   }

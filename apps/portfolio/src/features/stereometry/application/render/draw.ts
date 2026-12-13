@@ -4,6 +4,7 @@ import { createMsaaTextureManager } from '@frozik/utils/webgpu/msaaTextureManage
 import { RenderLayerManager } from '@frozik/utils/webgpu/renderLayerManager';
 import { startRenderLoop } from '@frozik/utils/webgpu/renderLoop';
 import { runGpuApp } from '@frozik/utils/webgpu/runGpuApp';
+import { puzzleFramingPoints } from '../../domain/camera-fit';
 import {
   computeMvpMatrix,
   computeProjectionMatrix,
@@ -49,7 +50,12 @@ export function runStereometry(params: IStereometryRunParams): StereometryContro
   let sceneLayerReference: SceneLayer | undefined;
 
   const { topology: figureTopology } = preparePuzzle(puzzle);
-  const camera = createOrbitalCameraController(canvas, puzzle.camera, getInteractionMode);
+  const camera = createOrbitalCameraController(
+    canvas,
+    puzzle.camera,
+    puzzleFramingPoints(puzzle),
+    getInteractionMode
+  );
   const fpsController = new FpsController(FPS_IDLE);
   const projection = puzzle.camera?.projection ?? 'perspective';
 

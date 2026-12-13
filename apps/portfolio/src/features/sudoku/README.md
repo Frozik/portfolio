@@ -7,6 +7,26 @@ Live: [https://frozik.github.io/portfolio/sudoku](https://frozik.github.io/portf
 Sudoku game with four difficulty levels, pen/notes tool modes, undo history,
 and field validation.
 
+## Look
+
+The picker and the board sit on the same exercise-book grid as stereometry
+(`PAPER_GRID` in `@frozik/utils/webgpu/paperGrid`, one source for the WebGPU
+scene and the CSS pages). Difficulty cards follow the landing's project cards:
+corner brackets, a mono level number, rising bars, a one-line hint, and a
+miniature board whose given count drops with the level — an illustration
+built from a fixed solved grid, not the puzzle you will get.
+
+The board speaks the same palette. Givens are written in the foreground colour,
+the player's digits in the accent ink, notes faint. Every state is a tint
+mixed into the cell colour, never a glow: the row and column under the pointer,
+the picked number (yellow digits and notes on a yellow tint, givens and the player's alike), legal targets in pen mode (green), conflicts
+(red over the ink). The box lines are the frame showing through the gaps and
+turn green once the puzzle is solved, and the moment the last digit lands a
+congratulation dialog offers to stay on the finished board or go back to the
+difficulty picker (it fires on the transition, so undoing and re-solving
+congratulates again). The keypad is a set of tiles; the picked
+number and the pen mode fill with the accent.
+
 ## Number-aware board
 
 Picking a number on the keypad turns the board into a map for that number:

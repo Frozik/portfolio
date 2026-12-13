@@ -1,4 +1,5 @@
 import { isFailValueDescriptor, matchValueDescriptor } from '@frozik/utils/value-descriptors/utils';
+import { PAPER_GRID_BACKGROUND_STYLE } from '@frozik/utils/webgpu/paperGrid';
 import { isNil } from 'lodash-es';
 import { observer } from 'mobx-react-lite';
 import { memo, useCallback, useEffect } from 'react';
@@ -15,10 +16,10 @@ import { SudokuField } from './components/SudokuField';
 import { sudokuT } from './translations';
 
 const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
-  { value: 'easy', label: sudokuT.difficulty.easy, level: 1 },
-  { value: 'medium', label: sudokuT.difficulty.medium, level: 2 },
-  { value: 'hard', label: sudokuT.difficulty.hard, level: 3 },
-  { value: 'expert', label: sudokuT.difficulty.expert, level: 4 },
+  { value: 'easy', ...sudokuT.difficulty.easy, level: 1 },
+  { value: 'medium', ...sudokuT.difficulty.medium, level: 2 },
+  { value: 'hard', ...sudokuT.difficulty.hard, level: 3 },
+  { value: 'expert', ...sudokuT.difficulty.expert, level: 4 },
 ];
 
 export const Sudoku = observer(() => {
@@ -71,7 +72,10 @@ export const Sudoku = observer(() => {
   const handleRestartPuzzle = useEventCallback(() => store.restartPuzzle());
 
   return (
-    <div className="h-full w-full mx-auto flex min-h-0 select-none flex-col items-center justify-center max-[840px]:p-0">
+    <div
+      className="flex size-full min-h-0 select-none flex-col items-center overflow-auto *:my-auto"
+      style={PAPER_GRID_BACKGROUND_STYLE}
+    >
       {isSolvingPuzzle && <SudokuBackNav onBack={handleRestartGame} />}
       {matchValueDescriptor(store.field, {
         synced: ({ value: field }) => (

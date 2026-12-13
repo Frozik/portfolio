@@ -1,4 +1,5 @@
 import { MS_PER_SECOND } from '../date/constants';
+import { canvasPixelRatio } from './canvasPixelRatio';
 import type { GpuContext } from './createGpuContext';
 import type { FpsController } from './fpsController';
 import { FpsMeter } from './fpsMeter';
@@ -49,11 +50,13 @@ export function startRenderLoop(options: RenderLoopOptions): VoidFunction {
 
   let canvasWidth = 0;
   let canvasHeight = 0;
-  let currentDpr = Math.max(1, window.devicePixelRatio);
+  let windowDpr = Math.max(1, window.devicePixelRatio);
+  let currentDpr = windowDpr;
 
   /** Fallback measurement; forces layout, so only used on observe gaps (mount, DPR change). */
   function measureCanvasSize(): void {
-    currentDpr = Math.max(1, window.devicePixelRatio);
+    windowDpr = Math.max(1, window.devicePixelRatio);
+    currentDpr = windowDpr;
     canvasWidth = Math.floor(canvas.clientWidth * currentDpr);
     canvasHeight = Math.floor(canvas.clientHeight * currentDpr);
   }
@@ -68,7 +71,12 @@ export function startRenderLoop(options: RenderLoopOptions): VoidFunction {
     if (devicePixelSize !== undefined) {
       canvasWidth = devicePixelSize.inlineSize;
       canvasHeight = devicePixelSize.blockSize;
-      currentDpr = Math.max(1, window.devicePixelRatio);
+      windowDpr = Math.max(1, window.devicePixelRatio);
+      currentDpr = canvasPixelRatio(
+        devicePixelSize.inlineSize,
+        entry.contentBoxSize[0].inlineSize,
+        windowDpr
+      );
     } else {
       measureCanvasSize();
     }
@@ -106,7 +114,7 @@ export function startRenderLoop(options: RenderLoopOptions): VoidFunction {
 
     // DPR changes without a box resize (e.g. dragging between monitors) don't
     // fire the ResizeObserver — re-measure when DPR moved.
-    if (Math.max(1, window.devicePixelRatio) !== currentDpr) {
+    if (Math.max(1, window.devicePixelRatio) !== windowDpr) {
       measureCanvasSize();
       onResize?.();
     }

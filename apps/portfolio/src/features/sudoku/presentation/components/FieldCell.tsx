@@ -7,10 +7,17 @@ import { canPlaceValue, cellAt } from '../../domain/services';
 import type { IField, ITool } from '../../domain/types';
 import { ECellStatus, EFieldType } from '../../domain/types';
 
-const CELL_GLOW_CLASS = '[text-shadow:0_0_10px_#000]';
-const NOTE_GLOW_CLASS = '[text-shadow:0_0_5px_#000]';
+/** Board tints are mixed into the card colour so the grid lines behind the cells never show through. */
 const PLACEABLE_CELL_CLASS =
-  'bg-[color-mix(in_oklab,var(--color-green-500)_4%,var(--color-neutral-700))]';
+  'bg-[color-mix(in_oklab,var(--color-landing-green)_7%,var(--color-landing-bg-card))]';
+const CROSSHAIR_CELL_CLASS =
+  'bg-[color-mix(in_oklab,var(--color-landing-accent)_6%,var(--color-landing-bg-card))]';
+const HOVERED_CELL_CLASS =
+  'hover:bg-[color-mix(in_oklab,var(--color-landing-accent)_14%,var(--color-landing-bg-card))]';
+const HIGHLIGHTED_CELL_CLASS =
+  'bg-[color-mix(in_oklab,var(--color-landing-yellow)_12%,var(--color-landing-bg-card))] font-semibold text-landing-yellow';
+const WRONG_CELL_CLASS =
+  'bg-[color-mix(in_oklab,var(--color-landing-red)_14%,var(--color-landing-bg-card))] text-landing-red';
 
 export const FieldCell = observer(
   ({
@@ -60,18 +67,19 @@ export const FieldCell = observer(
 
     return (
       <div
-        data-hover-row-column={isRowOrColumnHovered || undefined}
         className={cn(
           // `min-w-0 min-h-0 overflow-hidden leading-none` keep a filled cell inside its
           // track; otherwise its line box overlaps the neighbour and steals its clicks.
-          'flex min-h-0 min-w-0 overflow-hidden bg-neutral-700 leading-none',
-          isFixed ? 'cursor-not-allowed text-neutral-300' : 'cursor-pointer text-neutral-500',
+          'flex min-h-0 min-w-0 overflow-hidden bg-landing-bg-card leading-none transition-colors',
+          isRowOrColumnHovered && CROSSHAIR_CELL_CLASS,
+          isFixed
+            ? 'cursor-not-allowed font-medium text-landing-fg'
+            : cn('cursor-pointer font-light text-landing-accent', HOVERED_CELL_CLASS),
           isPlaceable && PLACEABLE_CELL_CLASS,
           hasValue && 'items-center justify-center',
-          showsNotes && 'grid place-items-center',
-          isHighlighted && (isFixed ? 'font-bold text-blue-500' : 'font-bold text-blue-600'),
-          isWrong && (isFixed ? 'text-red-500' : 'text-red-300'),
-          (isHighlighted || isWrong) && CELL_GLOW_CLASS
+          showsNotes && 'grid place-items-center text-landing-fg-faint',
+          isHighlighted && HIGHLIGHTED_CELL_CLASS,
+          isWrong && WRONG_CELL_CLASS
         )}
         style={{
           fontSize: `${showsNotes ? noteSize : cellSize}px`,
@@ -95,7 +103,7 @@ export const FieldCell = observer(
               return (
                 <div
                   key={noteValue}
-                  className={cn(noteValue === tool.value && `text-blue-600 ${NOTE_GLOW_CLASS}`)}
+                  className={cn(noteValue === tool.value && 'font-semibold text-landing-yellow')}
                   style={{
                     gridColumn: (noteIndex % field.size) + 1,
                     gridRow: Math.floor(noteIndex / field.size) + 1,

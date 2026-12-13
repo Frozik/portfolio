@@ -1,4 +1,5 @@
 import { SCENE_BACKGROUND_HEX } from '@frozik/utils/webgpu/backgroundColor';
+import { PAPER_GRID } from '@frozik/utils/webgpu/paperGrid';
 
 import type { PartialElementStyle } from './style-resolver';
 
@@ -127,10 +128,5 @@ export const STEREOMETRY_STYLES = {
     color: SCENE_BACKGROUND_HEX,
   },
 
-  grid: {
-    color: '#8FA6C4',
-    alpha: 0.07,
-    width: 1,
-    size: 24,
-  },
+  grid: PAPER_GRID,
 } satisfies Readonly<Record<string, PartialElementStyle>>;

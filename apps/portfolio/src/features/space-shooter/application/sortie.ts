@@ -6,13 +6,18 @@ import type { LevelDefinition } from '../domain/level/level-definition';
 import type { ControlSnapshot } from '../domain/ports/control-source';
 import type { CheatCode } from '../domain/sim/cheat-code';
 import { createWorld } from '../domain/sim/create-world';
+import { TAIL_BELOW_CENTRE } from '../domain/sim/player-bounds';
 import { isInFlight, stepWorld } from '../domain/sim/step';
 import type { SimEvent, WeaponChoice, World } from '../domain/sim/world';
 
 const TICKS_PER_SECOND = 60;
 const TICK = 1 / TICKS_PER_SECOND;
-/** Pointer travel is scaled up a little: a thumb covers less of the screen than the ship needs to. */
-const POINTER_GAIN = 1.25;
+
+/** A point in the window's own units, its top-left corner at the origin. */
+export interface WindowPoint {
+  readonly x: number;
+  readonly y: number;
+}
 
 /** One sortie: the world, its fixed-step clock, and the controls turned into ship input. */
 export class Sortie {
@@ -23,8 +28,7 @@ export class Sortie {
     isRunning: () => !this.isPaused() && isInFlight(this.world),
     step: () => this.tick(),
   });
-  private pendingX = 0;
-  private pendingY = 0;
+  private aim: WindowPoint | undefined;
   private directionX = 0;
   private directionY = 0;
   private queuedSpecial: SpecialKind | undefined;
@@ -41,13 +45,12 @@ export class Sortie {
     this.world = createWorld(level, loadout);
   }
 
-  /** Feeds a frame's controls (pointer travel converted to window units) and runs the earned ticks. */
-  advance(timeSeconds: number, controls: ControlSnapshot, unitsPerPixel: number): void {
+  /** Feeds a frame's controls, with the finger already placed on the window, and runs the earned ticks. */
+  advance(timeSeconds: number, controls: ControlSnapshot, aim: WindowPoint | undefined): void {
     this.directionX = controls.directionX;
     this.directionY = controls.directionY;
+    this.aim = this.isPaused() ? undefined : aim;
     if (!this.isPaused()) {
-      this.pendingX += controls.pointerDx * unitsPerPixel * POINTER_GAIN;
-      this.pendingY += controls.pointerDy * unitsPerPixel * POINTER_GAIN;
       if (!isNil(controls.special)) {
         this.queuedSpecial = controls.special;
       }
@@ -77,20 +80,22 @@ export class Sortie {
   }
 
   private tick(): void {
-    const keyboardReach = this.world.loadout.speed * TICK;
+    const { player, loadout, cameraX } = this.world;
+    const keyboardReach = loadout.speed * TICK;
+    const { aim } = this;
+    const aimX = isNil(aim) ? 0 : cameraX + aim.x - player.targetX;
+    const aimY = isNil(aim) ? 0 : aim.y - TAIL_BELOW_CENTRE - player.targetY;
     stepWorld(
       this.world,
       {
-        moveX: this.pendingX + this.directionX * keyboardReach,
-        moveY: this.pendingY + this.directionY * keyboardReach,
+        moveX: aimX + this.directionX * keyboardReach,
+        moveY: aimY + this.directionY * keyboardReach,
         special: this.queuedSpecial,
         weapon: this.queuedWeapon,
         cheat: this.queuedCheat,
       },
       TICK
     );
-    this.pendingX = 0;
-    this.pendingY = 0;
     this.queuedSpecial = undefined;
     this.queuedWeapon = undefined;
     this.queuedCheat = undefined;

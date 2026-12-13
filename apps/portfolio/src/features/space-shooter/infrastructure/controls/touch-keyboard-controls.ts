@@ -1,7 +1,12 @@
 import { isNil } from 'lodash-es';
 
 import type { SpecialKind } from '../../domain/hangar/loadout';
-import type { ControlSnapshot, IControlSource, QuickMenu } from '../../domain/ports/control-source';
+import type {
+  ControlSnapshot,
+  IControlSource,
+  QuickMenu,
+  ScreenPoint,
+} from '../../domain/ports/control-source';
 import type { CheatCode } from '../../domain/sim/cheat-code';
 import type { WeaponChoice } from '../../domain/sim/world';
 import { CheatTyping } from './cheat-typing';
@@ -31,12 +36,10 @@ const LETTER = /^[a-z]$/u;
 const NEXT_WEAPON_KEYS = new Set(['KeyR', 'Tab']);
 
 /**
- * A finger steers by relative travel, the keyboard by direction keys. The mouse never steers: on a
+ * A finger steers by where it is, the keyboard by direction keys. The mouse never steers: on a
  * desktop it stays free to click the special and weapon buttons.
  */
 export class TouchKeyboardControls implements IControlSource {
-  private dx = 0;
-  private dy = 0;
   private touchId: number | undefined;
   private touchX = 0;
   private touchY = 0;
@@ -77,8 +80,7 @@ export class TouchKeyboardControls implements IControlSource {
     }
     const length = Math.hypot(directionX, directionY) || 1;
     const snapshot: ControlSnapshot = {
-      pointerDx: this.dx,
-      pointerDy: this.dy,
+      touch: this.steeringTouch(),
       directionX: directionX / length,
       directionY: directionY / length,
       special: this.special,
@@ -87,8 +89,6 @@ export class TouchKeyboardControls implements IControlSource {
       togglePause: this.pauseRequested,
       openMenu: this.menuRequested,
     };
-    this.dx = 0;
-    this.dy = 0;
     this.special = undefined;
     this.weapon = undefined;
     this.cheat = undefined;
@@ -101,13 +101,19 @@ export class TouchKeyboardControls implements IControlSource {
     this.abort.abort();
   }
 
+  private steeringTouch(): ScreenPoint | undefined {
+    if (isNil(this.touchId) || this.touchAtEdge) {
+      return undefined;
+    }
+    return { x: this.touchX, y: this.touchY };
+  }
+
   private readonly handlePointerDown = (event: PointerEvent): void => {
     if (event.pointerType === 'mouse' || !isNil(this.touchId)) {
       return;
     }
     this.touchId = event.pointerId;
-    this.touchX = event.clientX;
-    this.touchY = event.clientY;
+    this.follow(event);
     this.touchAtEdge = this.edgeSwipe.start(
       event.clientX,
       event.clientY,
@@ -124,11 +130,14 @@ export class TouchKeyboardControls implements IControlSource {
       this.menuRequested = this.edgeSwipe.move(event.clientX, event.clientY) ?? this.menuRequested;
       return;
     }
-    this.dx += event.clientX - this.touchX;
-    this.dy += event.clientY - this.touchY;
-    this.touchX = event.clientX;
-    this.touchY = event.clientY;
+    this.follow(event);
   };
+
+  private follow(event: PointerEvent): void {
+    const bounds = this.surface.getBoundingClientRect();
+    this.touchX = event.clientX - bounds.left;
+    this.touchY = event.clientY - bounds.top;
+  }
 
   private readonly handlePointerUp = (event: PointerEvent): void => {
     if (event.pointerId === this.touchId) {

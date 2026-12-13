@@ -45,6 +45,10 @@ of solids.
 **Interactions:**
 - Drag to rotate the camera, Shift+drag to pan, scroll or pinch to
   zoom — with inertia on all three
+- The starting zoom fits the canvas: the camera backs off until the solid,
+  the given elements and the answer all fit the viewport's actual shape, so
+  a portrait phone shows the whole drawing; it keeps refitting on resize or
+  rotation until the player zooms by hand
 - Unified pointer handling works identically on mouse, touch, and
   stylus; no duplicate events on mobile
 
