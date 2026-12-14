@@ -4,8 +4,8 @@ import { adb, waitFor } from '@frozik/tooling/src/android-e2e/device.ts';
 import { defineE2eTest } from '@frozik/tooling/src/android-e2e/e2e-test.ts';
 
 import {
-  CALL_TIMEOUT_MS,
   answerRingingCall,
+  CALL_TIMEOUT_MS,
   callScreenAlive,
   callScreenInFront,
   dialerCallNotice,
@@ -13,9 +13,10 @@ import {
   endTestlineCalls,
   freshNumber,
   hangUpAll,
-  noCalls,
   mergeCalls,
+  noCalls,
   ringFromTestline,
+  screenUnlocked,
   setDoNotDisturb,
   setRingerMode,
 } from './support/phone.mts';
@@ -52,8 +53,7 @@ const e2eTest = defineE2eTest(async () => {
   );
   await setDoNotDisturb('off');
   await setRingerMode('NORMAL');
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
 });
 
 describe('the call screen', () => {

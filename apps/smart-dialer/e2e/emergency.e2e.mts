@@ -16,6 +16,7 @@ import {
   holdForName,
   noCalls,
   ringFromTestline,
+  screenUnlocked,
   systemDialerDrawsCall,
   systemDialerInFront,
   taggedOnScreen,
@@ -36,8 +37,7 @@ const e2eTest = defineE2eTest(async () => {
   await noCalls();
   await holdForName(0);
   await adb('shell', 'cmd', 'phone', 'emergency-number-test-mode', '-a', TEST_EMERGENCY);
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
 });
 
 after(async () => {
@@ -50,8 +50,7 @@ async function openDialer(): Promise<void> {
   await waitFor(
     'the dialer in front',
     async () => {
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', 'io.github.frozik.smartdialer/.app.MainActivity');
       return dialerInFront();
     },

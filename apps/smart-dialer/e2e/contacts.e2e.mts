@@ -5,16 +5,17 @@ import { adb, waitFor } from '@frozik/tooling/src/android-e2e/device.ts';
 import { defineE2eTest } from '@frozik/tooling/src/android-e2e/e2e-test.ts';
 
 import {
-  CALL_TIMEOUT_MS,
   addContact,
+  CALL_TIMEOUT_MS,
   contactStarred,
   dialerCalls,
   endTestlineCalls,
   hangUpAll,
   noCalls,
   removeContact,
-  taggedOnScreen,
+  screenUnlocked,
   taggedChecked,
+  taggedOnScreen,
   tapTagged,
 } from './support/phone.mts';
 
@@ -24,8 +25,7 @@ const CONTACTS_LIMIT_MS = 90_000;
 const e2eTest = defineE2eTest(async () => {
   await endTestlineCalls();
   await noCalls();
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
   await adb('shell', 'am', 'force-stop', DIALER);
   await adb('shell', 'am', 'start', '-W', '-n', `${DIALER}/.LauncherPixel`);
 });

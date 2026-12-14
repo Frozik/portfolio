@@ -331,6 +331,23 @@ export async function hangUpAll(): Promise<void> {
   );
 }
 
+/**
+ * Wakes the screen and dismisses the swipe keyguard, again until it is gone: dismissed while the
+ * screen is still waking, it stays.
+ */
+export async function screenUnlocked(): Promise<void> {
+  await waitFor(
+    'the keyguard gone',
+    async () => {
+      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+      await adb('shell', 'wm', 'dismiss-keyguard');
+      return !(await adb('shell', 'dumpsys', 'window')).includes('isKeyguardShowing=true');
+    },
+    Boolean,
+    CALL_TIMEOUT_MS
+  );
+}
+
 /** Whether the dialer's main screen is the activity in front. */
 export async function dialerInFront(): Promise<boolean> {
   const activities = await adb('shell', 'dumpsys', 'activity', 'activities');

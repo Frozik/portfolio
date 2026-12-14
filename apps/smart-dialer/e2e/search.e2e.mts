@@ -4,18 +4,18 @@ import { adb, waitFor } from '@frozik/tooling/src/android-e2e/device.ts';
 import { defineE2eTest } from '@frozik/tooling/src/android-e2e/e2e-test.ts';
 
 import {
-  CALL_TIMEOUT_MS,
   addContact,
+  CALL_TIMEOUT_MS,
   freshNumber,
   removeContact,
+  screenUnlocked,
   taggedOnScreen,
 } from './support/phone.mts';
 
 const SEARCH_LIMIT_MS = 60_000;
 
 const e2eTest = defineE2eTest(async () => {
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
 });
 
 describe('finding a contact', () => {

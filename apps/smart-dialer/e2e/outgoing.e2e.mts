@@ -8,11 +8,12 @@ import {
   CALL_TIMEOUT_MS,
   callScreenAlive,
   callScreenInFront,
-  dialFromKeypad,
   dialerCalls,
   dialerInFront,
+  dialFromKeypad,
   hangUpAll,
   noCalls,
+  screenUnlocked,
 } from './support/phone.mts';
 
 const CALL_LIMIT_MS = 90_000;
@@ -26,8 +27,7 @@ function mobileNumber(): string {
 const e2eTest = defineE2eTest(async () => {
   await hangUpAll();
   await noCalls();
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
 });
 
 describe('the outgoing call', () => {

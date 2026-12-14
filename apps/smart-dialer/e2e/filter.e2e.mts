@@ -5,8 +5,8 @@ import { adb, waitFor } from '@frozik/tooling/src/android-e2e/device.ts';
 import { defineE2eTest } from '@frozik/tooling/src/android-e2e/e2e-test.ts';
 
 import {
-  CALL_TIMEOUT_MS,
   addContact,
+  CALL_TIMEOUT_MS,
   dialerCalls,
   dialerInFront,
   dialerLedger,
@@ -18,6 +18,7 @@ import {
   removeContact,
   resultData,
   ringFromTestline,
+  screenUnlocked,
   taggedOnScreen,
   tapTagged,
 } from './support/phone.mts';
@@ -89,8 +90,7 @@ describe('the filter inside the dialer', () => {
     FILTER_LIMIT_MS,
     async () => {
       await installRuleset(freshNumber());
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
       await tapTagged('shell.menu');
@@ -111,8 +111,7 @@ describe('the filter inside the dialer', () => {
     async () => {
       const number = freshNumber();
       await installRuleset();
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
       await tapTagged('shell.menu');
@@ -178,8 +177,7 @@ describe('the filter inside the dialer', () => {
     async () => {
       const number = freshNumber();
       await installRuleset();
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
       await tapTagged('shell.menu');
@@ -236,8 +234,7 @@ describe('the filter inside the dialer', () => {
         rows => rows[0]?.number === number,
         CALL_TIMEOUT_MS
       );
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
 
@@ -267,8 +264,7 @@ describe('the filter inside the dialer', () => {
     async () => {
       const number = freshNumber();
       await installRuleset(number);
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
       await tapTagged('shell.menu');
@@ -315,8 +311,7 @@ describe('the filter inside the dialer', () => {
     async () => {
       const number = freshNumber();
       await installRuleset(number);
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
       await tapTagged('shell.menu');
@@ -352,8 +347,7 @@ describe('the filter inside the dialer', () => {
         actions => actions === 3,
         CALL_TIMEOUT_MS
       );
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb(
         'shell',
         'am',
@@ -384,8 +378,7 @@ describe('the filter inside the dialer', () => {
       await installRuleset(number);
       await ringFromTestline(number);
       await waitFor('the rejection counted', rejections, count => count > 0, CALL_TIMEOUT_MS);
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb(
         'shell',
         'am',
@@ -407,8 +400,7 @@ describe('the filter inside the dialer', () => {
     async () => {
       const number = freshNumber();
       await installRuleset();
-      await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-      await adb('shell', 'wm', 'dismiss-keyguard');
+      await screenUnlocked();
       await adb('shell', 'am', 'start', '-n', `${DIALER}/.app.MainActivity`);
       await waitFor('the dialer in front', dialerInFront, Boolean, CALL_TIMEOUT_MS);
       await tapTagged('shell.menu');

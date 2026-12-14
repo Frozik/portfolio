@@ -4,18 +4,32 @@ import { after, describe } from 'node:test';
 import { adb, waitFor } from '@frozik/tooling/src/android-e2e/device.ts';
 import { defineE2eTest } from '@frozik/tooling/src/android-e2e/e2e-test.ts';
 
-import { CALL_TIMEOUT_MS, dialerHoldsRole, taggedOnScreen, tapTagged } from './support/phone.mts';
+import {
+  CALL_TIMEOUT_MS,
+  dialerHoldsRole,
+  screenUnlocked,
+  taggedOnScreen,
+  tapTagged,
+} from './support/phone.mts';
 
 const DIALER = 'io.github.frozik.smartdialer';
 const FIRST_START_LIMIT_MS = 120_000;
+const DIALER_TASK = /A=\d+:io\.github\.frozik\.smartdialer[\s}]/;
 
-/** As after a fresh install: no data, no role, battery limits on. */
+async function dialerTaskGone(): Promise<boolean> {
+  return !DIALER_TASK.test(await adb('shell', 'dumpsys', 'activity', 'activities'));
+}
+
+/**
+ * As after a fresh install: no data, no role, battery limits on. `pm clear` removes the dialer's
+ * task after it returns, and a start in between is killed with the old task.
+ */
 async function freshStart(): Promise<void> {
   await adb('shell', 'pm', 'clear', DIALER);
+  await waitFor("the dialer's old task gone", dialerTaskGone, Boolean, CALL_TIMEOUT_MS);
   await adb('shell', 'cmd', 'role', 'remove-role-holder', 'android.app.role.DIALER', DIALER);
   await adb('shell', 'dumpsys', 'deviceidle', 'whitelist', `-${DIALER}`);
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
 }
 
 const e2eTest = defineE2eTest(freshStart);

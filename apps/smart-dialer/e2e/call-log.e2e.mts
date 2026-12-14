@@ -15,6 +15,7 @@ import {
   longPressTagged,
   noCalls,
   ringFromTestline,
+  screenUnlocked,
   taggedOnScreen,
   tapTagged,
 } from './support/phone.mts';
@@ -24,8 +25,7 @@ const CALL_LIMIT_MS = 90_000;
 const e2eTest = defineE2eTest(async () => {
   await endTestlineCalls();
   await noCalls();
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
   await adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
 });
 

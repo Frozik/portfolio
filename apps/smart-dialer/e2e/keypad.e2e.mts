@@ -9,6 +9,7 @@ import {
   hangUpAll,
   longPressTagged,
   noCalls,
+  screenUnlocked,
   taggedOnScreen,
   tapTagged,
 } from './support/phone.mts';
@@ -19,8 +20,7 @@ const DIALER = 'io.github.frozik.smartdialer';
 const SPEED_DIAL_NUMBER = '0612345675';
 
 const e2eTest = defineE2eTest(async () => {
-  await adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  await adb('shell', 'wm', 'dismiss-keyguard');
+  await screenUnlocked();
   await adb('shell', 'am', 'start', '-a', 'android.intent.action.DIAL', '-d', 'tel:');
   await waitFor('the keypad', () => taggedOnScreen('dialpad.key.1'), Boolean, CALL_TIMEOUT_MS);
 });
