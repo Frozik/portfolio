@@ -7,6 +7,12 @@ inputs:
   query:
     description: The Moon query that selects the slice's tasks, e.g. `project=portfolio`.
     required: true
+  exclude-project:
+    description: >
+      A project the slice leaves to its own job. Moon 2.5's `project!=` matches every project, so
+      the exclusion is applied to the query's result instead.
+    required: false
+    default: ''
   cache-scope:
     description: Keeps each job's moon cache apart, so parallel jobs never overwrite one another.
     required: true
@@ -41,10 +47,11 @@ runs:
       shell: bash
       env:
         QUERY: ${{ inputs.query }}
+        EXCLUDE_PROJECT: ${{ inputs.exclude-project }}
         DOWNSTREAM: ${{ inputs.downstream }}
       run: |
-        mapfile -t targets < <(moon query tasks "$QUERY" | jq -r '
-          .tasks | to_entries[] | .key as $project | .value | to_entries[]
+        mapfile -t targets < <(moon query tasks "$QUERY" | jq -r --arg exclude "$EXCLUDE_PROJECT" '
+          .tasks | to_entries[] | select(.key != $exclude) | .key as $project | .value | to_entries[]
           | select(.value.options.runInCI != false and .value.options.persistent != true)
           | "\($project):\(.key)"')
         # `moon ci` without targets runs the whole workspace, never what an empty slice means.
