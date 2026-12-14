@@ -1,7 +1,10 @@
 import { cn } from '@frozik/components/components/cn';
 import { isNil } from 'lodash-es';
 import {
+  BatteryPlus,
+  ChevronsUp,
   CircleDot,
+  Coins,
   Gauge,
   Layers,
   type LucideIcon,
@@ -9,6 +12,7 @@ import {
   Rocket,
   Shield,
   ShieldCheck,
+  Star,
 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
@@ -46,9 +50,17 @@ const SPECIAL_ICONS: Readonly<Record<SpecialKind, LucideIcon>> = {
   ring: CircleDot,
 };
 
-/** A purchase as a small neon button carrying its price; it hides when nothing is on offer. */
+/** A purchase as a small neon button: what it does as an icon, then its price; it hides when nothing is on offer. */
 const BuyButton = observer(
-  ({ purchase, label }: { readonly purchase: Purchase; readonly label: string }) => {
+  ({
+    purchase,
+    icon: Icon,
+    label,
+  }: {
+    readonly purchase: Purchase;
+    readonly icon: LucideIcon;
+    readonly label: string;
+  }) => {
     const store = useSpaceShooterStore();
     const price = store.priceOf(purchase);
     if (isNil(price)) {
@@ -59,9 +71,13 @@ const BuyButton = observer(
         size="sm"
         disabled={!store.canBuy(purchase)}
         onClick={() => store.buy(purchase)}
+        aria-label={label}
+        title={label}
+        className="inline-flex items-center gap-1.5"
         data-testid={`buy-${purchase.kind}`}
       >
-        {label} <span className="text-amber-200">{price.toLocaleString()} ₵</span>
+        <Icon className="size-3.5" strokeWidth={2.5} aria-hidden />
+        <span className="text-amber-200">{price.toLocaleString()} ₵</span>
       </NeonButton>
     );
   }
@@ -126,21 +142,39 @@ const WeaponItem = observer(({ weapon }: { readonly weapon: FrontWeaponKind }) =
       dim={isNil(level)}
       progress={isNil(level) ? <NotOwned /> : <LevelPips level={level} max={MAX_WEAPON_LEVEL} />}
     >
-      <BuyButton purchase={{ kind: 'weapon', weapon }} label={spaceShooterT.shop.buy} />
-      <BuyButton purchase={{ kind: 'weapon-level', weapon }} label={spaceShooterT.shop.upgrade} />
-      {!isNil(level) &&
-        (equipped ? (
-          <span
-            className="self-center px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300 [text-shadow:0_0_8px_rgb(56_240_255/0.6)]"
-            data-testid={`equipped-${weapon}`}
-          >
-            {spaceShooterT.shop.equipped}
-          </span>
-        ) : (
-          <NeonButton size="sm" tone="primary" onClick={() => store.equip(weapon)}>
-            {spaceShooterT.shop.equip}
-          </NeonButton>
-        ))}
+      <BuyButton
+        purchase={{ kind: 'weapon', weapon }}
+        icon={Coins}
+        label={spaceShooterT.shop.buy}
+      />
+      <BuyButton
+        purchase={{ kind: 'weapon-level', weapon }}
+        icon={ChevronsUp}
+        label={spaceShooterT.shop.upgrade}
+      />
+      {equipped ? (
+        <span
+          role="img"
+          aria-label={spaceShooterT.shop.equipped}
+          title={spaceShooterT.shop.equipped}
+          className="flex items-center self-center px-2.5 text-cyan-300 drop-shadow-[0_0_6px_rgb(56_240_255/0.7)]"
+          data-testid={`equipped-${weapon}`}
+        >
+          <Star className="size-4 fill-current" strokeWidth={2} aria-hidden />
+        </span>
+      ) : (
+        <NeonButton
+          size="sm"
+          tone={isNil(level) ? 'secondary' : 'primary'}
+          disabled={isNil(level)}
+          aria-label={spaceShooterT.shop.equip}
+          title={spaceShooterT.shop.equip}
+          className="disabled:grayscale"
+          onClick={() => store.equip(weapon)}
+        >
+          <Star className="size-3.5 fill-current" strokeWidth={2.5} aria-hidden />
+        </NeonButton>
+      )}
     </Item>
   );
 });
@@ -154,7 +188,11 @@ const ModuleItem = observer(({ module }: { readonly module: ModuleKind }) => {
       name={spaceShooterT.modules[module]}
       progress={<LevelPips level={store.save.modules[module]} max={MODULE_MAX} />}
     >
-      <BuyButton purchase={{ kind: 'module', module }} label={spaceShooterT.shop.upgrade} />
+      <BuyButton
+        purchase={{ kind: 'module', module }}
+        icon={ChevronsUp}
+        label={spaceShooterT.shop.upgrade}
+      />
     </Item>
   );
 });
@@ -182,10 +220,19 @@ const SpecialItem = observer(({ special }: { readonly special: SpecialKind }) =>
         )
       }
     >
-      <BuyButton purchase={{ kind: 'special', special }} label={spaceShooterT.shop.buy} />
-      <BuyButton purchase={{ kind: 'special-power', special }} label={spaceShooterT.shop.power} />
+      <BuyButton
+        purchase={{ kind: 'special', special }}
+        icon={Coins}
+        label={spaceShooterT.shop.buy}
+      />
+      <BuyButton
+        purchase={{ kind: 'special-power', special }}
+        icon={ChevronsUp}
+        label={spaceShooterT.shop.power}
+      />
       <BuyButton
         purchase={{ kind: 'special-capacity', special }}
+        icon={BatteryPlus}
         label={spaceShooterT.shop.capacity}
       />
     </Item>

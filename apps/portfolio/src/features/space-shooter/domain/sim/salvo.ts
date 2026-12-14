@@ -11,7 +11,13 @@ const MISSILE = {
   /** The missiles leave in a fan this wide, then find their targets. */
   spread: (100 * Math.PI) / 180,
 } as const;
-const RING = { speed: 320, radius: 4, damage: 2.5 } as const;
+const RING = {
+  speed: 320,
+  radius: 4,
+  damage: 6,
+  /** Radians per second the ring turns clockwise around the ship as it spreads. */
+  spin: 2,
+} as const;
 const LAUNCH_OFFSET = 10;
 
 function shot(
@@ -56,6 +62,30 @@ export function launchRing(world: World): void {
   for (let index = 0; index < count; index++) {
     const angle = (index / count) * Math.PI * 2;
     world.playerShots.push(shot(world, 'ring', angle, RING.speed, RING.damage, RING.radius));
+  }
+}
+
+/** Spreads every ring shot outward from the ship while turning the ring clockwise around it. */
+export function spinRing(world: World, dt: number): void {
+  const { player } = world;
+  const turn = RING.spin * dt;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  for (const shot of world.playerShots) {
+    if (shot.kind !== 'ring' || shot.dead) {
+      continue;
+    }
+    const dx = shot.x - player.x;
+    const dy = shot.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) {
+      continue;
+    }
+    const grown = (distance + RING.speed * dt) / distance;
+    const nextX = player.x + (dx * cos - dy * sin) * grown;
+    const nextY = player.y + (dx * sin + dy * cos) * grown;
+    shot.vx = (nextX - shot.x) / dt;
+    shot.vy = (nextY - shot.y) / dt;
   }
 }
 

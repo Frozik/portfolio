@@ -16,9 +16,9 @@ type NodeState = 'locked' | 'open' | 'cleared';
 
 const NODE_STYLE: Readonly<Record<NodeState, string>> = {
   locked: 'bg-white/5 text-white/30 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]',
-  open: 'bg-cyan-300 text-cyan-950 shadow-[0_0_14px_rgb(56_240_255/0.8)] hover:bg-cyan-100 hover:shadow-[0_0_22px_rgb(56_240_255/1)]',
+  open: 'bg-cyan-300 text-cyan-950 shadow-[0_0_14px_rgb(56_240_255/0.8)] group-hover:scale-115 group-hover:bg-cyan-100 group-hover:shadow-[0_0_22px_rgb(56_240_255/1)] group-active:scale-95',
   cleared:
-    'bg-cyan-950 text-cyan-200 shadow-[inset_0_0_0_1.5px_rgb(56_240_255/0.8)] hover:bg-cyan-300 hover:text-cyan-950 hover:shadow-[0_0_18px_rgb(56_240_255/0.9)]',
+    'bg-cyan-950 text-cyan-200 shadow-[inset_0_0_0_1.5px_rgb(56_240_255/0.8)] group-hover:scale-115 group-hover:bg-cyan-300 group-hover:text-cyan-950 group-hover:shadow-[0_0_18px_rgb(56_240_255/0.9)] group-active:scale-95',
 };
 
 function bossTag(level: LevelDefinition): string | undefined {
@@ -28,7 +28,7 @@ function bossTag(level: LevelDefinition): string | undefined {
   return BOSSES[level.boss.boss].tier === 'boss' ? spaceShooterT.hud.boss : spaceShooterT.miniBoss;
 }
 
-/** One stop on the sector route: its node on the line, its name, and medals; its node on the line launches it. */
+/** One stop on the sector route: its node on the line, its name, and medals; the whole row launches it. */
 export const LevelStop = observer(
   ({
     level,
@@ -66,27 +66,28 @@ export const LevelStop = observer(
           data-testid="launch"
           disabled={!unlocked}
           onClick={handleLaunch}
-          className={cn(
-            'relative z-10 flex size-8 shrink-0 rotate-45 items-center justify-center transition',
-            'enabled:cursor-pointer enabled:hover:scale-115 enabled:active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
-            NODE_STYLE[state]
-          )}
+          className="group flex w-full gap-4 text-left enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
         >
-          <span className="-rotate-45 font-mono text-xs font-bold">
-            {state === 'locked' ? <Lock className="size-3.5" /> : mark}
+          <span
+            className={cn(
+              'relative z-10 flex size-8 shrink-0 rotate-45 items-center justify-center transition',
+              NODE_STYLE[state]
+            )}
+          >
+            <span className="-rotate-45 font-mono text-xs font-bold">
+              {state === 'locked' ? <Lock className="size-3.5" /> : mark}
+            </span>
           </span>
-        </button>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span
               className={cn(
-                'text-xs font-semibold uppercase tracking-[0.18em]',
-                unlocked ? 'text-white' : 'text-white/40'
+                'text-xs font-semibold uppercase tracking-[0.18em] transition-colors',
+                unlocked ? 'text-white group-hover:text-cyan-100' : 'text-white/40'
               )}
             >
               {levelTitle(level)}
             </span>
-            <div className="flex items-center gap-3">
+            <span className="flex flex-wrap items-center gap-3">
               <MedalRow earned={record?.medals ?? []} />
               {!isNil(tag) && (
                 <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-rose-300 [text-shadow:0_0_8px_rgb(255_59_107/0.6)]">
@@ -104,9 +105,9 @@ export const LevelStop = observer(
                   {record?.cheated ? spaceShooterT.clearedWithCheats : spaceShooterT.cleared}
                 </span>
               )}
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
       </li>
     );
   }

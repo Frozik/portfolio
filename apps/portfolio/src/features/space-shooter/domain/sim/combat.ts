@@ -52,6 +52,21 @@ function resolvePlayerShots(world: World, targets: readonly Target[]): void {
   }
 }
 
+/** Ring shots wipe out the enemy shots they pass through and fly on. */
+function clearShotsByRing(world: World): void {
+  for (const ring of world.playerShots) {
+    if (ring.dead || ring.kind !== 'ring') {
+      continue;
+    }
+    for (const shot of world.enemyShots) {
+      if (!shot.dead && Math.hypot(shot.x - ring.x, shot.y - ring.y) < shot.radius + ring.radius) {
+        shot.dead = true;
+        world.events.push({ kind: 'hit', x: shot.x, y: shot.y });
+      }
+    }
+  }
+}
+
 function sweepColumn(
   world: World,
   targets: readonly Target[],
@@ -152,6 +167,7 @@ export function resolveCombat(world: World, dt: number): void {
     sweepColumn(world, targets, beamWidth(level), beamDamagePerSecond(level), dt);
   }
   moveEnemyShots(world, dt);
+  clearShotsByRing(world);
   resolveEnemyShots(world);
   resolveEnemyBeams(world, dt);
   resolveEnemyWaves(world, dt);

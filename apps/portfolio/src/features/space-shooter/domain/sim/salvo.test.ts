@@ -1,3 +1,5 @@
+import { assert } from '@frozik/utils/assert/assert';
+import { isNil } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
 import { getLevel } from '../campaign/campaign';
@@ -81,5 +83,50 @@ describe('ring special', () => {
     expect(ring.some(shot => shot.vx < 0)).toBe(true);
     expect(shotsOf(world, 'missile')).toHaveLength(0);
     expect(chargesLeft(world.player.charges.ring)).toBe(chargesBefore - 1);
+  });
+
+  it('turns clockwise around the ship as it spreads', () => {
+    const world = armedPilot();
+    step(world, 'ring');
+    const bearing = (shot: { x: number; y: number }): number =>
+      Math.atan2(shot.x - world.player.x, world.player.y - shot.y);
+    const distance = (shot: { x: number; y: number }): number =>
+      Math.hypot(shot.x - world.player.x, shot.y - world.player.y);
+    const [shot] = shotsOf(world, 'ring').filter(candidate => candidate.vy < 0);
+    assert(!isNil(shot));
+    const before = { bearing: bearing(shot), distance: distance(shot) };
+    for (let tick = 0; tick < 6; tick++) {
+      step(world);
+    }
+    const turned = Math.atan2(
+      Math.sin(bearing(shot) - before.bearing),
+      Math.cos(bearing(shot) - before.bearing)
+    );
+    expect(turned).toBeGreaterThan(0);
+    expect(distance(shot)).toBeGreaterThan(before.distance);
+  });
+
+  it('wipes out the enemy shots its round shots pass through', () => {
+    const world = armedPilot();
+    step(world, 'ring');
+    const [ring] = shotsOf(world, 'ring');
+    assert(!isNil(ring));
+    world.enemyShots.push({
+      projectile: 'orb',
+      tint: 'enemy',
+      element: undefined,
+      damageScale: 1,
+      homingSeconds: 0,
+      x: ring.x + ring.vx * TICK,
+      y: ring.y + ring.vy * TICK,
+      radius: 4,
+      vx: 0,
+      vy: 0,
+      age: 0,
+      dead: false,
+    });
+    step(world);
+    expect(world.enemyShots).toHaveLength(0);
+    expect(shotsOf(world, 'ring')).toHaveLength(world.loadout.ringShots);
   });
 });

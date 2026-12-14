@@ -16,6 +16,7 @@ const HIT_FLASH = 0.25;
 /** Frost leaves the ship this share of its speed. */
 const CHILLED_SPEED = 0.5;
 const RESPAWN_HEIGHT_SHARE = 0.82;
+const RESPAWN_SHIELD = 5;
 export const PLAYER_HIT_RADIUS = 5;
 export const SHIELD_RADIUS = 40;
 
@@ -136,6 +137,7 @@ function loseLife(world: World): void {
   player.hull = loadout.hull;
   player.barrier = loadout.barrier;
   player.invulnerable = level.respawnInvulnerability;
+  player.shieldTime = Math.max(player.shieldTime, RESPAWN_SHIELD);
   player.boostLevels = 0;
   player.boostTime = 0;
   player.boostPeak = 0;

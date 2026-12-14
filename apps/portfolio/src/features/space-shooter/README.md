@@ -14,8 +14,8 @@ sorties, eleven weapon levels, switching weapons in flight).
   bolt, shard or rocket stretched along its flight) overlaps the ship's outline, the same polygon
   the hull is drawn from; beams and rams test against that outline too. Each shot is first
   turned down by a bounding-box test, so only the few near the ship pay for the exact one.
-- **Sector map**: the levels sit on a route; a tap on a level's diamond launches it, and a locked
-  one stays shut.
+- **Sector map**: the levels sit on a route; a tap anywhere on a level's row — its diamond,
+  name or medals — launches it, and a locked one stays shut.
 - **Control**: on a desktop WASD and the arrows fly the ship; the mouse never steers, so it stays
   free to click the special and weapon buttons. On a touch screen the ship flies at its top speed
   to put its tail (the bottom middle of the hull) under the finger, and stays there when the finger
@@ -34,8 +34,10 @@ sorties, eleven weapon levels, switching weapons in flight).
 - **Specials** sit in a column on the left, lowest nearest the thumb: shield (F) — a few
   seconds of invulnerability; missiles (E) — a fan of homing missiles, as many as the level's
   `salvoMissiles`, that turn onto the nearest enemies; ring (Q) — round shots thrown out on every
-  side of the ship. Each sortie starts with the bought charges plus the level's
-  `specialCharges`, and the level's are spent first; tough enemies sometimes
+  side of the ship; the ring spreads and turns clockwise around the ship, sweeping the gaps
+  between its shots, and wipes out the enemy shots they pass through. Each sortie starts with the
+  bought charges plus the level's `specialCharges`, and the level's are spent first; tough enemies
+  sometimes
   drop a charge of one of them, at the level's `specialDropChance` (0…1, 0.35 in the campaign).
 - **Defence**: hull and barrier share one bar — the green hull from the left, the cyan barrier
   right after it, each as long as its capacity. Hits take the barrier first. The barrier does not
@@ -43,7 +45,8 @@ sorties, eleven weapon levels, switching weapons in flight).
   hull. A hit gives no invulnerability: every shot that lands hurts and a beam burns for as long as
   the ship stays in it; the ship only flashes white for a moment. Each level gives several lives; a lost life
   brings the ship back with a full barrier, blinking and untouchable for a few seconds but still
-  firing.
+  firing, and under a free 5-second shield (a shield already up keeps its longer time, and no charge
+  is spent).
 - **Homing rockets** chase the ship for the level's `homingSeconds` (30 s in the campaign), then
   fly straight on and leave the screen.
 - **Power boosts** (orange “+”) fall from enemies (glowing carriers always drop one): each raises
@@ -90,7 +93,9 @@ sorties, eleven weapon levels, switching weapons in flight).
 - **Hangar**: buy and level five front weapons (Impulse, Fan, Beam, Plasma, Vortex — eleven levels
   each, the volley changes shape as it grows), four ship modules (armour, engine, magnet, barrier),
   and the three specials (power
-  and charges).
+  and charges). Shop buttons are icons with the price beside them, so a row fits a phone: coins
+  buy, rank chevrons upgrade, a battery adds a charge, a star marks the weapon the ship takes off
+  with (the name stays in the button's label and tooltip).
 
 ## Content
 

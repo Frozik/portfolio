@@ -6,7 +6,7 @@ import { stepDeparture } from './departure';
 import { stepPlayer } from './player';
 import { movePlayerShots, stepPlayerWeapons } from './player-weapons';
 import { repairAround } from './repair';
-import { steerMissiles } from './salvo';
+import { spinRing, steerMissiles } from './salvo';
 import { stepScars } from './scars';
 import { advanceScript } from './script';
 import { stepAirUnits, stepGroundUnits } from './units';
@@ -44,6 +44,7 @@ export function stepWorld(world: World, input: PlayerInput, dt: number): void {
     stepPlayerWeapons(world, dt);
   }
   steerMissiles(world, dt);
+  spinRing(world, dt);
   movePlayerShots(world, dt);
   stepAirUnits(world, dt);
   repairAround(world, dt);

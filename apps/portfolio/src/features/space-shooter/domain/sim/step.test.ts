@@ -101,15 +101,17 @@ describe('the ship', () => {
     expect(world.stats.hullDamaged).toBe(true);
   });
 
-  it('loses a life, blinks while respawned, and fails the sortie on the last one', () => {
+  it('loses a life, respawns blinking under a shield, and fails the sortie on the last one', () => {
     const level = getLevel('S1-L1');
     const world = createWorld(level, deriveLoadout(NEW_PILOT));
     damagePlayer(world, 10_000);
     expect(world.player.lives).toBe(level.lives - 1);
     expect(world.player.invulnerable).toBe(level.respawnInvulnerability);
+    expect(world.player.shieldTime).toBe(5);
     damagePlayer(world, 10_000);
     expect(world.player.lives).toBe(level.lives - 1);
     world.player.invulnerable = 0;
+    world.player.shieldTime = 0;
     world.player.lives = 1;
     damagePlayer(world, 10_000);
     expect(world.status).toBe('failed');
