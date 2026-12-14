@@ -1,3 +1,4 @@
+import { PLAYER_HULL_HALF } from '../../../domain/sim/player-hull';
 import {
   barrel,
   canopy,
@@ -11,16 +12,7 @@ import {
 } from '../metal-art';
 import { type CraftRig, NAV_GREEN, NAV_RED } from './rig';
 
-const WINGS = mirrored([
-  [0, -24],
-  [4, -13],
-  [5.6, -1.6],
-  [15.2, 8],
-  [16.8, 15.2],
-  [6.4, 12],
-  [4.8, 16.8],
-  [0, 14.4],
-]);
+const WINGS = mirrored(PLAYER_HULL_HALF);
 const SPINE = mirrored([
   [0, -24],
   [3, -14],

@@ -1,20 +1,22 @@
 import { isNil } from 'lodash-es';
 
+import { bodyOf } from '../content/projectile-body';
 import { PROJECTILES } from '../content/projectiles';
+import type { Point } from '../geometry/capsule-polygon';
 
 import { mountOf } from './beam-mounts';
-import { beamAngle, isBeamLive, moveEnemyShots, shotDamage } from './enemy-shots';
+import { BEAM_REACH, beamAngle, isBeamLive, moveEnemyShots, shotDamage } from './enemy-shots';
 import { resolveEnemyWaves } from './enemy-waves';
-import { chillPlayer, damagePlayer, PLAYER_HIT_RADIUS, SHIELD_RADIUS, stunPlayer } from './player';
+import { chillPlayer, damagePlayer, SHIELD_RADIUS, stunPlayer } from './player';
+import { shotHitsHull, touchesHull } from './player-hull';
 import { activeWeapon, beamDamagePerSecond, beamWidth, isBeamFiring } from './player-weapons';
 import { markScars } from './scars';
 import { collectTargets, hurt, type Target } from './targets';
 import type { World } from './world';
 
 const PLASMA_SPLASH = { base: 14, perLevel: 2.5 } as const;
-const RAM_DAMAGE = 20;
-const RAM_SELF_DAMAGE = 4;
-const SHIELD_RAM_DAMAGE_PER_SECOND = 12;
+/** While a ship and an enemy overlap, both wear down every second they touch. */
+const RAM_DAMAGE_PER_SECOND = { player: 40, enemy: 10 } as const;
 
 function touches(target: Target, x: number, y: number, radius: number): boolean {
   return Math.hypot(target.body.x - x, target.body.y - y) < target.body.radius + radius;
@@ -75,11 +77,12 @@ function resolveEnemyShots(world: World): void {
     if (shot.dead) {
       continue;
     }
-    const distance = Math.hypot(shot.x - player.x, shot.y - player.y);
-    if (player.shieldTime > 0 && distance < SHIELD_RADIUS + shot.radius) {
+    const dx = shot.x - player.x;
+    const dy = shot.y - player.y;
+    if (player.shieldTime > 0 && Math.hypot(dx, dy) < SHIELD_RADIUS + shot.radius) {
       shot.dead = true;
       world.events.push({ kind: 'hit', x: shot.x, y: shot.y });
-    } else if (distance < PLAYER_HIT_RADIUS + shot.radius) {
+    } else if (shotHitsHull(dx, dy, shot.vx, shot.vy, bodyOf(PROJECTILES[shot.projectile]))) {
       shot.dead = true;
       const behaviour = PROJECTILES[shot.projectile];
       stunPlayer(world, behaviour.emp?.stun ?? 0);
@@ -114,9 +117,14 @@ function resolveEnemyBeams(world: World, dt: number): void {
     const angle = beamAngle(beam);
     const dirX = Math.sin(angle);
     const dirY = Math.cos(angle);
-    const along = (player.x - beam.x) * dirX + (player.y - beam.y) * dirY;
-    const across = Math.abs((player.x - beam.x) * dirY - (player.y - beam.y) * dirX);
-    if (along > 0 && across < beam.width / 2 + PLAYER_HIT_RADIUS) {
+    const startX = beam.x - player.x;
+    const startY = beam.y - player.y;
+    const crossesHull = touchesHull({
+      a: [startX, startY],
+      b: [startX + dirX * BEAM_REACH, startY + dirY * BEAM_REACH],
+      radius: beam.width / 2,
+    });
+    if (crossesHull) {
       damagePlayer(world, beam.damagePerSecond * dt);
     }
   }
@@ -127,16 +135,12 @@ function resolveRams(world: World, targets: readonly Target[], dt: number): void
   const { player } = world;
   for (const target of targets) {
     const isGround = world.ground.some(unit => unit === target.body);
-    if (isGround || !touches(target, player.x, player.y, PLAYER_HIT_RADIUS + 4)) {
+    const centre: Point = [target.body.x - player.x, target.body.y - player.y];
+    if (isGround || !touchesHull({ a: centre, b: centre, radius: target.body.radius })) {
       continue;
     }
-    if (player.shieldTime > 0) {
-      hurt(world, target, SHIELD_RAM_DAMAGE_PER_SECOND * dt, false);
-      continue;
-    }
-    if (damagePlayer(world, RAM_DAMAGE)) {
-      hurt(world, target, RAM_SELF_DAMAGE, false);
-    }
+    damagePlayer(world, RAM_DAMAGE_PER_SECOND.player * dt);
+    hurt(world, target, RAM_DAMAGE_PER_SECOND.enemy * dt, false);
   }
 }
 

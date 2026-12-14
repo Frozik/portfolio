@@ -159,6 +159,9 @@ export function moveEnemyShots(world: World, dt: number): void {
   world.enemyShots.push(...fresh);
 }
 
+/** How far a beam reaches from its gun: past any window. */
+export const BEAM_REACH = 1200;
+
 export function beamAngle(beam: EnemyBeam): number {
   const progress = Math.min(Math.max((beam.age - beam.telegraph) / beam.duration, 0), 1);
   return beam.angle + beam.sweep * (progress - 0.5);

@@ -1,3 +1,4 @@
+import { NEEDLE_LENGTH, NEEDLE_WIDTH } from '../../domain/content/projectile-body';
 import type { PlayerShot } from '../../domain/sim/world';
 import { glowFill, glowStroke, PALETTE, regularPolygon, TAU } from './neon';
 
@@ -26,8 +27,6 @@ export const PLAYER_SHOT_TINT: Readonly<Record<PlayerShot['kind'], string>> = {
 
 export const SHOT_GLOW = 10;
 export const CAPSULE_GLOW = 8;
-export const NEEDLE_LENGTH = 10;
-export const NEEDLE_WIDTH = 3;
 export const MINE_RADIUS = 6;
 export const MINE_GLOW = 6;
 /** How far a beam's glow reaches past its core width on each side. */

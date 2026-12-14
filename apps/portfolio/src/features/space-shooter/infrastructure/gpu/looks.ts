@@ -1,10 +1,11 @@
 import type { PickupId } from '../../domain/content/pickups';
+import { BOLT_TAIL, NEEDLE_LENGTH, NEEDLE_WIDTH } from '../../domain/content/projectile-body';
 import type { ProjectileTint } from '../../domain/content/projectile-spec';
 import type { ProjectileId } from '../../domain/content/projectiles';
 import { PROJECTILES } from '../../domain/content/projectiles';
 import type { TurretId } from '../../domain/content/turrets';
 import type { GroundPlacement } from '../../domain/level/level-definition';
-import { BOLT_TAIL, paintBolt, paintEmp, paintShell } from '../render/bolt-art';
+import { paintBolt, paintEmp, paintShell } from '../render/bolt-art';
 import {
   paintHiveRing,
   paintHullShield,
@@ -27,8 +28,6 @@ import {
   ENEMY_SHOT_TINT,
   MINE_GLOW,
   MINE_RADIUS,
-  NEEDLE_LENGTH,
-  NEEDLE_WIDTH,
   paintBeamSlice,
   paintCapsule,
   paintClot,

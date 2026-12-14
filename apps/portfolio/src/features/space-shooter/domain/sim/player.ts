@@ -11,7 +11,8 @@ import { BOTTOM_MARGIN, SIDE_MARGIN, TOP_MARGIN } from './player-bounds';
 import { launchMissiles, launchRing } from './salvo';
 import type { PlayerInput, World } from './world';
 
-const HIT_INVULNERABILITY = 1.2;
+/** How long the ship flashes after a hit; hit sounds and effects repeat no faster than this. */
+const HIT_FLASH = 0.25;
 /** Frost leaves the ship this share of its speed. */
 const CHILLED_SPEED = 0.5;
 const RESPAWN_HEIGHT_SHARE = 0.82;
@@ -70,6 +71,7 @@ function tickSpecials(world: World, dt: number): void {
   const { player } = world;
   player.shieldTime = Math.max(0, player.shieldTime - dt);
   player.invulnerable = Math.max(0, player.invulnerable - dt);
+  player.hitFlash = Math.max(0, player.hitFlash - dt);
   player.magnetTime = Math.max(0, player.magnetTime - dt);
   player.boostTime = Math.max(0, player.boostTime - dt);
   if (player.boostTime <= 0) {
@@ -154,14 +156,15 @@ export function damagePlayer(world: World, amount: number): boolean {
   const absorbed = Math.min(player.barrier, amount);
   player.barrier -= absorbed;
   const rest = amount - absorbed;
+  if (player.hitFlash <= 0) {
+    world.events.push({ kind: 'player-hit', barrier: rest <= 0 });
+  }
+  player.hitFlash = HIT_FLASH;
   if (rest <= 0) {
-    world.events.push({ kind: 'player-hit', barrier: true });
     return true;
   }
   player.hull -= rest;
-  player.invulnerable = HIT_INVULNERABILITY;
   world.stats.hullDamaged = true;
-  world.events.push({ kind: 'player-hit', barrier: false });
   if (player.hull <= 0) {
     loseLife(world);
   }

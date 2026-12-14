@@ -19,18 +19,43 @@ const COLLECT_RADIUS = 16;
 const FALL_SPEED = 45;
 const PICKUP_LIFETIME = 14;
 const FRAGMENT_CREDITS = 25;
+/** What a pickup pays when it has nothing left to give: a full barrier, a full pool, a maxed boost. */
+export const SURPLUS_CREDITS = 10;
 
-function takeBoost(world: World): void {
+/** Answers whether the boost had a level left to add; its time is added either way. */
+function takeBoost(world: World): boolean {
   const { player } = world;
+  const added = player.boostLevels < MAX_BOOST;
   player.boostLevels = Math.min(MAX_BOOST, player.boostLevels + 1);
   player.boostTime += BOOST_SECONDS;
   player.boostPeak = Math.max(player.boostPeak, player.boostTime);
+  return added;
 }
 
 /** A picked-up charge joins the level's pool, up to a few more than the level handed out. */
-function addCharge(world: World, special: SpecialKind): void {
+function addCharge(world: World, special: SpecialKind): boolean {
   const pool = world.player.charges[special];
-  pool.level = Math.min(pool.level + 1, world.level.specialCharges[special] + EXTRA_CHARGES);
+  const cap = world.level.specialCharges[special] + EXTRA_CHARGES;
+  if (pool.level >= cap) {
+    return false;
+  }
+  pool.level += 1;
+  return true;
+}
+
+function restoreBarrier(world: World): boolean {
+  const { player, loadout } = world;
+  if (player.barrier >= loadout.barrier) {
+    return false;
+  }
+  player.barrier = Math.min(loadout.barrier, player.barrier + loadout.barrier * BARRIER_CELL_SHARE);
+  return true;
+}
+
+function paySurplus(world: World, used: boolean): void {
+  if (!used) {
+    world.stats.credits += SURPLUS_CREDITS;
+  }
 }
 
 function apply(world: World, pickup: PickupId): void {
@@ -41,19 +66,16 @@ function apply(world: World, pickup: PickupId): void {
       world.stats.credits += creditValue(pickup);
       break;
     case 'barrier-cell':
-      world.player.barrier = Math.min(
-        world.loadout.barrier,
-        world.player.barrier + world.loadout.barrier * BARRIER_CELL_SHARE
-      );
+      paySurplus(world, restoreBarrier(world));
       break;
     case 'charge:shield':
-      addCharge(world, 'shield');
+      paySurplus(world, addCharge(world, 'shield'));
       break;
     case 'charge:missiles':
-      addCharge(world, 'missiles');
+      paySurplus(world, addCharge(world, 'missiles'));
       break;
     case 'charge:ring':
-      addCharge(world, 'ring');
+      paySurplus(world, addCharge(world, 'ring'));
       break;
     case 'magnet':
       world.player.magnetTime = MAGNET_SECONDS;
@@ -63,7 +85,7 @@ function apply(world: World, pickup: PickupId): void {
       world.stats.credits += FRAGMENT_CREDITS;
       break;
     case 'boost':
-      takeBoost(world);
+      paySurplus(world, takeBoost(world));
       break;
     default:
       assertNever(pickup);

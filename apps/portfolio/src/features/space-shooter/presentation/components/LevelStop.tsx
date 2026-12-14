@@ -11,14 +11,14 @@ import type { LevelDefinition } from '../../domain/level/level-definition';
 import { levelTitle } from '../level-title';
 import { spaceShooterT } from '../translations';
 import { MedalRow } from './MedalRow';
-import { NeonButton } from './NeonButton';
 
 type NodeState = 'locked' | 'open' | 'cleared';
 
 const NODE_STYLE: Readonly<Record<NodeState, string>> = {
   locked: 'bg-white/5 text-white/30 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.15)]',
-  open: 'bg-cyan-300 text-cyan-950 shadow-[0_0_14px_rgb(56_240_255/0.8)]',
-  cleared: 'bg-cyan-950 text-cyan-200 shadow-[inset_0_0_0_1.5px_rgb(56_240_255/0.8)]',
+  open: 'bg-cyan-300 text-cyan-950 shadow-[0_0_14px_rgb(56_240_255/0.8)] hover:bg-cyan-100 hover:shadow-[0_0_22px_rgb(56_240_255/1)]',
+  cleared:
+    'bg-cyan-950 text-cyan-200 shadow-[inset_0_0_0_1.5px_rgb(56_240_255/0.8)] hover:bg-cyan-300 hover:text-cyan-950 hover:shadow-[0_0_18px_rgb(56_240_255/0.9)]',
 };
 
 function bossTag(level: LevelDefinition): string | undefined {
@@ -28,7 +28,7 @@ function bossTag(level: LevelDefinition): string | undefined {
   return BOSSES[level.boss.boss].tier === 'boss' ? spaceShooterT.hud.boss : spaceShooterT.miniBoss;
 }
 
-/** One stop on the sector route: its node on the line, its name, medals and the launch button. */
+/** One stop on the sector route: its node on the line, its name, and medals; its node on the line launches it. */
 export const LevelStop = observer(
   ({
     level,
@@ -60,16 +60,22 @@ export const LevelStop = observer(
             )}
           />
         )}
-        <span
+        <button
+          type="button"
+          aria-label={`${unlocked ? spaceShooterT.launch : spaceShooterT.locked}: ${levelTitle(level)}`}
+          data-testid="launch"
+          disabled={!unlocked}
+          onClick={handleLaunch}
           className={cn(
-            'relative z-10 flex size-8 shrink-0 rotate-45 items-center justify-center',
+            'relative z-10 flex size-8 shrink-0 rotate-45 items-center justify-center transition',
+            'enabled:cursor-pointer enabled:hover:scale-115 enabled:active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
             NODE_STYLE[state]
           )}
         >
           <span className="-rotate-45 font-mono text-xs font-bold">
             {state === 'locked' ? <Lock className="size-3.5" /> : mark}
           </span>
-        </span>
+        </button>
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span
@@ -100,14 +106,6 @@ export const LevelStop = observer(
               )}
             </div>
           </div>
-          <NeonButton
-            size="sm"
-            tone={state === 'open' ? 'primary' : 'secondary'}
-            disabled={!unlocked}
-            onClick={handleLaunch}
-          >
-            {unlocked ? spaceShooterT.launch : spaceShooterT.locked}
-          </NeonButton>
         </div>
       </li>
     );

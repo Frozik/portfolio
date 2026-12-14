@@ -1,7 +1,5 @@
+import { BOLT_TAIL } from '../../domain/content/projectile-body';
 import { glowFill, glowStroke, TAU } from './neon';
-
-/** How far a bolt's streak runs behind its head, in shares of its radius. */
-export const BOLT_TAIL = 3.2;
 
 /** An energy bolt pointing down: a hot head and a streak of charge behind it. */
 export function paintBolt(color: string, radius: number) {

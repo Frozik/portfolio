@@ -3,7 +3,7 @@ import { isNil } from 'lodash-es';
 
 import type { BeamTint } from '../../domain/content/fire-pattern-spec';
 import { PROJECTILES } from '../../domain/content/projectiles';
-import { beamAngle, isBeamLive } from '../../domain/sim/enemy-shots';
+import { BEAM_REACH, beamAngle, isBeamLive } from '../../domain/sim/enemy-shots';
 import { activeWeapon, beamWidth, isBeamFiring } from '../../domain/sim/player-weapons';
 import { RESCUE_SECONDS } from '../../domain/sim/units';
 import type { EnemyBeam, PlayerShot, SimEvent, World } from '../../domain/sim/world';
@@ -20,7 +20,6 @@ import { writeScars } from './scar-writer';
 import { writeEnemyWaves } from './wave-writer';
 
 const DRAW_MARGIN = 160;
-const BEAM_REACH = 1200;
 const BEAM_COLOR = '#8fb8ff';
 const BARRIER_FLASH_SECONDS = 0.3;
 const PICKUP_FADE_AGE = 11;
@@ -370,7 +369,9 @@ function playerPose(world: World, time: number): readonly RigPose[] {
   if (world.status === 'failed' || blinking) {
     return [];
   }
-  return [{ look: PLAYER_SHIP, x: player.x, y: player.y, alpha: 1, flash: 0 }];
+  return [
+    { look: PLAYER_SHIP, x: player.x, y: player.y, alpha: 1, flash: flashOf(player.hitFlash) },
+  ];
 }
 
 function beamEnd(beam: EnemyBeam): readonly [number, number] {

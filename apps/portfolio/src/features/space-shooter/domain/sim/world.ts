@@ -210,7 +210,10 @@ interface PlayerState {
   targetY: number;
   hull: number;
   barrier: number;
+  /** Only after a respawn: hits do nothing while it lasts. */
   invulnerable: number;
+  /** Seconds the ship still flashes from the last hit. */
+  hitFlash: number;
   lives: number;
   fireCooldown: number;
   /** The front weapon in use, one of the loadout's arsenal. */

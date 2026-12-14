@@ -112,7 +112,7 @@ export const SudokuField = observer(
             completed ? SOLVED_FRAME_CLASS : FRAME_CLASS
           )}
           style={fieldGridStyle}
-          onMouseOut={handleOutCell}
+          onPointerLeave={handleOutCell}
         >
           <FieldGroups
             field={field}

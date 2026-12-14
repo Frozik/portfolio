@@ -10,6 +10,12 @@ sorties, eleven weapon levels, switching weapons in flight).
 
 ## Playing
 
+- **Hits follow the shapes**: a shot hurts the ship when its drawn body (a ball, or a needle,
+  bolt, shard or rocket stretched along its flight) overlaps the ship's outline, the same polygon
+  the hull is drawn from; beams and rams test against that outline too. Each shot is first
+  turned down by a bounding-box test, so only the few near the ship pay for the exact one.
+- **Sector map**: the levels sit on a route; a tap on a level's diamond launches it, and a locked
+  one stays shut.
 - **Control**: on a desktop WASD and the arrows fly the ship; the mouse never steers, so it stays
   free to click the special and weapon buttons. On a touch screen the ship flies at its top speed
   to put its tail (the bottom middle of the hull) under the finger, and stays there when the finger
@@ -34,7 +40,8 @@ sorties, eleven weapon levels, switching weapons in flight).
 - **Defence**: hull and barrier share one bar — the green hull from the left, the cyan barrier
   right after it, each as long as its capacity. Hits take the barrier first. The barrier does not
   regrow by itself: cyan barrier cells dropped by enemies restore half of it. Nothing repairs the
-  hull. A hull hit costs a moment of invulnerability. Each level gives several lives; a lost life
+  hull. A hit gives no invulnerability: every shot that lands hurts and a beam burns for as long as
+  the ship stays in it; the ship only flashes white for a moment. Each level gives several lives; a lost life
   brings the ship back with a full barrier, blinking and untouchable for a few seconds but still
   firing.
 - **Homing rockets** chase the ship for the level's `homingSeconds` (30 s in the campaign), then
@@ -43,6 +50,8 @@ sorties, eleven weapon levels, switching weapons in flight).
   the weapon in use a level, up to three, and adds 15 s to the time left. A yellow gauge under the
   defence bar empties as that time runs out; its full length is the most boost time there has
   been since the boosts began. Boosts never swap the weapon you bought for another.
+- **Surplus pickups pay**: a pickup with nothing left to give is worth 10 coins — a barrier cell
+  on a full barrier, a charge on a full pool, a boost past the third level (its 15 s still count).
 - **On a touch screen** the specials and the weapons hide behind the screen edges: a swipe in from
   the left edge (or a tap on the small tab there) slides out the specials, a swipe up from the
   bottom (or a tap on its tab, shown only with a choice of weapons) the weapons. The sortie holds
@@ -175,7 +184,8 @@ Warden splits light through prisms; the Devourer drags you in and calls the whol
   to their ring.
 - **Firepower multiplies what a gun's owner fires**: the rank and file — air ships and ground
   guns — hit 1.5× the catalogue damage (`LINE_FIREPOWER`), a mini-boss 2×, a boss and its detached
-  parts 2.5×. Ramming is the same 20 for everyone.
+  parts 2.5×. Ramming is the same for everyone and lasts while the two touch: the ship loses 40 a
+  second, the enemy 10 a second (only the enemy wears down when the shield is up).
 - **Validation is a test.** `validateLevel` and `validateBoss` check ids, trigger references and
   cycles, footprints and overlaps, mounts against terrain, terrain coverage, boss slots, rescue
   pods, duration, lives and the window proportion; every campaign level is run through them, and

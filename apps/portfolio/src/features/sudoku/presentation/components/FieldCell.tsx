@@ -1,11 +1,15 @@
 import { cn } from '@frozik/components/components/cn';
 import { isEmpty, isNil } from 'lodash-es';
 import { observer } from 'mobx-react-lite';
+import type { PointerEvent } from 'react';
 import { useEventCallback } from 'usehooks-ts';
 
 import { canPlaceValue, cellAt } from '../../domain/services';
 import type { IField, ITool } from '../../domain/types';
 import { ECellStatus, EFieldType } from '../../domain/types';
+
+/** A tap leaves no pointer to follow, so the crosshair would stick on the last tapped cell. */
+const MOUSE_POINTER = 'mouse';
 
 /** Board tints are mixed into the card colour so the grid lines behind the cells never show through. */
 const PLACEABLE_CELL_CLASS =
@@ -52,7 +56,11 @@ export const FieldCell = observer(
     const noteSize = Math.floor(cellSize / field.size);
     const showsNotes = !hasValue && hasNotes;
 
-    const handleMouseOver = useEventCallback(() => onOverCell(globalRow, globalColumn));
+    const handlePointerOver = useEventCallback((event: PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === MOUSE_POINTER) {
+        onOverCell(globalRow, globalColumn);
+      }
+    });
     const handleClick = useEventCallback(() => onClickCell(globalRow, globalColumn));
 
     const isFixed = type === EFieldType.Fixed;
@@ -73,7 +81,7 @@ export const FieldCell = observer(
           'flex min-h-0 min-w-0 overflow-hidden bg-landing-bg-card leading-none transition-colors',
           isRowOrColumnHovered && CROSSHAIR_CELL_CLASS,
           isFixed
-            ? 'cursor-not-allowed font-medium text-landing-fg'
+            ? 'cursor-not-allowed font-medium text-landing-fg-dim'
             : cn('cursor-pointer font-light text-landing-accent', HOVERED_CELL_CLASS),
           isPlaceable && PLACEABLE_CELL_CLASS,
           hasValue && 'items-center justify-center',
@@ -92,7 +100,7 @@ export const FieldCell = observer(
               }
             : {}),
         }}
-        onMouseOver={handleMouseOver}
+        onPointerOver={handlePointerOver}
         onClick={handleClick}
       >
         {hasValue

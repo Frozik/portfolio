@@ -27,6 +27,7 @@ export function createWorld(level: LevelDefinition, loadout: Loadout): World {
       hull: loadout.hull,
       barrier: loadout.barrier,
       invulnerable: 0,
+      hitFlash: 0,
       lives: level.lives,
       fireCooldown: 0,
       weapon: loadout.front.kind,

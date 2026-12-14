@@ -16,9 +16,9 @@ corner brackets, a mono level number, rising bars, a one-line hint, and a
 miniature board whose given count drops with the level — an illustration
 built from a fixed solved grid, not the puzzle you will get.
 
-The board speaks the same palette. Givens are written in the foreground colour,
+The board speaks the same palette. Givens are written in the dimmed foreground colour,
 the player's digits in the accent ink, notes faint. Every state is a tint
-mixed into the cell colour, never a glow: the row and column under the pointer,
+mixed into the cell colour, never a glow: the row and column under the mouse (a tap leaves none),
 the picked number (yellow digits and notes on a yellow tint, givens and the player's alike), legal targets in pen mode (green), conflicts
 (red over the ink). The box lines are the frame showing through the gaps and
 turn green once the puzzle is solved, and the moment the last digit lands a
