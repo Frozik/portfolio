@@ -12,6 +12,7 @@ import {
   dialerLedger,
   dialerLog,
   dialerMissedNotice,
+  dialerRingtonePlayers,
   dialerRingtonesPlaying,
   endTestlineCalls,
   freshNumber,
@@ -115,6 +116,12 @@ describe('the call path', () => {
         calls => calls[0]?.phase === 'Active',
         CALL_TIMEOUT_MS
       );
+      await waitFor(
+        'the first ringtone stopped',
+        dialerRingtonesPlaying,
+        playing => playing === 0,
+        CALL_TIMEOUT_MS
+      );
       await ringFromTestline(freshNumber());
       const calls = await waitFor(
         'the second call',
@@ -122,11 +129,11 @@ describe('the call path', () => {
         found => found.length === 2 && found[1]?.phase === 'Ringing',
         CALL_TIMEOUT_MS
       );
-      const playing = await dialerRingtonesPlaying();
+      const playing = await dialerRingtonePlayers();
       await endTestlineCalls('remote');
       await noCalls();
 
-      assert.deepEqual([calls.map(call => call.phase), playing], [['Active', 'Ringing'], 0]);
+      assert.deepEqual([calls.map(call => call.phase), playing], [['Active', 'Ringing'], []]);
     }
   );
 

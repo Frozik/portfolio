@@ -15,18 +15,34 @@ import {
 const DIALER = 'io.github.frozik.smartdialer';
 const FIRST_START_LIMIT_MS = 120_000;
 const DIALER_TASK = /A=\d+:io\.github\.frozik\.smartdialer[\s}]/;
+const TASK_KILLED = /Destroy timeout of remove-task.*A=\d+:io\.github\.frozik\.smartdialer\}/;
 
-async function dialerTaskGone(): Promise<boolean> {
-  return !DIALER_TASK.test(await adb('shell', 'dumpsys', 'activity', 'activities'));
+async function deviceTime(): Promise<string> {
+  return (await adb('shell', "date '+%m-%d %H:%M:%S.000'")).trim();
+}
+
+/** The old task is gone, or the system gave up waiting for it and killed what ran in it. */
+async function oldTaskSettled(since: string): Promise<boolean> {
+  if (!DIALER_TASK.test(await adb('shell', 'dumpsys', 'activity', 'activities'))) {
+    return true;
+  }
+  return TASK_KILLED.test(await adb('logcat', '-d', '-T', since, '-s', 'ActivityTaskManager'));
 }
 
 /**
  * As after a fresh install: no data, no role, battery limits on. `pm clear` removes the dialer's
- * task after it returns, and a start in between is killed with the old task.
+ * task after it returns, sometimes only after a timeout that kills what runs in it — a start in
+ * between is killed with the old task.
  */
 async function freshStart(): Promise<void> {
+  const cleared = await deviceTime();
   await adb('shell', 'pm', 'clear', DIALER);
-  await waitFor("the dialer's old task gone", dialerTaskGone, Boolean, CALL_TIMEOUT_MS);
+  await waitFor(
+    "the dialer's old task settled",
+    () => oldTaskSettled(cleared),
+    Boolean,
+    CALL_TIMEOUT_MS
+  );
   await adb('shell', 'cmd', 'role', 'remove-role-holder', 'android.app.role.DIALER', DIALER);
   await adb('shell', 'dumpsys', 'deviceidle', 'whitelist', `-${DIALER}`);
   await screenUnlocked();

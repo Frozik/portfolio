@@ -111,8 +111,8 @@ async function dialerUid(): Promise<string> {
   return uid;
 }
 
-/** The dialer's own players with the ringtone's usage that are playing, unmuted, right now. */
-export async function dialerRingtonesPlaying(): Promise<number> {
+/** The dialer's own players with the ringtone's usage that are playing, unmuted, right now, as `dumpsys audio` lists them. */
+export async function dialerRingtonePlayers(): Promise<readonly string[]> {
   const uid = await dialerUid();
   const audio = await adb('shell', 'dumpsys', 'audio');
   return audio
@@ -124,7 +124,12 @@ export async function dialerRingtonesPlaying(): Promise<number> {
         line.includes('state:started') &&
         line.includes('usage=USAGE_NOTIFICATION_RINGTONE') &&
         line.includes('mutedState:none')
-    ).length;
+    )
+    .map(line => line.trim());
+}
+
+export async function dialerRingtonesPlaying(): Promise<number> {
+  return (await dialerRingtonePlayers()).length;
 }
 
 /** Whether the dialer holds the wakelock it keeps while a call waits for the filter. */
