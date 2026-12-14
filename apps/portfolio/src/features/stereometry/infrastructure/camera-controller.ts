@@ -1,3 +1,4 @@
+import { assertNever } from '@frozik/utils/assert/assertNever';
 import { createPointerGestureTracker } from '@frozik/utils/webgpu/pointerGestureTracker';
 import { fitCameraDistance } from '../domain/camera-fit';
 import { viewportAspect } from '../domain/camera-projection';
@@ -31,6 +32,10 @@ export interface OrbitalCameraController {
    *  (e.g. a capture-phase handler stopped propagation). Used by the drag-connector
    *  to hand off the first finger when a second arrives so pinch-zoom still works. */
   registerExternalPointer(pointerId: number, clientX: number, clientY: number): void;
+  /** Starts the glide a flick of the pointer would, in screen pixels per frame: a keyboard move. */
+  nudge(mode: CameraInteractionMode, deltaX: number, deltaY: number): void;
+  /** Eases the distance to `scale` times the current one, as a pinch does: below 1 comes closer. */
+  zoom(scale: number): void;
   destroy(): void;
 }
 
@@ -248,6 +253,23 @@ export function createOrbitalCameraController(
     registerExternalPointer(pointerId: number, clientX: number, clientY: number): void {
       gestureTracker.registerExternalPointer(pointerId, clientX, clientY);
     },
+
+    nudge(mode: CameraInteractionMode, deltaX: number, deltaY: number): void {
+      resetVelocity();
+      switch (mode) {
+        case 'rotate':
+          azimuthVelocity = deltaX;
+          break;
+        case 'pan':
+          panVelocityX = deltaX;
+          panVelocityY = deltaY;
+          break;
+        default:
+          assertNever(mode);
+      }
+    },
+
+    zoom: handlePinch,
 
     destroy(): void {
       resizeObserver.disconnect();

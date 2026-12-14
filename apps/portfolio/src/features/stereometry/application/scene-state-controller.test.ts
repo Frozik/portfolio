@@ -136,6 +136,33 @@ describe('scene state controller', () => {
     expect(findLine(constructionLineId)).toBeUndefined();
   });
 
+  it('removing the selection takes away a construction line, collapses an extended edge and keeps a plain edge', () => {
+    const { controller } = createController();
+    const findLine = (lineId: number) =>
+      controller.getTopology().lines.find(line => line.lineId === lineId);
+
+    controller.connectVertices(BASE_POINT, APEX);
+    const constructionLineId = controller.getTopology().lines.at(-1)?.lineId ?? -1;
+    controller.setSelection({ type: 'line', lineId: constructionLineId });
+    controller.removeSelectedLine();
+    expect(findLine(constructionLineId)).toBeUndefined();
+    expect(controller.hasSelection()).toBe(false);
+
+    controller.toggleLineExtension(0);
+    controller.setSelection({ type: 'line', lineId: 0 });
+    controller.removeSelectedLine();
+    expect(findLine(0)?.kind).toBe('edge');
+
+    const movesBefore = controller.history.moveCount;
+    controller.setSelection({ type: 'line', lineId: 0 });
+    controller.removeSelectedLine();
+    expect(findLine(0)?.kind).toBe('edge');
+    expect(controller.history.moveCount).toBe(movesBefore);
+
+    controller.removeSelectedLine();
+    expect(controller.getTopology().lines).toHaveLength(EDGE_COUNT);
+  });
+
   it('a preview line shows up in the next frame and disappears when cleared', () => {
     const { controller, frames } = createController();
     const segmentsBefore = frames.at(-1)?.segments.length ?? 0;

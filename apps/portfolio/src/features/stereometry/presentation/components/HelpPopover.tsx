@@ -88,6 +88,24 @@ export const HelpPopover = memo(() => {
             </li>
             <li>
               <strong className="text-neutral-100">
+                {stereometryT.help.controlLabels.deleteKey}
+              </strong>{' '}
+              — {stereometryT.help.controls.deleteKey}
+            </li>
+            <li>
+              <strong className="text-neutral-100">
+                {stereometryT.help.controlLabels.arrowKeys}
+              </strong>{' '}
+              — {stereometryT.help.controls.arrowKeys}
+            </li>
+            <li>
+              <strong className="text-neutral-100">
+                {stereometryT.help.controlLabels.shiftArrowKeys}
+              </strong>{' '}
+              — {stereometryT.help.controls.shiftArrowKeys}
+            </li>
+            <li>
+              <strong className="text-neutral-100">
                 {stereometryT.help.controlLabels.dragVertex}
               </strong>{' '}
               — {stereometryT.help.controls.dragVertex}

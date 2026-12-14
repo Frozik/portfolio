@@ -17,8 +17,8 @@ of solids.
 - Drag a line onto a vertex to drop a parallel line through that
   point; a quick tap selects the line, and a tap on a vertex then drops
   the parallel too
-- Double-click a line to delete it; duplicate lines are ignored
-  automatically
+- Double-click a line, or select it and press Delete or Backspace, to
+  delete it; duplicate lines are ignored automatically
 - Intersection points appear wherever two lines cross and become
   first-class snap targets for new lines
 - Full undo / redo history, kept in the browser history: every move is an
@@ -44,7 +44,8 @@ of solids.
 
 **Interactions:**
 - Drag to rotate the camera, Shift+drag to pan, scroll or pinch to
-  zoom — with inertia on all three
+  zoom — with inertia on all three; on a keyboard the arrows pan,
+  Shift+←/→ rotates and Shift+↑/↓ zooms, with the same glide
 - The starting zoom fits the canvas: the camera backs off until the solid,
   the given elements and the answer all fit the viewport's actual shape, so
   a portrait phone shows the whole drawing; it keeps refitting on resize or

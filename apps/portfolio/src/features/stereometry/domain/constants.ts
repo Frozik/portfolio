@@ -16,6 +16,12 @@ export const MOUSE_ROTATE_SENSITIVITY = 0.005;
 export const MOUSE_PAN_SENSITIVITY = 0.003;
 export const WHEEL_ZOOM_SENSITIVITY = 0.01;
 export const INERTIA_DAMPING = 0.95;
+/** An arrow press glides the figure like a flick of this many pixels per frame: about a tenth of the view. */
+export const KEY_PAN_VELOCITY = 2;
+/** A Shift+arrow press turns the figure like a flick of this many pixels per frame: about 17°. */
+export const KEY_ROTATE_VELOCITY = 3;
+/** A Shift+↑ press brings the camera this much closer; Shift+↓ takes it back by the same step. */
+export const KEY_ZOOM_SCALE = 0.9;
 export const INERTIA_MIN_VELOCITY = 0.1;
 /**
  * If the pointer was held still for longer than this before release,

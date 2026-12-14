@@ -10,7 +10,15 @@ import {
   computeProjectionMatrix,
   viewportAspect,
 } from '../../domain/camera-projection';
-import { FPS_IDLE, FPS_INTERACTION, FPS_RESIZE, MSAA_SAMPLE_COUNT } from '../../domain/constants';
+import {
+  FPS_IDLE,
+  FPS_INTERACTION,
+  FPS_RESIZE,
+  KEY_PAN_VELOCITY,
+  KEY_ROTATE_VELOCITY,
+  KEY_ZOOM_SCALE,
+  MSAA_SAMPLE_COUNT,
+} from '../../domain/constants';
 import { preparePuzzle } from '../../domain/geometry';
 import type { FigureTopology } from '../../domain/topology-types';
 import type { CameraInteractionMode, PuzzleDefinition } from '../../domain/types';
@@ -18,6 +26,7 @@ import type { OrbitalCameraController } from '../../infrastructure/camera-contro
 import { createOrbitalCameraController } from '../../infrastructure/camera-controller';
 import { createClickDetector } from '../../infrastructure/click-detector';
 import { createDragToConnectController } from '../../infrastructure/drag-connector';
+import { attachKeyBindings } from '../../infrastructure/key-bindings';
 import { SceneLayer } from '../../infrastructure/layers/scene-layer';
 import { createSceneHitTester } from '../scene-hit-tester';
 import type { SceneHistoryState } from '../scene-state-controller';
@@ -89,6 +98,43 @@ export function runStereometry(params: IStereometryRunParams): StereometryContro
 
   const cleanupClickDetector = createClickDetector(canvas, onCanvasClick);
 
+  function nudgeCamera(mode: CameraInteractionMode, deltaX: number, deltaY: number): VoidFunction {
+    return () => {
+      raiseInteractionFps();
+      camera.nudge(mode, deltaX, deltaY);
+    };
+  }
+
+  function zoomCamera(scale: number): VoidFunction {
+    return () => {
+      raiseInteractionFps();
+      camera.zoom(scale);
+    };
+  }
+
+  const detachKeyBindings = attachKeyBindings([
+    { key: 'Delete', run: sceneState.removeSelectedLine },
+    { key: 'Backspace', run: sceneState.removeSelectedLine },
+    { key: 'ArrowLeft', repeats: true, run: nudgeCamera('pan', -KEY_PAN_VELOCITY, 0) },
+    { key: 'ArrowRight', repeats: true, run: nudgeCamera('pan', KEY_PAN_VELOCITY, 0) },
+    { key: 'ArrowUp', repeats: true, run: nudgeCamera('pan', 0, -KEY_PAN_VELOCITY) },
+    { key: 'ArrowDown', repeats: true, run: nudgeCamera('pan', 0, KEY_PAN_VELOCITY) },
+    {
+      key: 'ArrowLeft',
+      shift: true,
+      repeats: true,
+      run: nudgeCamera('rotate', -KEY_ROTATE_VELOCITY, 0),
+    },
+    {
+      key: 'ArrowRight',
+      shift: true,
+      repeats: true,
+      run: nudgeCamera('rotate', KEY_ROTATE_VELOCITY, 0),
+    },
+    { key: 'ArrowUp', shift: true, repeats: true, run: zoomCamera(KEY_ZOOM_SCALE) },
+    { key: 'ArrowDown', shift: true, repeats: true, run: zoomCamera(1 / KEY_ZOOM_SCALE) },
+  ]);
+
   const cleanupDragConnector = createDragToConnectController(canvas, {
     performInitialHitTest: hitTester.hitTestDragStart,
     performSnapHitTest: hitTester.hitTestSnapVertex,
@@ -126,6 +172,7 @@ export function runStereometry(params: IStereometryRunParams): StereometryContro
       canvas.removeEventListener('pointermove', raiseInteractionFps);
       canvas.removeEventListener('wheel', raiseInteractionFps);
       cleanupClickDetector();
+      detachKeyBindings();
       cleanupDragConnector();
       stopGpuApp();
     },

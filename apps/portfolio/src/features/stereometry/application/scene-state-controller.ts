@@ -68,6 +68,8 @@ export interface SceneStateController {
   createParallelLineAtVertex(vertexPosition: Vec3Array): void;
   /** Extends a finite line, collapses an extended one, removes a construction line. */
   toggleLineExtension(lineId: number): void;
+  /** Removes the selected construction line or collapses the selected extended one; a figure edge or given segment stays. */
+  removeSelectedLine(): void;
   undo(): void;
   redo(): void;
   /** Binds the renderer and immediately pushes the current scene into it. */
@@ -214,6 +216,31 @@ export function createSceneStateController(
     }
   }
 
+  function removeSelectedLine(): void {
+    if (selection.type !== 'line') {
+      return;
+    }
+    const selectedLineId = selection.lineId;
+    const line = sceneTopology.lines.find(candidate => candidate.lineId === selectedLineId);
+    setSelection(SELECTION_NONE);
+    if (line === undefined) {
+      return;
+    }
+
+    switch (line.kind) {
+      case 'edge':
+      case 'segment':
+        break;
+      case 'edge-extended':
+      case 'segment-extended':
+      case 'line':
+        toggleLineExtension(selectedLineId);
+        break;
+      default:
+        assertNever(line.kind);
+    }
+  }
+
   function restoreState(state: SceneTopology | undefined): void {
     if (state === undefined) {
       return;
@@ -246,6 +273,7 @@ export function createSceneStateController(
     connectVertices,
     createParallelLineAtVertex,
     toggleLineExtension,
+    removeSelectedLine,
     undo,
     redo,
     attachRenderer,
