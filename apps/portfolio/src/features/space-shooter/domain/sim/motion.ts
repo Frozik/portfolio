@@ -227,9 +227,13 @@ export function createMotion(ref: MovementRef, env: MotionEnv): Motion {
           originX ??= body.x;
           elapsed += dt;
           body.y += spec.speed * placement.speed * dt;
-          body.x =
-            originX +
-            spec.amplitude * stepEnv.fieldWidth * Math.sin((elapsed / spec.period) * 2 * Math.PI);
+          const swing = spec.amplitude * stepEnv.fieldWidth;
+          const centre = clamp(
+            originX,
+            stepEnv.fieldLeft + swing,
+            stepEnv.fieldLeft + stepEnv.fieldWidth - swing
+          );
+          body.x = centre + swing * Math.sin((elapsed / spec.period) * 2 * Math.PI);
           return isOffscreen(body, stepEnv) ? 'gone' : 'moving';
         },
         telegraphing: steady,
