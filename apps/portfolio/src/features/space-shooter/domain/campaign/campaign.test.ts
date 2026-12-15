@@ -1,6 +1,8 @@
 import { isNil } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
+import { BOSS_HEALTH } from '../bosses/boss-definition';
+import { BOSSES, type BossId } from '../bosses/bosses';
 import { ENEMIES, type EnemyId } from '../content/enemies';
 import { enemyForce } from '../level/enemy-force';
 import type { WaveDefinition } from '../level/level-definition';
@@ -57,6 +59,27 @@ describe('campaign', () => {
     const toughness = CAMPAIGN.map(level => level.toughness ?? 1);
     expect(Math.min(...toughness)).toBeGreaterThan(0.8);
     expect(Math.max(...toughness)).toBeLessThan(1.35);
+  });
+
+  it('gives every boss past the first sector the same health, and every mini-boss its own', () => {
+    const healthOf = (boss: BossId) => BOSSES[boss].parts.find(part => part.role === 'core')?.hp;
+    const later = CAMPAIGN.filter(level => level.sector > 1).flatMap(level =>
+      isNil(level.boss) ? [] : [level.boss.boss]
+    );
+    for (const boss of later) {
+      expect(healthOf(boss)).toBe(BOSS_HEALTH[BOSSES[boss].tier]);
+    }
+  });
+
+  it("keeps the first sector's bosses lighter, for a pilot who has only just begun", () => {
+    for (const level of CAMPAIGN.filter(candidate => candidate.sector === 1)) {
+      if (isNil(level.boss)) {
+        continue;
+      }
+      const spec = BOSSES[level.boss.boss];
+      const core = spec.parts.find(part => part.role === 'core');
+      expect(core?.hp).toBeLessThan(BOSS_HEALTH[spec.tier] / 2);
+    }
   });
 
   it('finds a level by its id', () => {

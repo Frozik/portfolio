@@ -46,7 +46,7 @@ describe('validateBoss', () => {
     const boss = {
       ...BOSSES.chameleon,
       parts: BOSSES.chameleon.parts.map(part =>
-        part.id === 'gun-1' ? { ...part, deploysIn: 7 } : part
+        part.id === 'laser-left' ? { ...part, deploysIn: 7 } : part
       ),
     };
     expect(validateBoss(boss).map(violation => violation.rule)).toContain('part-phases');

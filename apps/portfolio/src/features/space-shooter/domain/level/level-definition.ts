@@ -170,6 +170,8 @@ export interface LevelDefinition {
   /** The level's finale: the track holds while it fights, and the level ends a little after it falls. */
   readonly boss?: BossEncounter;
   readonly next: readonly LevelId[];
+  /** A boss-arena rehearsal: always open, it pays nothing and leaves no record. */
+  readonly practice?: boolean;
   /** Multiplies the health of the level's enemy ships; later sectors are tougher. */
   readonly toughness?: number;
   /** The health of each of the level's guns, in place of the catalogue's. */

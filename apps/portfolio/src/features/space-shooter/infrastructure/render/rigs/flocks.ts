@@ -39,19 +39,46 @@ export const dustMoth: CraftRig = {
   rotors: [],
 };
 
-/** A wisp: a knot of violet light. */
+const WISP = { pale: '#efe4ff', core: '#5ff0e0', veil: 'rgba(126,84,230,0.38)' } as const;
+
+/** The wisp's wings: a crescent bowed forward, its horns swept back. */
+function wispWings(ctx: CanvasRenderingContext2D): void {
+  ctx.beginPath();
+  ctx.moveTo(-11, -6);
+  ctx.quadraticCurveTo(-9, 8, 0, 10);
+  ctx.quadraticCurveTo(9, 8, 11, -6);
+  ctx.quadraticCurveTo(5, 1, 0, 2);
+  ctx.quadraticCurveTo(-5, 1, -11, -6);
+  ctx.closePath();
+}
+
+/** The wisp: a small alien glider of the nebula — a neon crescent, a seeing core, two trailing threads. */
 export const wisp: CraftRig = {
-  extent: 12,
+  extent: 14,
   height: 20,
-  silhouette: ellipse(0, 0, 6, 6),
+  silhouette: wispWings,
   body: ctx => {
-    glowDot(ctx, 0, 0, 7, ION);
+    ctx.save();
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 0, 4, 0, Math.PI * 2);
-    glowStroke(ctx, '#e6d8ff', 1, 4);
+    ctx.moveTo(-11, -6);
+    ctx.quadraticCurveTo(-12, -10, -8, -13);
+    ctx.moveTo(11, -6);
+    ctx.quadraticCurveTo(12, -10, 8, -13);
+    glowStroke(ctx, ION, 0.9, 3);
+    wispWings(ctx);
+    ctx.fillStyle = WISP.veil;
+    ctx.fill();
+    glowStroke(ctx, ION, 1.4, 5);
+    ctx.beginPath();
+    ctx.moveTo(-7, -1);
+    ctx.quadraticCurveTo(0, 6, 7, -1);
+    glowStroke(ctx, WISP.pale, 0.7, 2);
+    ctx.restore();
+    glowDot(ctx, 0, 4, 4, WISP.core);
   },
   exhausts: [],
-  lights: [{ x: 0, y: 0, color: ION, phase: 0 }],
+  lights: [{ x: 0, y: 4, color: WISP.core, phase: 0 }],
   rotors: [],
 };
 

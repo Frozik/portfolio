@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const ringOf = (count: number, reach: number, start: number) =>
   Array.from({ length: count }, (_, index) => {
@@ -21,7 +21,14 @@ export const ICEBERG: BossSpec = {
   music: 'mini-boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: 0 }, radius: 20, hp: 2200, credits: 90 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: 0 },
+      radius: 20,
+      hp: BOSS_HEALTH['mini-boss'],
+      credits: 90,
+    },
     ...OUTER.map((offset, index) => ({ id: `slab-out-${index}`, ...SLAB, offset, shedIn: 1 })),
     ...INNER.map((offset, index) => ({ id: `slab-in-${index}`, ...SLAB, offset, shedIn: 2 })),
   ],

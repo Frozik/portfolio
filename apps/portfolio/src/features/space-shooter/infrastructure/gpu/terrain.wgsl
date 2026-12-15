@@ -9,6 +9,8 @@ struct View {
   pad1: f32,
   /** Per wave: (x, y, radius, width), then (arc angle, arc half-width, strength, unused). */
   lenses: array<vec4f, 12>,
+  /** Per buried worm: (head, middle), then (tail, height, radius); height 0 — no worm. */
+  burrows: array<vec4f, 8>,
 };
 
 struct Segment {
@@ -242,11 +244,70 @@ fn holeShade(color: vec3f, p: vec2f) -> vec3f {
   return color * dark + HOLE_RING * exp(-edge * edge) * 0.9;
 }
 
+const BURROW_COUNT: u32 = 4u;
+/** A buried worm's ridge tapers from its head to its tail. */
+const BURROW_TAIL_TAPER = 0.75;
+/** How far the slopes of a ridge push the sand's ripples aside, and how much the light picks them out. */
+const BURROW_PUSH = 60.0;
+const BURROW_LIGHT = 3.2;
+const BURROW_STEP = 1.5;
+/** Light falls from the top left: slopes that face it brighten, the far ones darken. */
+const BURROW_SUN = vec2f(0.7071, 0.7071);
+
+fn toSegment(p: vec2f, a: vec2f, b: vec2f) -> f32 {
+  let ab = b - a;
+  let t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+  return length(p - a - ab * t);
+}
+
+/** How high the dunes stand over the buried worms at a point; below zero, a pit. */
+fn burrowHeight(p: vec2f) -> f32 {
+  var height = 0.0;
+  for (var index = 0u; index < BURROW_COUNT; index++) {
+    let front = view.burrows[index * 2u];
+    let back = view.burrows[index * 2u + 1u];
+    if (back.z == 0.0) {
+      continue;
+    }
+    let near = min(
+      toSegment(p, front.xy, front.zw) / back.w,
+      toSegment(p, front.zw, back.xy) / (back.w * BURROW_TAIL_TAPER),
+    );
+    height += back.z * exp(-near * near);
+  }
+  return height;
+}
+
+fn anyBurrow() -> bool {
+  for (var index = 0u; index < BURROW_COUNT; index++) {
+    if (view.burrows[index * 2u + 1u].z != 0.0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The slope of the dunes over the buried worms, as the rise per field unit across x and y. */
+fn burrowSlope(p: vec2f) -> vec2f {
+  let dx = vec2f(BURROW_STEP, 0.0);
+  let dy = vec2f(0.0, BURROW_STEP);
+  return vec2f(
+    burrowHeight(p + dx) - burrowHeight(p - dx),
+    burrowHeight(p + dy) - burrowHeight(p - dy),
+  ) / (2.0 * BURROW_STEP);
+}
+
 @fragment
 fn fragmentMain(in: Varyings) -> @location(0) vec4f {
   let p = vec2f(view.cameraX + in.uv.x * view.width, view.top + in.uv.y * view.height);
-  let bent = holeLens(lensed(p));
-  return vec4f(holeShade(scene(bent.x, bent.y), p), 1.0);
+  var bent = holeLens(lensed(p));
+  var light = 1.0;
+  if (anyBurrow()) {
+    let slope = burrowSlope(bent);
+    bent -= slope * BURROW_PUSH;
+    light = clamp(1.0 + dot(slope, BURROW_SUN) * BURROW_LIGHT, 0.6, 1.4);
+  }
+  return vec4f(holeShade(scene(bent.x, bent.y), p) * light, 1.0);
 }
 
 /** The view at a point of the field: the territory under it, or space and stars. */

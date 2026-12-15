@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const CITADEL_SCALE = 1.3;
 const WALL = { role: 'hull', radius: 18, hp: 1, credits: 0 } as const;
@@ -18,7 +18,14 @@ export const CITADEL: BossSpec = {
   music: 'boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: -8 }, radius: 24, hp: 3400, credits: 170 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: -8 },
+      radius: 24,
+      hp: BOSS_HEALTH.boss,
+      credits: 170,
+    },
     { id: 'wall-left', ...WALL, offset: { x: -32, y: -4 } },
     { id: 'wall-right', ...WALL, offset: { x: 32, y: -4 } },
     { id: 'plate-1', ...PLATE, offset: { x: 0, y: 26 } },

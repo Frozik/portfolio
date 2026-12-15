@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getLevel } from '../campaign/campaign';
 import { deriveLoadout } from '../hangar/derive-loadout';
 import { NEW_PILOT } from '../hangar/save-data';
+import { isPartVulnerable } from './boss';
 import { createWorld } from './create-world';
 import { worldEmitter } from './emitter';
 import { stepWorld } from './step';
@@ -96,7 +97,7 @@ describe('a shardling', () => {
 });
 
 describe('the Icebreaker’s generators', () => {
-  it('are rebuilt if they are not all down in time', () => {
+  it('stay down once shot down, and the core opens when both are gone', () => {
     const level = getLevel('S5-L4');
     const world = createWorld(level, deriveLoadout(NEW_PILOT));
     world.scroll = level.boss?.at ?? 0;
@@ -106,14 +107,23 @@ describe('the Icebreaker’s generators', () => {
     if (isNil(generator)) {
       throw new Error('no generator');
     }
-    generator.alive = false;
-    for (let step = 0; step < 60 * 13; step++) {
+    const boss = world.boss;
+    const core = boss?.parts.find(part => part.role === 'core');
+    if (isNil(boss) || isNil(core)) {
+      throw new Error('no boss');
+    }
+    for (const part of boss.parts.filter(candidate => candidate.partId.startsWith('generator-'))) {
+      part.alive = false;
+    }
+    for (let step = 0; step < 60 * 30; step++) {
       world.player.invulnerable = 1e9;
       world.playerShots = [];
+      core.hp = core.maxHp;
       stepWorld(world, idle, TICK);
     }
-    expect(generator.alive).toBe(true);
-    expect(generator.hp).toBe(generator.maxHp);
+    boss.invulnerable = 0;
+    expect(generator.alive).toBe(false);
+    expect(isPartVulnerable(world, boss, core)).toBe(true);
   });
 });
 

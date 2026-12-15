@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const FIST = { role: 'gun', radius: 11, hp: 200, credits: 16 } as const;
 const PLATE = { role: 'armor', radius: 10, hp: 90, credits: 8, shedIn: 1 } as const;
@@ -15,7 +15,14 @@ export const GOLEM: BossSpec = {
   music: 'mini-boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: 0 }, radius: 20, hp: 2600, credits: 100 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: 0 },
+      radius: 20,
+      hp: BOSS_HEALTH['mini-boss'],
+      credits: 100,
+    },
     { id: 'fist-left', ...FIST, offset: { x: -34, y: 14 } },
     { id: 'fist-right', ...FIST, offset: { x: 34, y: 14 } },
     { id: 'plate-1', ...PLATE, offset: { x: 0, y: 24 } },

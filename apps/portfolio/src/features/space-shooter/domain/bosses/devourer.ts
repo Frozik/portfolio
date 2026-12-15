@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const CLAW_ANGLES = [45, 135, 225, 315] as const;
 const CLAW_IDS = CLAW_ANGLES.map(degrees => `claw-${degrees}`);
@@ -27,7 +27,7 @@ export const DEVOURER: BossSpec = {
       role: 'core',
       offset: { x: 0, y: 0 },
       radius: 30,
-      hp: 7500,
+      hp: BOSS_HEALTH.boss,
       credits: 300,
       shieldedBy: CLAW_IDS,
     },
@@ -54,7 +54,15 @@ export const DEVOURER: BossSpec = {
         { kind: 'strafe', amplitude: 0.15, period: 10, duration: 10 },
       ],
       weapons: [
-        { part: 'core', weapon: { pattern: 'pulse-double', every: 2.8, delay: 1.5 } },
+        {
+          part: 'core',
+          weapon: {
+            pattern: 'pulse-heavy',
+            every: 2.8,
+            delay: 1.5,
+            salvo: { count: 2, interval: 0.24 },
+          },
+        },
         ...CLAW_IDS.map((part, index) => ({
           part,
           weapon: { pattern: 'bolt-void-pair' as const, every: 2.4, delay: 1 + index * 0.5 },
@@ -128,7 +136,15 @@ export const DEVOURER: BossSpec = {
       ],
       weapons: [
         { part: 'core', weapon: { pattern: 'ion-spiral', every: 3.4, delay: 1 } },
-        { part: 'core', weapon: { pattern: 'pulse-double', every: 2.4, delay: 1.8 } },
+        {
+          part: 'core',
+          weapon: {
+            pattern: 'pulse-heavy',
+            every: 2.4,
+            delay: 1.8,
+            salvo: { count: 2, interval: 0.24 },
+          },
+        },
         { part: 'emitter-left', weapon: { pattern: 'cross-laser-left', every: 4.4, delay: 2 } },
         { part: 'emitter-right', weapon: { pattern: 'cross-laser-right', every: 4.4, delay: 2 } },
       ],

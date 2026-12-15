@@ -106,34 +106,35 @@ const FIRE_PATTERNS_BY_ID = {
     phaseStepDegrees: 36,
     telegraph: 0.5,
   },
-  /** From a left gun: sweeps from outward to inward; with its mirror it closes a cross. */
-  'cross-beam-left': {
+  /**
+   * From a left gun: fires straight down, then swings outward; with its mirror the two beams
+   * part and never cross, so the lane between the guns stays clear.
+   */
+  'flank-beam-left': {
     kind: 'beam',
-    aim: { kind: 'down' },
+    aim: { kind: 'angle', degrees: -35 },
     width: 8,
     duration: 1.6,
     sweepDegrees: -70,
     damagePerSecond: 35,
     telegraph: 0.9,
   },
-  'cross-beam-right': {
+  'flank-beam-right': {
     kind: 'beam',
-    aim: { kind: 'down' },
+    aim: { kind: 'angle', degrees: 35 },
     width: 8,
     duration: 1.6,
     sweepDegrees: 70,
     damagePerSecond: 35,
     telegraph: 0.9,
   },
-  /** The Hunter's pulse: three short arcs aimed at the player, one behind another. */
+  /** The Hunter's lens: a pale blue front aimed at the player, bending the view as it spreads. */
   'pulse-wave': {
     kind: 'wave',
     aim: { kind: 'player' },
-    count: 3,
-    spacing: 22,
     speed: 110,
     width: 8,
-    arcDegrees: 45,
+    arcDegrees: 60,
     damage: 10,
     reach: 640,
     telegraph: 0.6,

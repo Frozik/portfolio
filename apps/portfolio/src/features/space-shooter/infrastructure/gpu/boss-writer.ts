@@ -1,4 +1,4 @@
-import { isNil } from 'lodash-es';
+import { isNil, sortBy } from 'lodash-es';
 
 import { assertNever } from '@frozik/utils/assert/assertNever';
 
@@ -19,9 +19,7 @@ const CORE_HEIGHT = 50;
 const CORE_SHADOW_ALPHA = 0.5;
 
 /** How far a perfectly matched skin fades into the ground; a ghost of the outline is left. */
-const CAMOUFLAGE_DEPTH = 0.88;
-/** Seconds a part takes to slide out to its full size. */
-const DEPLOY_SECONDS = 1.2;
+const CAMOUFLAGE_DEPTH = 0.97;
 const RETICLE = { radius: 22, shrink: 10, thickness: 2, alpha: 0.9 } as const;
 const SHIELD = { alpha: 0.85, swing: 0.15 } as const;
 const RETICLE_TINT = rgbOf(PALETTE.enemy);
@@ -38,12 +36,16 @@ const formOf = (boss: BossState): BossForm => boss.spec.phases[boss.phase].form 
 /** The Hive and the Sentinel have layered cores of their own; the other forms are rigs. */
 const isRigForm = (form: BossForm): boolean => form !== 'hive' && form !== 'sentinel';
 
-/** The boss's rigged core (for the forms that are rigs) and its attached parts, posed. */
+/**
+ * The boss's rigged core (for the forms that are rigs) and its attached parts, posed; the parts
+ * that slide out of the hull are drawn under it.
+ */
 export function bossPartPoses(boss: BossState, time: number): readonly RigPose[] {
   const form = formOf(boss);
-  return boss.parts
-    .filter(part => isShown(boss, part) && (part.role !== 'core' || isRigForm(form)))
-    .map(part => poseOf(boss, part, time));
+  return sortBy(
+    boss.parts.filter(part => isShown(boss, part) && (part.role !== 'core' || isRigForm(form))),
+    part => (part.deploysIn > 0 ? 0 : 1)
+  ).map(part => poseOf(boss, part, time));
 }
 
 function poseOf(boss: BossState, part: BossPartState, time: number): RigPose {
@@ -53,7 +55,7 @@ function poseOf(boss: BossState, part: BossPartState, time: number): RigPose {
     y: part.y,
     alpha: presence(boss, time) * boss.motion.pose().visibility,
     flash: part.hitFlash > 0 ? 1 : 0,
-    scale: boss.scale * deployShare(boss, part),
+    scale: boss.scale,
     rotation: boss.motion.pose().heading,
   };
 }
@@ -63,12 +65,6 @@ function isShown(boss: BossState, part: BossPartState): boolean {
   return part.inside
     ? isPartOnBoss(boss, part) && boss.motion.pose().split > 0
     : isPartPresent(boss, part);
-}
-
-function deployShare(boss: BossState, part: BossPartState): number {
-  return part.deploysIn === boss.phase && part.deploysIn > 0
-    ? Math.min(1, boss.phaseTime / DEPLOY_SECONDS)
-    : 1;
 }
 
 /** The shadow of the boss's core on the ground, if there is ground under it. */
@@ -153,8 +149,6 @@ function writeCore(
     case 'ram':
     case 'hunter':
     case 'chameleon-fighter':
-    case 'chameleon-fortress':
-    case 'chameleon-core':
     case 'borer':
     case 'mother-jelly':
     case 'citadel':

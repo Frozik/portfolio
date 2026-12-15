@@ -195,7 +195,7 @@ function checkCampaignShape(level: LevelDefinition, report: Report): void {
     report('boss-slot', `the boss outro lasts ${level.boss.outroSeconds} s`);
   }
   const pods = level.ground.filter(item => item.kind === 'rescue-pod').length;
-  if (pods < MIN_RESCUE_PODS) {
+  if (level.practice !== true && pods < MIN_RESCUE_PODS) {
     report('rescue-pods', `${pods} rescue pods, at least ${MIN_RESCUE_PODS} needed`);
   }
   const duration = timeAtDistance(level.track, level.track.length);

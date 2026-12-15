@@ -51,6 +51,29 @@ describe('enemy weapons', () => {
     expect(angles[0]).toBeCloseTo(Math.PI / 4);
   });
 
+  it('fires a salvo as volleys of their own, each from where the gun is at that moment', () => {
+    const state = createWeaponState({
+      pattern: 'pulse-wave',
+      every: 10,
+      delay: 0,
+      salvo: { count: 3, interval: 0.55 },
+    });
+    const starts: number[] = [];
+    const emit: ShotEmitter = {
+      shot: () => undefined,
+      beam: () => undefined,
+      wave: (_tuning, _pattern, x) => {
+        starts.push(x);
+      },
+    };
+    for (let elapsed = 0; elapsed < 2; elapsed += TICK) {
+      stepWeapon(state, TICK, { ...origin, x: 100 + elapsed * 100 }, emit);
+    }
+    expect(starts).toHaveLength(3);
+    expect(starts[1] - starts[0]).toBeGreaterThan(20);
+    expect(starts[2] - starts[1]).toBeGreaterThan(20);
+  });
+
   it('plays a burst out over its interval', () => {
     const state = createWeaponState({ pattern: 'aimed-3', every: 5, delay: 0 });
     const { emit, angles } = recorder();

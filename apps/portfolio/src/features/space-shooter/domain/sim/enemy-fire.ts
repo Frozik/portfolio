@@ -1,4 +1,5 @@
 import { assertNever } from '@frozik/utils/assert/assertNever';
+import { isNil } from 'lodash-es';
 
 import type { Aim, FirePattern } from '../content/fire-pattern-spec';
 import { FIRE_PATTERNS } from '../content/fire-patterns';
@@ -40,6 +41,9 @@ export interface WeaponState {
   volleys: number;
   burstLeft: number;
   burstTimer: number;
+  /** Volleys of the salvo still to come, and the seconds to the next. */
+  salvoLeft: number;
+  salvoTimer: number;
   spiralAngle: number;
 }
 
@@ -53,7 +57,16 @@ export interface FireOrigin {
 const DEGREE = Math.PI / 180;
 
 export function createWeaponState(spec: WeaponSpec): WeaponState {
-  return { spec, timer: spec.delay, volleys: 0, burstLeft: 0, burstTimer: 0, spiralAngle: 0 };
+  return {
+    spec,
+    timer: spec.delay,
+    volleys: 0,
+    burstLeft: 0,
+    burstTimer: 0,
+    salvoLeft: 0,
+    salvoTimer: 0,
+    spiralAngle: 0,
+  };
 }
 
 /** A gun out of the fight starts over from its delay when it comes back, a hidden one included. */
@@ -62,6 +75,8 @@ export function rearmWeapon(state: WeaponState): void {
   state.volleys = 0;
   state.burstLeft = 0;
   state.burstTimer = 0;
+  state.salvoLeft = 0;
+  state.salvoTimer = 0;
 }
 
 export function isCharging(state: WeaponState): boolean {
@@ -163,6 +178,20 @@ function stepBurst(state: WeaponState, dt: number, origin: FireOrigin, emit: Sho
   }
 }
 
+/** The salvo's later volleys: each a volley of its own, from where the gun is at that moment. */
+function stepSalvo(state: WeaponState, dt: number, origin: FireOrigin, emit: ShotEmitter): void {
+  const { salvo } = state.spec;
+  if (isNil(salvo) || state.salvoLeft <= 0) {
+    return;
+  }
+  state.salvoTimer -= dt;
+  while (state.salvoLeft > 0 && state.salvoTimer <= 0) {
+    fireVolley(state, origin, emit);
+    state.salvoLeft -= 1;
+    state.salvoTimer += Math.max(salvo.interval, Number.EPSILON);
+  }
+}
+
 /** Advances one gun: counts down (charging for its telegraph), fires its pattern, plays out bursts. */
 export function stepWeapon(
   state: WeaponState,
@@ -174,6 +203,10 @@ export function stepWeapon(
   if (state.timer <= 0) {
     fireVolley(state, origin, emit);
     state.timer += state.spec.every;
+    const { salvo } = state.spec;
+    state.salvoLeft = isNil(salvo) ? 0 : salvo.count - 1;
+    state.salvoTimer = salvo?.interval ?? 0;
   }
+  stepSalvo(state, dt, origin, emit);
   stepBurst(state, dt, origin, emit);
 }

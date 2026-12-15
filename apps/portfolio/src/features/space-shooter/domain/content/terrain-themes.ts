@@ -14,3 +14,6 @@ const TERRAIN_THEMES = [
 ] as const;
 
 export type TerrainThemeId = (typeof TERRAIN_THEMES)[number];
+
+/** Grounds of loose sand, where worms can live under the surface. */
+export const SANDY_THEMES: readonly TerrainThemeId[] = ['mars', 'dune-desert'];

@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossMove, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossMove, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 /** The Ram is a heavy hull, a size above the other mini-bosses. */
 const RAM_SCALE = 1.3;
@@ -41,7 +41,14 @@ export const RAM: BossSpec = {
   music: 'mini-boss',
   entry: [0.5, -0.2],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: -4 }, radius: 16, hp: 1800, credits: 80 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: -4 },
+      radius: 16,
+      hp: BOSS_HEALTH['mini-boss'],
+      credits: 80,
+    },
     { id: 'launcher-left', ...LAUNCHER, offset: { x: -17, y: -10 } },
     { id: 'launcher-right', ...LAUNCHER, offset: { x: 17, y: -10 } },
     { id: 'hull-left', ...HULL, offset: { x: -19, y: -14 }, splits: -1, covers: 'launcher-left' },

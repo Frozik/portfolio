@@ -218,7 +218,10 @@ export function collectTargets(world: World): Target[] {
   ];
 }
 
-/** Front plating soaks part of every hit from below; a shielded part only sparks. */
+/**
+ * Front plating soaks part of every hit from below; a shielded part only sparks. What a part
+ * passes on to the boss's health is at most what it had left.
+ */
 export function hurt(world: World, target: Target, amount: number, fromBelow: boolean): void {
   const { body } = target;
   if (!body.alive) {
@@ -230,10 +233,12 @@ export function hurt(world: World, target: Target, amount: number, fromBelow: bo
   }
   const dealt = amount * (fromBelow ? 1 - target.frontArmor : 1) * (target.damageShare ?? 1);
   body.hitFlash = HIT_FLASH;
-  if (target.sturdy !== true) {
+  const sturdy = target.sturdy === true;
+  const taken = sturdy ? dealt : Math.min(dealt, body.hp);
+  if (!sturdy) {
     body.hp -= dealt;
   }
-  target.share?.(dealt);
+  target.share?.(taken);
   if (body.alive && body.hp <= 0) {
     target.kill();
   }

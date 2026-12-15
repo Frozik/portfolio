@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const TENTACLE_ANGLES = [150, 120, 90, 60, 30] as const;
 const TENTACLE_REACH = 42;
@@ -26,7 +26,7 @@ export const MOTHER_JELLY: BossSpec = {
       role: 'core',
       offset: { x: 0, y: -6 },
       radius: 26,
-      hp: 3000,
+      hp: BOSS_HEALTH.boss,
       credits: 160,
       shieldedBy: TENTACLE_IDS,
     },
@@ -51,7 +51,15 @@ export const MOTHER_JELLY: BossSpec = {
         { kind: 'track-player', speed: 50, duration: 4 },
       ],
       weapons: [
-        { part: 'core', weapon: { pattern: 'pulse-double', every: 3, delay: 1.5 } },
+        {
+          part: 'core',
+          weapon: {
+            pattern: 'pulse-heavy',
+            every: 3,
+            delay: 1.5,
+            salvo: { count: 2, interval: 0.24 },
+          },
+        },
         ...TENTACLE_IDS.map((part, index) => ({
           part,
           weapon: { pattern: 'bolt-blue-pair' as const, every: 2.8, delay: 1 + index * 0.45 },
@@ -78,7 +86,15 @@ export const MOTHER_JELLY: BossSpec = {
         { kind: 'strafe', amplitude: 0.2, period: 8, duration: 8 },
       ],
       weapons: [
-        { part: 'core', weapon: { pattern: 'pulse-double', every: 2.4, delay: 1 } },
+        {
+          part: 'core',
+          weapon: {
+            pattern: 'pulse-heavy',
+            every: 2.4,
+            delay: 1,
+            salvo: { count: 2, interval: 0.24 },
+          },
+        },
         { part: 'core', weapon: { pattern: 'ion-seed', every: 1.8, delay: 2 } },
         ...TENTACLE_IDS.slice(3).map(part => ({
           part,

@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const VINE_ANGLES = [150, 110, 70, 30] as const;
 const VINE_IDS = VINE_ANGLES.map(degrees => `bulb-vine-${degrees}`);
@@ -25,7 +25,7 @@ export const FOREST_MOTHER: BossSpec = {
       role: 'core',
       offset: { x: 0, y: 0 },
       radius: 26,
-      hp: 5000,
+      hp: BOSS_HEALTH.boss,
       credits: 210,
       shieldedBy: VINE_IDS,
     },

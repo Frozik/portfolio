@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const TWIN = { role: 'gun', radius: 18, hp: 600, credits: 40 } as const;
 
@@ -19,7 +19,7 @@ export const TWINS: BossSpec = {
       role: 'core',
       offset: { x: 0, y: 0 },
       radius: 12,
-      hp: 2600,
+      hp: BOSS_HEALTH['mini-boss'],
       credits: 100,
     },
     { id: 'twin-left', ...TWIN, offset: { x: -56, y: 0 } },

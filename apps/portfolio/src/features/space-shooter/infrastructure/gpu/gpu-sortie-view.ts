@@ -10,6 +10,7 @@ import type { SimEvent, World } from '../../domain/sim/world';
 import { InstanceWriter } from './instance-writer';
 import { Looks } from './looks';
 import { closeMaterials, loadMaterials } from './materials';
+import { SandwormHerd } from './sandworm-herd';
 import { SceneWriter } from './scene-writer';
 import { SortieLayer } from './sortie-layer';
 import { SpriteAtlas } from './sprite-atlas';
@@ -28,6 +29,7 @@ interface Session {
   readonly terrain: TerrainDrawer;
   readonly viewUniforms: ViewUniforms;
   readonly scene: SceneWriter;
+  readonly sandworms: SandwormHerd;
   readonly cleanup: VoidFunction;
   level: LevelDefinition | undefined;
 }
@@ -72,8 +74,9 @@ export class GpuSortieView implements ISortieView {
       session.level = world.level;
     }
     this.fit(world);
-    session.viewUniforms.write(world, this.viewport, time);
-    session.scene.write(world, events, dt, time);
+    session.sandworms.update(world, dt);
+    session.viewUniforms.write(world, this.viewport, time, session.sandworms.all);
+    session.scene.write(world, session.sandworms.all, events, dt, time);
     const encoder = session.device.createCommandEncoder();
     const state = {
       time,
@@ -128,6 +131,7 @@ export class GpuSortieView implements ISortieView {
         terrain,
         viewUniforms,
         scene: new SceneWriter(instances, new Looks(atlas, materials)),
+        sandworms: new SandwormHerd(),
         level: undefined,
         cleanup: () => {
           layers.dispose();

@@ -82,6 +82,11 @@ describe('validateLevel', () => {
     ).toContain('rescue-pods');
   });
 
+  it('lets a rehearsal go without rescue pods', () => {
+    const bare = { ...base, ground: base.ground.filter(item => item.kind !== 'rescue-pod') };
+    expect(rulesOf({ ...bare, practice: true })).not.toContain('rescue-pods');
+  });
+
   it('rejects a track that takes too long', () => {
     expect(rulesOf({ ...base, track: { ...base.track, speed: 20 } })).toContain('duration');
   });

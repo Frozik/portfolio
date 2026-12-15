@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const BATTERY = { role: 'gun', radius: 10, hp: 220, credits: 20, deploysIn: 1 } as const;
 const PLATE = { role: 'armor', radius: 12, hp: 140, credits: 12, shedIn: 2 } as const;
@@ -16,7 +16,14 @@ export const FLAGSHIP: BossSpec = {
   music: 'boss',
   entry: [0.5, -0.3],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: -4 }, radius: 30, hp: 6000, credits: 240 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: -4 },
+      radius: 30,
+      hp: BOSS_HEALTH.boss,
+      credits: 240,
+    },
     { id: 'battery-1', ...BATTERY, offset: { x: -20, y: -26 } },
     { id: 'battery-2', ...BATTERY, offset: { x: 20, y: -26 } },
     { id: 'battery-3', ...BATTERY, offset: { x: -22, y: 12 } },

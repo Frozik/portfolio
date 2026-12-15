@@ -52,6 +52,8 @@ export const spaceShooterTranslationsEn = {
   cleared: 'Cleared',
   clearedWithCheats: 'Cleared with cheats',
   miniBoss: 'Mini-boss',
+  bossArena: 'Boss arena',
+  bossArenaNote: 'Every boss, two seconds after the start · a rehearsal: no pay, no medals',
   hintCaption: 'Tip',
   menus: { specials: 'Specials', weapons: 'Weapons' },
   route: 'Sector route',

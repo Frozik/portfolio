@@ -63,9 +63,6 @@ export type FirePattern = Telegraphed &
          */
         readonly kind: 'wave';
         readonly aim: Aim;
-        readonly count: number;
-        /** How far each arc trails the one before it. */
-        readonly spacing: FieldUnits;
         readonly speed: number;
         readonly width: FieldUnits;
         readonly arcDegrees: number;

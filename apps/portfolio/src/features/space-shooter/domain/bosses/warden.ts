@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const PRISM = { role: 'gun', radius: 9, hp: 180, credits: 16 } as const;
 
@@ -15,7 +15,14 @@ export const WARDEN: BossSpec = {
   music: 'mini-boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: 0 }, radius: 18, hp: 3200, credits: 120 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: 0 },
+      radius: 18,
+      hp: BOSS_HEALTH['mini-boss'],
+      credits: 120,
+    },
     { id: 'prism-left', ...PRISM, offset: { x: -30, y: 10 } },
     { id: 'prism-middle', ...PRISM, offset: { x: 0, y: 30 } },
     { id: 'prism-right', ...PRISM, offset: { x: 30, y: 10 } },

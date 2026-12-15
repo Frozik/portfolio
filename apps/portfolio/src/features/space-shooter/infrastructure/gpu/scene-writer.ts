@@ -16,6 +16,8 @@ import { Effects } from './effects';
 import type { InstanceWriter } from './instance-writer';
 import type { Looks } from './looks';
 import { type RigPose, RigWriter } from './rig-writer';
+import type { Sandworm } from './sandworm-motion';
+import { writeSandwormPlumes } from './sandworm-writer';
 import { writeScars } from './scar-writer';
 import { writeEnemyWaves } from './wave-writer';
 
@@ -71,7 +73,13 @@ export class SceneWriter {
     this.rigs = new RigWriter(instances, looks);
   }
 
-  write(world: World, events: readonly SimEvent[], dt: number, time: number): void {
+  write(
+    world: World,
+    worms: readonly Sandworm[],
+    events: readonly SimEvent[],
+    dt: number,
+    time: number
+  ): void {
     this.effects.absorb(events);
     if (events.some(event => event.kind === 'player-hit' && event.barrier)) {
       this.barrierFlash = BARRIER_FLASH_SECONDS;
@@ -81,7 +89,7 @@ export class SceneWriter {
     instances.reset();
     const boss = !isNil(world.boss) && !world.boss.defeated ? world.boss : undefined;
     const air = this.airPoses(world);
-    this.ground(world, time);
+    this.ground(world, worms, time);
     const flying = isNil(boss) ? air : [...air, ...bossPartPoses(boss, time)];
     this.rigs.shadows(world, [...flying, ...playerPose(world, time)]);
     if (!isNil(boss)) {
@@ -107,9 +115,10 @@ export class SceneWriter {
     return y > -DRAW_MARGIN && y < world.level.view.height + DRAW_MARGIN;
   }
 
-  private ground(world: World, time: number): void {
+  private ground(world: World, worms: readonly Sandworm[], time: number): void {
     const { instances, looks } = this;
     writeScars(instances, looks, world);
+    writeSandwormPlumes(instances, looks, world, worms);
     instances.setBlend('alpha');
     for (const unit of world.ground) {
       if (!this.visible(world, unit.y)) {

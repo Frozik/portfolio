@@ -72,14 +72,19 @@ sorties, eleven weapon levels, switching weapons in flight).
   counts only as a clear: the next level opens and the map marks the level «cleared with cheats»
   until an honest clear, which then pays the first-clear bonus. A later cheated replay never
   spoils an honest clear.
+- **Boss arena** (hidden on the deployed site, like the other demos' debug tools — `getIsHosted`):
+  a folded panel under the sectors holds a rehearsal of every boss and mini-boss, open from the start. Each is its campaign level stripped to the boss alone — same health,
+  music and ground — and the boss arrives two seconds after take-off. A rehearsal pays nothing,
+  awards no medals and leaves the save untouched (`domain/campaign/boss-arena.ts`).
 - **Medals** are three chevron patches: shoot down every ship (gold, two chevrons under a star),
   no hull damage (cyan, a chevron under a shield), rescue every pod (green, a chevron under a
   cross; hover over a rescue pod until its ring closes). An earned patch is lit metal, a missing
   one a dim outline. The first clear and every new medal pay a bonus; collected credits are kept
   even when the ship is lost.
-- **One boss health**: the bar at the top (no label) is the boss's health, and every hit on any
+- **One boss health**: past the first sector every boss carries 2000 health and every mini-boss
+  1500 (`BOSS_HEALTH`); the first sector's two are lighter, for a new pilot; the bar at the top (no label) is the boss's health, and every hit on any
   piece of it — core, wings, plates, guns, launchers, even a part flying on its own — wears it
-  down; the boss changes its behaviour at set shares of it and falls when it runs out. A boss can
+  down, a part passing on at most the health it had left; the boss changes its behaviour at set shares of it and falls when it runs out. A boss can
   raise a shield in chosen moves (`move.shielded`, its strength in `phase.shield`): it glows violet
   along the outline of the core and hull and lets a third of a hit on them through, so the bar
   still moves; a core shielded by parts only sparks.
@@ -109,7 +114,8 @@ level's waves do not bring comes in numbers: the campaign grows or thins its lin
 chains to fit, at the same track length, so later levels are denser rather than longer; only
 what rounding leaves over goes into the enemies' toughness, which stays close to 1. Most waves
 mix two kinds of ship — the main squad and an escort of another — and gun emplacements stand
-in rows, every other row a pair; a new ship's first wave alone comes unescorted.
+in rows, every other row a pair; a new ship's first wave alone comes unescorted. Every level
+opens with about five quiet seconds before its first enemy shows.
 Every movement keeps a ship in the window for about ten seconds or more — a diver hangs at the
 top drifting after the player before it locks on and dashes. A ship's health follows that time
 (`screenToughness`): a quick one is easier to kill, one that drifts down the whole window
@@ -147,11 +153,15 @@ Bosses keep to the rules the player learned on the first ones — one health bar
 on any piece wears down, a violet shield along the outline in shielded moves, and guns that hit
 harder than the same guns on ordinary ships (×2 for a mini-boss, ×2.5 for a sector boss, its
 detached parts included) — and each brings
-its own trick: the Ram rams and splits its hull to bare launchers; the Hunter warps and, later,
-sends arcs that bend space; the Chameleon unfolds into a fortress and hides in the ground's
-colours; the Dust Borer burrows and its drill rams on its own; the Mother Jelly swells and casts
-off tentacles; the Citadel raises towers and closes red lasers into a cross; the Icebreaker's
-shield generators come back unless both fall in time; the Iceberg sheds shells and shrinks; the
+its own trick: the Ram rams and splits its hull to bare launchers; the Hunter warps and, from the start,
+sends lenses — three pale blue fronts in a row that bend space; the Chameleon keeps ducking into the ground's colours for a few
+seconds at a time, all but invisible and holding its fire, then shows itself nearby and attacks
+at once, never more than about four seconds between volleys, and
+keeps its hull throughout while its health falls in four steps — two fifths behind its wing
+guns, a tenth bare, two fifths behind lasers that slide out of its flanks and fire straight
+down, then swing outward so the beams part and never cross, and a last bare tenth; the Dust Borer burrows
+and its drill rams on its own; the Mother Jelly swells and casts off tentacles; the Citadel raises towers and closes red lasers into a cross; the Icebreaker's
+core stays shielded until both its generators are shot down; the Iceberg sheds shells and shrinks; the
 Harvester's saws break loose; the Golem's fists pound on their own; the Volcano grows and dives;
 the Forest Mother blooms and hides; the Twins split up; the Flagship launches its hangar; the
 Warden splits light through prisms; the Devourer drags you in and calls the whole fleet.
@@ -170,11 +180,22 @@ Warden splits light through prisms; the Devourer drags you in and calls the whol
   warning reticle, hold — an exposed hold opens a guarded core), phase actions that detach parts
   into independent fighters or call in reinforcements. A phase can change the boss's form and size
   (parts follow its scale and the heading it turns to in a dash); parts can slide out in a later
-  phase or break off as wreckage; a boss may keep its nose on the player (`facesPlayer`), and a split move slides the hull
+  phase, sliding out from under the hull to their place, or break off as wreckage; a boss may keep its nose on the player (`facesPlayer`), and a split move slides the hull
   sections apart to bare the parts inside (they join the fight only while it is open).
 - **Waves bend space**: a wave's front is drawn as a sprite arc with soft ends, and the terrain
   pass displaces the picture across the newest six fronts (passed in the view uniforms), pushing
   it out on one side and in on the other, like light passing a heavy mass.
+  A wave pattern is a single front; a gun with a `salvo` fires it several times in quick
+  succession, each a wave of its own from where the gun is at that moment and aimed anew, so a
+  ship that moves while it fires spreads its waves along its path (the Hunter: three lenses).
+- **Sandworms under the dunes** are scenery only: on sandy ground (`SANDY_THEMES`) a worm shows
+  every couple of thousand units of track, never during a boss fight, and crawls for 5–8 s along
+  a way chosen to keep clear of every turret, structure and pod on the ground (with no such way it
+  stays down). It is
+  a ridge the terrain pass raises in the sand — the ripples part over it and its slopes catch the
+  light — with a plume of sand rising at its head and thinning out behind it. It cannot hurt the
+  ship or be shot, and it keeps its own dice, so the sortie plays the same with or without it
+  (`infrastructure/gpu/sandworm-*`).
 - **Hazards of the later sectors**: an EMP charge goes off in a ring that numbs the controls for
   a second (the ship crackles blue); frost slows the ship to half speed; a gravity well, and the
   last bosses, drag it in; a shardling cracks into chips; repair drones mend the ships around

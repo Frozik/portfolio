@@ -12,6 +12,8 @@ export const spaceShooterTranslationsRu: TranslationOf<typeof spaceShooterTransl
   cleared: 'Пройдено',
   clearedWithCheats: 'Пройдено с читами',
   miniBoss: 'Мини-босс',
+  bossArena: 'Арена боссов',
+  bossArenaNote: 'Все боссы через две секунды после старта · тренировка: без наград и медалей',
   hintCaption: 'Подсказка',
   menus: { specials: 'Спецсистемы', weapons: 'Оружие' },
   route: 'Маршрут сектора',

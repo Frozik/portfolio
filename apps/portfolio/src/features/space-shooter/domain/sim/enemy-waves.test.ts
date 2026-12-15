@@ -15,7 +15,7 @@ if (PULSE.kind !== 'wave') {
   throw new Error('the pulse is not a wave');
 }
 
-/** The ship 200 below where the Hunter pulses arcs aimed `angle` from straight down. */
+/** The ship 200 below where the Hunter sends a front aimed `angle` from straight down. */
 function wavesAbove(angle: number): World {
   const world = createWorld(getLevel('S1-L1'), deriveLoadout(NEW_PILOT));
   world.player.x = 270;
@@ -43,12 +43,12 @@ function spread(world: World, seconds: number): void {
 const defence = (world: World): number => world.player.hull + world.player.barrier;
 
 describe('pulse waves', () => {
-  it('come as three arcs, each striking the ship once as it sweeps over it', () => {
+  it('strike the ship once as their front sweeps over it', () => {
     const world = wavesAbove(0);
-    expect(world.enemyWaves).toHaveLength(3);
+    expect(world.enemyWaves).toHaveLength(1);
     const before = defence(world);
     spread(world, 4);
-    expect(before - defence(world)).toBe(PULSE.damage * 3);
+    expect(before - defence(world)).toBe(PULSE.damage);
   });
 
   it('miss a ship off to the side of their arc', () => {
@@ -60,7 +60,7 @@ describe('pulse waves', () => {
 
   it('fade once they have spread their full reach', () => {
     const world = wavesAbove(0);
-    spread(world, (PULSE.reach + PULSE.spacing * PULSE.count) / PULSE.speed + 0.1);
+    spread(world, PULSE.reach / PULSE.speed + 0.1);
     expect(world.enemyWaves).toHaveLength(0);
   });
 });

@@ -39,6 +39,12 @@ describe('run results', () => {
     expect(again.medalBonus).toBe(0);
   });
 
+  it('leaves the save untouched after a boss-arena rehearsal and shows no reward', () => {
+    const rehearsal = { ...LEVEL_S1_L1, practice: true };
+    expect(applyRun(NEW_PILOT, rehearsal, flawless)).toBe(NEW_PILOT);
+    expect(rewardOf(NEW_PILOT, rehearsal, flawless).collected).toBe(0);
+  });
+
   describe('with a cheat code', () => {
     const cheated = { ...flawless, cheated: true };
 

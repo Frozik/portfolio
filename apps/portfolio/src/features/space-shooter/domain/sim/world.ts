@@ -181,9 +181,6 @@ export interface BossPartState extends Hittable {
   readonly splits: number;
   readonly covers: string | undefined;
   readonly inside: boolean;
-  readonly respawnAfter: number | undefined;
-  /** Seconds since it was shot down, for a part that is rebuilt. */
-  downFor: number;
   attached: boolean;
 }
 

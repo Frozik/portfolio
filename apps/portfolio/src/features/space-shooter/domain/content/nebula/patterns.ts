@@ -14,8 +14,6 @@ export const NEBULA_PATTERNS = {
   'pulse-single': {
     kind: 'wave',
     aim: { kind: 'player' },
-    count: 1,
-    spacing: 0,
     speed: 90,
     width: 7,
     arcDegrees: 50,
@@ -23,11 +21,10 @@ export const NEBULA_PATTERNS = {
     reach: 520,
     telegraph: 0.5,
   },
-  'pulse-double': {
+  /** A heavier front than the single pulse; the bosses fire it in pairs. */
+  'pulse-heavy': {
     kind: 'wave',
     aim: { kind: 'player' },
-    count: 2,
-    spacing: 24,
     speed: 100,
     width: 8,
     arcDegrees: 60,

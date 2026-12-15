@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const ARM = { role: 'gun', radius: 10, hp: 140, credits: 14, deploysIn: 1 } as const;
 
@@ -14,7 +14,14 @@ export const FOREMAN: BossSpec = {
   music: 'mini-boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: 0 }, radius: 20, hp: 2300, credits: 90 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: 0 },
+      radius: 20,
+      hp: BOSS_HEALTH['mini-boss'],
+      credits: 90,
+    },
     { id: 'arm-left', ...ARM, offset: { x: -30, y: 12 } },
     { id: 'arm-right', ...ARM, offset: { x: 30, y: 12 } },
   ],

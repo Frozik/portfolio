@@ -12,7 +12,7 @@ import { launchAirGroup } from './spawn-air';
 import type { BossPartState, BossState, World } from './world';
 
 /** Camouflage: the speed that gives it away entirely, and how fast the skin blends in and out. */
-const CAMOUFLAGE = { revealingSpeed: 120, fadeIn: 1.4, fadeOut: 6 } as const;
+const CAMOUFLAGE = { revealingSpeed: 450, fadeIn: 6, fadeOut: 6 } as const;
 
 /** How much harder than the catalogue guns a boss's own weapons hit. */
 const BOSS_FIREPOWER = { 'mini-boss': 2, boss: 2.5 } as const;
@@ -24,6 +24,10 @@ const firepowerOf = (boss: BossState): number => BOSS_FIREPOWER[boss.spec.tier];
 const SCALE_RATE = 2.5;
 /** Below this share of its warp fade the boss is out of the fight. */
 const VISIBLE = 0.99;
+/** Seconds a part takes to slide out from under the hull to its place. */
+const DEPLOY_SECONDS = 1.2;
+/** Where a sliding part starts, as a share of the way to its place: tucked under the hull. */
+const TUCKED = 0.2;
 
 function phaseWeapons(phase: BossPhase): BossState['weapons'] {
   return phase.weapons.map(item => ({ part: item.part, state: createWeaponState(item.weapon) }));
@@ -61,8 +65,6 @@ export function createBoss(world: World, encounter: BossEncounter): BossState {
     splits: part.splits ?? 0,
     covers: part.covers,
     inside: part.inside ?? false,
-    respawnAfter: part.respawnAfter,
-    downFor: 0,
     x: 0,
     y: 0,
     radius: part.radius * scale,
@@ -258,22 +260,13 @@ function blendIn(boss: BossState, speed: number, dt: number): void {
   boss.camouflage += (target - boss.camouflage) * Math.min(1, dt * rate);
 }
 
-/** A part that is rebuilt comes back whole once it has been down long enough. */
-function rebuildParts(world: World, boss: BossState, dt: number): void {
-  for (const part of boss.parts) {
-    const shed = !isNil(part.shedIn) && boss.phase >= part.shedIn;
-    if (isNil(part.respawnAfter) || part.alive || !part.attached || shed) {
-      continue;
-    }
-    part.downFor += dt;
-    if (part.downFor < part.respawnAfter) {
-      continue;
-    }
-    part.alive = true;
-    part.hp = part.maxHp;
-    part.downFor = 0;
-    world.events.push({ kind: 'hit', x: part.x, y: part.y });
+/** How far a part has slid out of the hull in the phase it deploys in, 0…1, eased. */
+function deployShare(boss: BossState, part: BossPartState): number {
+  if (part.deploysIn !== boss.phase || part.deploysIn === 0) {
+    return 1;
   }
+  const share = Math.min(1, boss.phaseTime / DEPLOY_SECONDS);
+  return share * share * (3 - 2 * share);
 }
 
 /** The attached parts ride the boss, turned with its heading and sized with its scale. */
@@ -285,8 +278,9 @@ function placeParts(boss: BossState, dt: number): void {
     if (!part.attached) {
       continue;
     }
-    const x = (part.offsetX + part.splits * opening(boss, part, split)) * boss.scale;
-    const y = part.offsetY * boss.scale;
+    const reach = TUCKED + (1 - TUCKED) * deployShare(boss, part);
+    const x = (part.offsetX * reach + part.splits * opening(boss, part, split)) * boss.scale;
+    const y = part.offsetY * reach * boss.scale;
     part.x = boss.x + x * cos - y * sin;
     part.y = boss.y + x * sin + y * cos;
     part.radius = part.baseRadius * boss.scale;
@@ -308,17 +302,16 @@ export function stepBoss(world: World, dt: number): void {
   const targetScale = boss.spec.phases[boss.phase].scale ?? 1;
   boss.scale += (targetScale - boss.scale) * Math.min(1, dt * SCALE_RATE);
   placeParts(boss, dt);
-  rebuildParts(world, boss, dt);
   const { pull } = boss.spec.phases[boss.phase];
   if (!isNil(pull) && isBossVisible(boss)) {
     pullPlayer(world, boss.x, boss.y, pull, dt);
   }
   const firepower = firepowerOf(boss);
   const target = { targetX: world.player.x, targetY: world.player.y };
-  const visible = isBossVisible(boss);
+  const armed = isBossVisible(boss) && !boss.motion.pose().camouflaged;
   for (const weapon of boss.weapons) {
     const part = boss.parts.find(candidate => candidate.partId === weapon.part);
-    if (isNil(part) || !isPartPresent(boss, part) || !visible) {
+    if (isNil(part) || !isPartPresent(boss, part) || !armed) {
       rearmWeapon(weapon.state);
       continue;
     }

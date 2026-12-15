@@ -1,11 +1,12 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 /**
  * A small, quick mini-boss that hunts by warping. It fades out, a reticle marks where it will
- * come out beside the player, then it fires energy clots point-blank, three at a time. Out of sight it cannot be hurt,
- * and its shield drops only in the moment it strikes. Phase two: it keeps to the top of the screen and sends out pulse waves — three short arcs
- * aimed at the player, one behind another, bending the view like a heavy mass — and only now and then warps
- * in to strike.
+ * come out beside the player, then it fires energy clots point-blank, three at a time; between
+ * warps it sends lenses — three pale blue fronts in a row, aimed at the player, bending the view
+ * like a heavy mass. Out of sight it cannot be hurt, and its shield drops only in the moment it
+ * strikes. Phase two: it keeps to the top of the screen, sends its lenses more often and only now
+ * and then warps in to strike.
  */
 export const HUNTER: BossSpec = {
   tier: 'mini-boss',
@@ -13,7 +14,16 @@ export const HUNTER: BossSpec = {
   hoard: 160,
   music: 'mini-boss',
   entry: [0.5, -0.2],
-  parts: [{ id: 'core', role: 'core', offset: { x: 0, y: 0 }, radius: 20, hp: 1000, credits: 80 }],
+  parts: [
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: 0 },
+      radius: 20,
+      hp: BOSS_HEALTH['mini-boss'],
+      credits: 80,
+    },
+  ],
   phases: [
     {
       untilHp: 0.5,
@@ -25,7 +35,18 @@ export const HUNTER: BossSpec = {
         { kind: 'warp', fade: 0.45, aim: 1, offset: { x: 90, y: -110 }, shielded: true },
         { kind: 'hold', duration: 1.6 },
       ],
-      weapons: [{ part: 'core', weapon: { pattern: 'clot-burst-3', every: 1.3, delay: 0.4 } }],
+      weapons: [
+        { part: 'core', weapon: { pattern: 'clot-burst-3', every: 1.3, delay: 0.4 } },
+        {
+          part: 'core',
+          weapon: {
+            pattern: 'pulse-wave',
+            every: 3.4,
+            delay: 1.6,
+            salvo: { count: 3, interval: 0.55 },
+          },
+        },
+      ],
       actions: [],
     },
     {
@@ -39,7 +60,15 @@ export const HUNTER: BossSpec = {
         { kind: 'hold', duration: 1.2 },
       ],
       weapons: [
-        { part: 'core', weapon: { pattern: 'pulse-wave', every: 2.2, delay: 1.2 } },
+        {
+          part: 'core',
+          weapon: {
+            pattern: 'pulse-wave',
+            every: 2.2,
+            delay: 1.2,
+            salvo: { count: 3, interval: 0.55 },
+          },
+        },
         { part: 'core', weapon: { pattern: 'clot-burst-3', every: 1.4, delay: 0.6 } },
       ],
       actions: [],

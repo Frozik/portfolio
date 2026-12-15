@@ -58,8 +58,10 @@ type Slot = 1 | 2 | 3 | 4;
 
 const TRACK_LENGTH: Readonly<Record<Slot, number>> = { 1: 6600, 2: 6800, 3: 7000, 4: 7200 };
 const TRACK_SPEED = 40;
+/** Seconds of quiet flight before the first wave, so the pilot settles in. */
+const OPENING_SECONDS = 4.5;
 const BOSS_FROM_END = 1000;
-const FIRST_WAVE = 500;
+const FIRST_WAVE = OPENING_SECONDS * TRACK_SPEED;
 const QUIET_BEFORE_BOSS = 500;
 const TURRET_START = 900;
 const TURRET_STEP = 420;

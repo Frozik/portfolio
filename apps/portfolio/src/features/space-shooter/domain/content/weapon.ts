@@ -22,6 +22,11 @@ export interface WeaponSpec {
   readonly every: DurationSeconds;
   /** From the moment the carrier appears (or its phase starts) to the first volley. */
   readonly delay: DurationSeconds;
+  /**
+   * The pattern fired `count` times in quick succession, `interval` seconds apart; each volley
+   * is a volley of its own, from where the gun is then and aimed anew.
+   */
+  readonly salvo?: { readonly count: number; readonly interval: DurationSeconds };
   /** Muzzle offset from the carrier's centre; +y points down the screen. */
   readonly muzzle?: { readonly x: FieldUnits; readonly y: FieldUnits };
   readonly tuning?: ShotTuning;

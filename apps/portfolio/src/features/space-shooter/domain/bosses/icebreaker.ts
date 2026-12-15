@@ -1,18 +1,17 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const GENERATOR = {
   role: 'pod',
   radius: 9,
   hp: 170,
   credits: 15,
-  respawnAfter: 12,
   shedIn: 2,
 } as const;
 const CANNON = { role: 'gun', radius: 9, hp: 150, credits: 15 } as const;
 
 /**
- * The ice moon's sector boss. Its core sits behind a shield held up by two generators, and a
- * generator shot down is rebuilt twelve seconds later — both must fall in time to reach the core.
+ * The ice moon's sector boss. Its core sits behind a shield held up by two generators; once both
+ * are shot down the core is open.
  * Phase one: walls of frost with gaps to slip through. Phase two: frost guards escort it and its
  * cannons fan needles. Phase three: the generators burn out and it rams in a rage.
  */
@@ -28,7 +27,7 @@ export const ICEBREAKER: BossSpec = {
       role: 'core',
       offset: { x: 0, y: -6 },
       radius: 22,
-      hp: 3800,
+      hp: BOSS_HEALTH.boss,
       credits: 180,
       shieldedBy: ['generator-left', 'generator-right'],
     },

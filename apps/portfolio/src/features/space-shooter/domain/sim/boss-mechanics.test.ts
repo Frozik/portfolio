@@ -2,13 +2,14 @@ import { isNil } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 
 import type { BossId } from '../bosses/bosses';
+import { CHAMELEON } from '../bosses/chameleon';
 import { getLevel } from '../campaign/campaign';
 import { PROJECTILES } from '../content/projectiles';
 import { deriveLoadout } from '../hangar/derive-loadout';
 import { NEW_PILOT } from '../hangar/save-data';
 import { coreOf, isPartPresent, isPartVulnerable } from './boss';
 import { createWorld } from './create-world';
-import { shotDamage } from './enemy-shots';
+import { beamAngle, shotDamage } from './enemy-shots';
 import { stepWorld } from './step';
 import { collectTargets, hurt } from './targets';
 import type { BossState, World } from './world';
@@ -241,6 +242,21 @@ describe('the Hunter', () => {
     expect(clots).toBeGreaterThanOrEqual(3);
   });
 
+  it.each([0, 1])('sends lensing waves three in a row, each its own front, in phase %i', phase => {
+    const { world, boss } = worldWithBoss('hunter');
+    if (phase > 0) {
+      enterPhase(world, boss, phase);
+    }
+    for (let step = 0; step < 10 * 60 && world.enemyWaves.length === 0; step++) {
+      tick(world, TICK);
+    }
+    tick(world, 1.5);
+    const volley = world.enemyWaves.map(wave => wave.radius).toSorted((a, b) => b - a);
+    expect(volley).toHaveLength(3);
+    expect(volley[0] - volley[1]).toBeGreaterThanOrEqual(40);
+    expect(volley[1] - volley[2]).toBeGreaterThanOrEqual(40);
+  });
+
   it('cannot be hit while warped out and comes out beside the player', () => {
     const { world, boss } = worldWithBoss('hunter');
     let sawGone = false;
@@ -286,7 +302,7 @@ describe('a boss shadowing the player', () => {
 });
 
 describe('the Chameleon', () => {
-  it('blends into the ground now and then, never for more than about a third of the time', () => {
+  it('hides for a good part of the fight, all but invisible', () => {
     const { world, boss } = worldWithBoss('chameleon');
     tick(world, 2);
     let hidden = 0;
@@ -300,8 +316,48 @@ describe('the Chameleon', () => {
       hidden += boss.camouflage > 0.5 ? 1 : 0;
       deepest = Math.max(deepest, boss.camouflage);
     }
-    expect(deepest).toBeGreaterThan(0.8);
-    expect(hidden / total).toBeLessThan(0.4);
+    expect(deepest).toBeGreaterThan(0.9);
+    expect(hidden / total).toBeGreaterThan(0.3);
+  });
+
+  it.each([0, 1, 2, 3])('never goes more than four seconds without a volley in phase %i', phase => {
+    const { world, boss } = worldWithBoss('chameleon');
+    tick(world, 2);
+    for (let next = 1; next <= phase; next++) {
+      enterPhase(world, boss, next);
+    }
+    const share = core(boss).hp / core(boss).maxHp;
+    let last = world.time;
+    let longest = 0;
+    for (let step = 0; step < 40 * 60; step++) {
+      const before = world.enemyShots.length + world.enemyBeams.length;
+      tick(world, TICK);
+      core(boss).hp = core(boss).maxHp * share;
+      if (world.enemyShots.length + world.enemyBeams.length > before) {
+        longest = Math.max(longest, world.time - last);
+        last = world.time;
+      }
+      world.enemyShots = [];
+    }
+    expect(longest).toBeLessThanOrEqual(4);
+  });
+
+  it('holds its fire while hidden and shows itself before every volley', () => {
+    const { world, boss } = worldWithBoss('chameleon');
+    let volleys = 0;
+    let fromHiding = 0;
+    for (let step = 0; step < 30 * 60; step++) {
+      const before = world.enemyShots.length;
+      tick(world, TICK);
+      core(boss).hp = core(boss).maxHp;
+      if (world.enemyShots.length > before) {
+        volleys += 1;
+        fromHiding += boss.camouflage > 0.2 ? 1 : 0;
+      }
+      world.enemyShots = [];
+    }
+    expect(volleys).toBeGreaterThan(5);
+    expect(fromHiding).toBe(0);
   });
 
   it('shows again at once when it darts off', () => {
@@ -311,7 +367,7 @@ describe('the Chameleon', () => {
       core(boss).hp = core(boss).maxHp;
     }
     expect(boss.camouflage).toBeGreaterThan(0.8);
-    for (let step = 0; step < 6 * 60 && boss.motion.pose().camouflaged; step++) {
+    for (let step = 0; step < 10 * 60 && boss.motion.pose().camouflaged; step++) {
       tick(world, TICK);
       core(boss).hp = core(boss).maxHp;
     }
@@ -333,28 +389,93 @@ describe('the Chameleon', () => {
     expect([...seen].sort()).toEqual(['shard', 'splinter']);
   });
 
-  it('grows into a fortress whose guns slide out and shield the core', () => {
+  it('slides lasers out of its flanks in its third phase, and they shield the core', () => {
     const { world, boss } = worldWithBoss('chameleon');
-    const guns = () => boss.parts.filter(part => part.partId.startsWith('gun-'));
-    expect(guns().some(part => isPartPresent(boss, part))).toBe(false);
-    expect(isPartVulnerable(world, boss, core(boss))).toBe(true);
+    const lasers = () => boss.parts.filter(part => part.partId.startsWith('laser-'));
+    const reach = () => Math.abs(lasers()[0].x - core(boss).x);
+    expect(lasers().some(part => isPartPresent(boss, part))).toBe(false);
+    for (const wing of boss.parts.filter(part => part.partId.startsWith('wing-'))) {
+      wing.alive = false;
+    }
     enterPhase(world, boss, 1);
+    expect(isPartVulnerable(world, boss, core(boss))).toBe(true);
+    enterPhase(world, boss, 2);
+    tick(world, TICK);
+    const tucked = reach();
     tick(world, 2);
-    expect(boss.scale).toBeCloseTo(1.6, 1);
-    expect(guns().every(part => isPartPresent(boss, part))).toBe(true);
+    expect(reach()).toBeGreaterThan(tucked * 2);
+    expect(lasers().every(part => isPartPresent(boss, part))).toBe(true);
     expect(isPartVulnerable(world, boss, core(boss))).toBe(false);
   });
 
-  it('splits its wings off as interceptors in the last phase', () => {
+  it('sweeps each laser only on its own side, down to straight down, so the beams never cross', () => {
     const { world, boss } = worldWithBoss('chameleon');
     enterPhase(world, boss, 1);
-    for (const part of boss.parts) {
-      if (part.partId.startsWith('gun-')) {
-        part.alive = false;
+    enterPhase(world, boss, 2);
+    const reach = { 'laser-left': [0, 0], 'laser-right': [0, 0] };
+    for (let step = 0; step < 20 * 60; step++) {
+      tick(world, TICK);
+      core(boss).hp = core(boss).maxHp * 0.3;
+      for (const beam of world.enemyBeams) {
+        if (beam.owner.kind === 'boss-part' && beam.owner.partId in reach) {
+          const range = reach[beam.owner.partId as keyof typeof reach];
+          const angle = beamAngle(beam);
+          range[0] = Math.min(range[0], angle);
+          range[1] = Math.max(range[1], angle);
+        }
       }
     }
-    enterPhase(world, boss, 2);
-    expect(world.air.filter(unit => unit.look.startsWith('boss-part:wing'))).toHaveLength(2);
+    expect(reach['laser-left'][0]).toBeLessThan(-1);
+    expect(reach['laser-left'][1]).toBeLessThanOrEqual(1e-9);
+    expect(reach['laser-right'][0]).toBeGreaterThanOrEqual(-1e-9);
+    expect(reach['laser-right'][1]).toBeGreaterThan(1);
+  });
+
+  it('falls in four steps: wing guns two fifths, bare a tenth, lasers two fifths, bare a tenth', () => {
+    const { world, boss } = worldWithBoss('chameleon');
+    const share = () => core(boss).hp / core(boss).maxHp;
+    const strike = (partId: string, amount: number) => {
+      boss.invulnerable = 0;
+      const part = boss.parts.find(candidate => candidate.partId === partId);
+      const target = collectTargets(world).find(candidate => candidate.body === part);
+      if (isNil(target)) {
+        throw new Error(`${partId} cannot be hit`);
+      }
+      hurt(world, target, amount, false);
+    };
+    tick(world, 3);
+    expect(isPartVulnerable(world, boss, core(boss))).toBe(false);
+    strike('wing-left', 1e6);
+    strike('wing-right', 1e6);
+    expect(share()).toBeCloseTo(0.6, 6);
+    tick(world, 1);
+    expect(boss.phase).toBe(1);
+    expect(isPartVulnerable(world, boss, core(boss))).toBe(true);
+    strike('core', core(boss).maxHp * 0.1);
+    tick(world, 2);
+    expect(boss.phase).toBe(2);
+    expect(isPartVulnerable(world, boss, core(boss))).toBe(false);
+    strike('laser-left', 1e6);
+    strike('laser-right', 1e6);
+    expect(share()).toBeCloseTo(0.1, 6);
+    tick(world, 1);
+    expect(boss.phase).toBe(3);
+    expect(isPartVulnerable(world, boss, core(boss))).toBe(true);
+  });
+
+  it('keeps its own hull and size through every phase, its wings on', () => {
+    const { world, boss } = worldWithBoss('chameleon');
+    tick(world, 2);
+    const fighterScale = boss.scale;
+    for (const phase of [1, 2, 3]) {
+      enterPhase(world, boss, phase);
+      tick(world, 3);
+      expect(boss.scale).toBeCloseTo(fighterScale, 2);
+    }
+    expect(new Set(CHAMELEON.phases.map(phase => phase.form ?? CHAMELEON.form))).toEqual(
+      new Set(['chameleon-fighter'])
+    );
+    expect(world.air.filter(unit => unit.look.startsWith('boss-part:wing'))).toEqual([]);
   });
 });
 
@@ -391,9 +512,8 @@ describe('the boss’s one health', () => {
   });
 
   it('wears down from hits on a part flying on its own', () => {
-    const { world, boss } = worldWithBoss('chameleon');
+    const { world, boss } = worldWithBoss('sentinel');
     enterPhase(world, boss, 1);
-    enterPhase(world, boss, 2);
     tick(world, 3);
     const before = core(boss).hp;
     const wing = world.air.find(unit => unit.look.startsWith('boss-part:wing'));

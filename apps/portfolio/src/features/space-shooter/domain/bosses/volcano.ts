@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 /**
  * The lava world's sector boss, a volcano that rises out of the lava and grows as it wakes.
@@ -12,7 +12,16 @@ export const VOLCANO: BossSpec = {
   hoard: 650,
   music: 'boss',
   entry: [0.5, -0.25],
-  parts: [{ id: 'core', role: 'core', offset: { x: 0, y: 0 }, radius: 28, hp: 4600, credits: 200 }],
+  parts: [
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: 0 },
+      radius: 28,
+      hp: BOSS_HEALTH.boss,
+      credits: 200,
+    },
+  ],
   phases: [
     {
       untilHp: 0.66,

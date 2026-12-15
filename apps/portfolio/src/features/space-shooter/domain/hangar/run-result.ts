@@ -61,10 +61,10 @@ const isCleanClear = (
 
 /**
  * Collected credits are always kept; the clear bonus and medal bonuses come once per level. A
- * sortie with a cheat code pays nothing at all.
+ * sortie with a cheat code or a rehearsal pays nothing at all.
  */
 export function rewardOf(save: SaveData, level: LevelDefinition, outcome: RunOutcome): RunReward {
-  if (outcome.cheated) {
+  if (outcome.cheated || level.practice === true) {
     return NOTHING;
   }
   const record = save.records[level.id];
@@ -84,6 +84,9 @@ export function rewardOf(save: SaveData, level: LevelDefinition, outcome: RunOut
 }
 
 export function applyRun(save: SaveData, level: LevelDefinition, outcome: RunOutcome): SaveData {
+  if (level.practice === true) {
+    return save;
+  }
   const reward = rewardOf(save, level, outcome);
   const record = save.records[level.id];
   const cleared = (record?.cleared ?? false) || outcome.cleared;

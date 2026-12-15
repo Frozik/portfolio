@@ -7,6 +7,7 @@ import { type Motion, type MotionEnv, moveToward, type Position, toView } from '
 interface ProgramPose {
   /** The move leaves the boss open to damage — the moment after a ram, a strike from a warp. */
   readonly shielded: boolean;
+  /** The boss hides in the ground's colours and holds its fire; it drops the disguise to attack. */
   readonly camouflaged: boolean;
   /** 1 when fully there, 0 while gone in a warp. */
   readonly visibility: number;
@@ -31,6 +32,8 @@ const TURN_RATE = 6;
  */
 const WARP_BAND = { top: 0.12, bottom: 0.78 } as const;
 const STILL = { x: 0, y: 1 } as const;
+/** Seconds before its last camouflaged move ends that the boss drops its disguise to attack. */
+const REVEAL_SECONDS = 0.8;
 
 const headingOf = (dx: number, dy: number): number => -Math.atan2(dx, dy);
 const clamp = (value: number, low: number, high: number): number =>
@@ -197,7 +200,10 @@ export function createProgramMotion(
     pose: () => {
       const move = moves[index];
       const shielded = move.shielded === true;
-      const camouflaged = move.camouflaged === true;
+      const staysHidden = moves[(index + 1) % moves.length].camouflaged === true;
+      const camouflaged =
+        move.camouflaged === true &&
+        (staysHidden || moveDuration(move) - (started ? elapsed : 0) > REVEAL_SECONDS);
       const split = splitOf(move);
       const opened = move.kind === 'split' && split >= move.width;
       if (move.kind !== 'warp' || !started) {

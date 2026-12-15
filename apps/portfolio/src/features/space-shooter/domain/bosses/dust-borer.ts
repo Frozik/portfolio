@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const BORER_SCALE = 1.3;
 const FLANK = { role: 'hull', radius: 16, hp: 1, credits: 0 } as const;
@@ -18,7 +18,14 @@ export const DUST_BORER: BossSpec = {
   music: 'boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: -6 }, radius: 22, hp: 2600, credits: 150 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: -6 },
+      radius: 22,
+      hp: BOSS_HEALTH.boss,
+      credits: 150,
+    },
     { id: 'flank-left', ...FLANK, offset: { x: -26, y: -4 } },
     { id: 'flank-right', ...FLANK, offset: { x: 26, y: -4 } },
     { id: 'drill', role: 'armor', offset: { x: 0, y: 32 }, radius: 15, hp: 280, credits: 30 },

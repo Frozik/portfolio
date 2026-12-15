@@ -6,6 +6,7 @@ import { IMPULSE_DAMAGE } from '../hangar/front-weapons';
 import type { SaveData } from '../hangar/save-data';
 import { gunForce, rawEnemyForce, shipForce } from '../level/enemy-force';
 import type { LevelDefinition, LevelId, WaveDefinition } from '../level/level-definition';
+import { bossArena } from './boss-arena';
 import { LEVEL_S1_L1 } from './sector-1/level-1';
 import { LEVEL_S1_L2 } from './sector-1/level-2';
 import { LEVEL_S1_L3 } from './sector-1/level-3';
@@ -99,6 +100,9 @@ export const CAMPAIGN: readonly LevelDefinition[] = paced([
   ...SECTOR_10,
 ]);
 
+/** One rehearsal level per boss of the campaign, in campaign order. */
+export const BOSS_ARENA: readonly LevelDefinition[] = bossArena(CAMPAIGN);
+
 /**
  * Whether the pilot may fly the level: once it is unlocked, or once a level that leads to it is
  * cleared — so a sector added after the pilot cleared the one before it opens all the same.
@@ -108,6 +112,7 @@ export function isLevelOpen(
   level: LevelDefinition
 ): boolean {
   return (
+    level.practice === true ||
     save.unlocked.includes(level.id) ||
     CAMPAIGN.some(
       before => save.records[before.id]?.cleared === true && before.next.includes(level.id)
@@ -116,7 +121,7 @@ export function isLevelOpen(
 }
 
 export function getLevel(id: LevelId): LevelDefinition {
-  const level = CAMPAIGN.find(candidate => candidate.id === id);
+  const level = [...CAMPAIGN, ...BOSS_ARENA].find(candidate => candidate.id === id);
   assert(!isNil(level), `unknown level ${id}`);
   return level;
 }

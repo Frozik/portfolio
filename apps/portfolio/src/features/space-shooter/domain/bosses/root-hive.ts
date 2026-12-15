@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const BULB_ANGLES = [0, 60, 120, 180, 240, 300] as const;
 const BULB_IDS = BULB_ANGLES.map(degrees => `bulb-${degrees}`);
@@ -24,7 +24,7 @@ export const ROOT_HIVE: BossSpec = {
       role: 'core',
       offset: { x: 0, y: 0 },
       radius: 22,
-      hp: 2800,
+      hp: BOSS_HEALTH['mini-boss'],
       credits: 110,
       shieldedBy: BULB_IDS,
     },

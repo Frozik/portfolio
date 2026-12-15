@@ -9,10 +9,8 @@ import {
   drillHead,
 } from './rigs/borer';
 import {
-  boomGun,
-  chameleonCore,
   chameleonFighter,
-  chameleonFortress,
+  chameleonLaser,
   hunter,
   launcher,
   plate,
@@ -171,8 +169,6 @@ const RIGS: Readonly<Record<string, CraftRig>> = {
   'boss-core:ram': ram,
   'boss-core:hunter': hunter,
   'boss-core:chameleon-fighter': chameleonFighter,
-  'boss-core:chameleon-fortress': chameleonFortress,
-  'boss-core:chameleon-core': chameleonCore,
   'boss-core:borer': borerCore,
   'boss-part:hull-left': ramLeft,
   'boss-part:hull-right': ramRight,
@@ -189,7 +185,7 @@ const RIGS: Readonly<Record<string, CraftRig>> = {
 const PART_FAMILIES: readonly (readonly [prefix: string, rig: CraftRig])[] = [
   ['boss-part:wing', wing],
   ['boss-part:plate', plate],
-  ['boss-part:gun', boomGun],
+  ['boss-part:laser', chameleonLaser],
   ['boss-part:launcher', launcher],
   ['boss-part:tentacle', tentacle],
   ['boss-part:tower', laserTower],

@@ -10,7 +10,8 @@ import type { DurationSeconds, FieldUnits, NormalizedPoint } from '../units';
 /**
  * One step of a boss (or detached part) program; a program loops until its phase ends. A
  * `shielded` move raises the boss's shield, when its phase has one; in a `camouflaged` one its
- * skin takes on the colours of the ground, as long as it keeps still enough.
+ * skin takes on the colours of the ground, as long as it keeps still enough, and it holds its fire
+ * until it drops the disguise just before the move ends.
  */
 export type BossMove = { readonly shielded?: boolean; readonly camouflaged?: boolean } & (
   | { readonly kind: 'glide'; readonly to: NormalizedPoint; readonly duration: DurationSeconds }
@@ -88,8 +89,6 @@ interface BossPart {
   readonly covers?: string;
   /** It sits inside the hull and is in the fight only while the hull is split open. */
   readonly inside?: boolean;
-  /** Shot down, it is rebuilt whole after this many seconds — a shield generator to be beaten in time. */
-  readonly respawnAfter?: DurationSeconds;
 }
 
 interface PartWeapon {
@@ -114,6 +113,12 @@ export type PhaseAction =
       /** Repeats while the phase lasts; once at the phase start when absent. */
       readonly every?: DurationSeconds;
     };
+
+/**
+ * Every boss carries the same health, and every mini-boss its own — past the first sector, whose
+ * bosses are lighter for a pilot who has only just begun.
+ */
+export const BOSS_HEALTH = { boss: 2000, 'mini-boss': 1500 } as const;
 
 /** The usual boss shield: a third of a hit on the core or the hull gets through it. */
 export const BOSS_SHIELD = 0.35;
@@ -142,8 +147,6 @@ export type BossForm =
   | 'ram'
   | 'hunter'
   | 'chameleon-fighter'
-  | 'chameleon-fortress'
-  | 'chameleon-core'
   | 'borer'
   | 'mother-jelly'
   | 'citadel'

@@ -7,7 +7,6 @@ import {
   mirrored,
   missile,
   mirroredSeam,
-  polygon,
   rivets,
   solid,
   stripe,
@@ -200,60 +199,28 @@ export const chameleonFighter: CraftRig = {
   rotors: [],
 };
 
-const fortressHull = polygon(20, 6, Math.PI / 6);
-export const chameleonFortress: CraftRig = {
-  extent: 26,
+const laserHousing = mirrored([
+  [0, 12],
+  [4, 9],
+  [5, -6],
+  [3, -12],
+  [0, -13],
+]);
+/** A laser that slides out of the Chameleon's flank: a long sand housing, the lens glowing red. */
+export const chameleonLaser: CraftRig = {
+  extent: 14,
   height: 48,
-  silhouette: fortressHull,
+  silhouette: laserHousing,
   body: (ctx, materials) => {
-    solid(ctx, materials, fortressHull, { color: SAND, offset: 76 });
-    solid(ctx, materials, polygon(11, 6, Math.PI / 6), {
-      material: 'tread',
-      color: LIVERY.steel,
-      tile: 20,
-    });
-    stripe(ctx, fortressHull, [-18, 0], [18, 0], 2.4);
-  },
-  exhausts: [
-    { x: -8, y: -18, length: -12, width: 3.5 },
-    { x: 8, y: -18, length: -12, width: 3.5 },
-  ],
-  lights: [{ x: 0, y: 0, color: ORANGE, phase: 0 }],
-  rotors: [],
-};
-
-const coreHull = polygon(16, 6, Math.PI / 6);
-export const chameleonCore: CraftRig = {
-  extent: 22,
-  height: 44,
-  silhouette: coreHull,
-  body: (ctx, materials) => {
-    solid(ctx, materials, coreHull, { color: '#4a3e2c', offset: 78 });
-    solid(ctx, materials, polygon(8, 6, Math.PI / 6), {
-      material: 'tread',
-      color: LIVERY.steel,
-      tile: 16,
-    });
-  },
-  exhausts: [{ x: 0, y: -14, length: -12, width: 3.5 }],
-  lights: [{ x: 0, y: 0, color: ORANGE, phase: 0 }],
-  rotors: [],
-};
-
-const gunMount = polygon(9, 4, Math.PI / 4);
-export const boomGun: CraftRig = {
-  extent: 16,
-  height: 48,
-  silhouette: gunMount,
-  body: (ctx, materials) => {
-    solid(ctx, materials, gunMount, { color: LIVERY.armour, offset: 80 });
-    barrel(ctx, 0, 3, 3.6, 11);
+    barrel(ctx, 0, 10, 2.2, 10);
+    solid(ctx, materials, laserHousing, { color: SAND, offset: 80 });
+    stripe(ctx, laserHousing, [0, -11], [0, 9], 1.6);
     rivets(ctx, [
-      [-4, -4],
-      [4, -4],
+      [-3, -6],
+      [3, -6],
     ]);
   },
   exhausts: [],
-  lights: [{ x: 0, y: -2, color: NAV_RED, phase: 0 }],
+  lights: [{ x: 0, y: 20, color: NAV_RED, phase: 0 }],
   rotors: [],
 };

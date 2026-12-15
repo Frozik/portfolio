@@ -1,4 +1,4 @@
-import { BOSS_SHIELD, type BossSpec } from './boss-definition';
+import { BOSS_SHIELD, type BossSpec, BOSS_HEALTH } from './boss-definition';
 
 const SAW = { role: 'gun', radius: 13, hp: 220, credits: 20 } as const;
 const COIL = { role: 'gun', radius: 9, hp: 160, credits: 16, deploysIn: 1 } as const;
@@ -16,7 +16,14 @@ export const HARVESTER: BossSpec = {
   music: 'boss',
   entry: [0.5, -0.25],
   parts: [
-    { id: 'core', role: 'core', offset: { x: 0, y: -4 }, radius: 26, hp: 4200, credits: 190 },
+    {
+      id: 'core',
+      role: 'core',
+      offset: { x: 0, y: -4 },
+      radius: 26,
+      hp: BOSS_HEALTH.boss,
+      credits: 190,
+    },
     { id: 'saw-left', ...SAW, offset: { x: -40, y: 14 } },
     { id: 'saw-right', ...SAW, offset: { x: 40, y: 14 } },
     { id: 'coil-left', ...COIL, offset: { x: -18, y: -28 } },

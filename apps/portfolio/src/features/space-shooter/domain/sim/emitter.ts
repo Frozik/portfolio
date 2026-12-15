@@ -26,21 +26,19 @@ export function worldEmitter(world: World, mount: GunMount, firepower = 1): Shot
       world.events.push({ kind: 'enemy-fire' });
     },
     wave: (tuning, pattern, x, y, angle) => {
-      for (let index = 0; index < pattern.count; index++) {
-        world.enemyWaves.push({
-          x,
-          y,
-          radius: -index * pattern.spacing,
-          speed: pattern.speed * (tuning?.speed ?? 1),
-          width: pattern.width,
-          angle,
-          arcHalf: (pattern.arcDegrees * Math.PI) / 360,
-          damage: pattern.damage * (tuning?.damage ?? 1) * firepower,
-          reach: pattern.reach,
-          stun: 0,
-          struck: false,
-        });
-      }
+      world.enemyWaves.push({
+        x,
+        y,
+        radius: 0,
+        speed: pattern.speed * (tuning?.speed ?? 1),
+        width: pattern.width,
+        angle,
+        arcHalf: (pattern.arcDegrees * Math.PI) / 360,
+        damage: pattern.damage * (tuning?.damage ?? 1) * firepower,
+        reach: pattern.reach,
+        stun: 0,
+        struck: false,
+      });
       world.events.push({ kind: 'enemy-fire' });
     },
     beam: (tuning, pattern, x, y, angle) => {
