@@ -61,8 +61,16 @@ fn vertexMain(@builtin(vertex_index) index: u32) -> Varyings {
   return out;
 }
 
+fn pcg(value: u32) -> u32 {
+  let state = value * 747796405u + 2891336453u;
+  let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  return (word >> 22u) ^ word;
+}
+
+/** Hashes the bits of the point: mobile GPUs lose `sin` precision on large arguments, which tore the noise into blocks. */
 fn hash(p: vec2f) -> f32 {
-  return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453);
+  let bits = bitcast<vec2u>(p);
+  return f32(pcg(bits.x ^ pcg(bits.y)) >> 8u) / 16777216.0;
 }
 
 fn hash2(p: vec2f) -> vec2f {

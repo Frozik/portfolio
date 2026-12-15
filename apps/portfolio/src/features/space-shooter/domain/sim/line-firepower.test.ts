@@ -68,4 +68,28 @@ describe('the rank and file', () => {
     });
     expect(shotDamage(shot)).toBeCloseTo(PROJECTILES[shot.projectile].damage * LINE_DAMAGE);
   });
+
+  it('hold their fire while they are beside the window, where the player cannot see them', () => {
+    const world = freshWorld();
+    const besideWindow = world.cameraX + world.level.view.width + 40;
+    const turret = createGroundUnit(
+      world,
+      { kind: 'turret', turret: 'light', mount: 'pad', at: 0, x: besideWindow },
+      0
+    );
+    world.ground.push(turret);
+    for (let tick = 0; tick < LONGEST_WAIT_TICKS; tick++) {
+      turret.y = world.level.view.height / 3;
+      turret.x = besideWindow;
+      stepGroundUnits(world, TICK);
+    }
+    expect(world.enemyShots).toEqual([]);
+    turret.x = world.cameraX + world.level.view.width / 2;
+    expect(
+      firstShot(world, (inWorld, dt) => {
+        turret.y = inWorld.level.view.height / 3;
+        stepGroundUnits(inWorld, dt);
+      })
+    ).toBeDefined();
+  });
 });

@@ -31,3 +31,8 @@ export function cameraFor(world: World): number {
 export function isOnScreenVertically(world: World, y: number, margin = 0): boolean {
   return y >= -margin && y <= world.level.view.height + margin;
 }
+
+/** Whether a point lies across the window: the field is wider, and a gun beside the window stays quiet. */
+export function isInWindowHorizontally(world: World, x: number): boolean {
+  return x >= world.cameraX && x <= world.cameraX + world.level.view.width;
+}

@@ -1,6 +1,6 @@
 import { LINE_FIREPOWER, worldEmitter } from './emitter';
 import { stepWeapon } from './enemy-fire';
-import { isOnScreenVertically, motionEnv } from './environment';
+import { isInWindowHorizontally, isOnScreenVertically, motionEnv } from './environment';
 import type { AirUnit, World } from './world';
 
 const GROUND_FIRE_FLOOR = 0.85;
@@ -35,7 +35,7 @@ export function stepAirUnits(world: World, dt: number): void {
     if (unit.hides) {
       blendIn(unit, Math.hypot(unit.x - fromX, unit.y - fromY) / dt, dt);
     }
-    if (unit.y < 0) {
+    if (unit.y < 0 || !isInWindowHorizontally(world, unit.x)) {
       continue;
     }
     const emitter = worldEmitter(
@@ -82,6 +82,7 @@ export function stepGroundUnits(world: World, dt: number): void {
     unit.aim = Math.atan2(world.player.x - unit.x, world.player.y - unit.y);
     if (
       !isOnScreenVertically(world, unit.y) ||
+      !isInWindowHorizontally(world, unit.x) ||
       unit.y > world.level.view.height * GROUND_FIRE_FLOOR
     ) {
       continue;

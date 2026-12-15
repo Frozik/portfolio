@@ -191,6 +191,9 @@ Warden splits light through prisms; the Devourer drags you in and calls the whol
   guns — hit 1.5× the catalogue damage (`LINE_FIREPOWER`), a mini-boss 2×, a boss and its detached
   parts 2.5×. Ramming is the same for everyone and lasts while the two touch: the ship loses 40 a
   second, the enemy 10 a second (only the enemy wears down when the shield is up).
+- **Only what the player sees fires**: the field is wider than the window, so a ship or a ground
+  gun beside the window holds its fire until the window takes it in, and no shot or wave comes
+  from off screen.
 - **Validation is a test.** `validateLevel` and `validateBoss` check ids, trigger references and
   cycles, footprints and overlaps, mounts against terrain, terrain coverage, boss slots, rescue
   pods, duration, lives and the window proportion; every campaign level is run through them, and
