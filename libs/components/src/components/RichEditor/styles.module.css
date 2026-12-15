@@ -42,8 +42,15 @@
   white-space: pre;
   text-overflow: clip;
 
+  /* `overflow: hidden` clips at the padding edge, so an unclipped placeholder would run under
+     whatever sits in the padding (the date picker's calendar button). */
   &:empty::before {
     content: attr(data-placeholder);
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
     color: var(--re-fg-faint);
     pointer-events: none;
   }

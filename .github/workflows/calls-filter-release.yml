@@ -105,6 +105,7 @@ jobs:
         with:
           app: apps/calls-filter
           ccache-key: ccache-calls-filter-release
+          gradle-cache: 'false'
       # Real phones only: an emulator's ABI belongs to CI's e2e job, not to what users install.
       - name: Build the APK, signed later (prebuild signs it with a throwaway debug key, which `sign` replaces)
         run: |

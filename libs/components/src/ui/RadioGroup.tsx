@@ -35,15 +35,19 @@ export const RadioGroup = <TValue extends string>({
       <RadioGroupPrimitive.Root
         value={value}
         onValueChange={handleValueChange}
-        className={cn('inline-flex rounded-lg border border-border overflow-hidden', className)}
+        className={cn(
+          // Wrapped rows stretch to the full width, so each cell drawing its right and bottom
+          // edges closes the grid on every row without knowing where the wrap happened.
+          'flex w-fit max-w-full flex-wrap border-t border-l border-border',
+          className
+        )}
       >
         {options.map(option => (
           <RadioGroupPrimitive.Item
             key={option.value}
             value={option.value}
             className={cn(
-              'px-4 py-2 text-sm font-medium text-text-secondary transition-colors',
-              'border-r border-border last:border-r-0',
+              'grow border-r border-b border-border px-4 py-2 text-sm font-medium whitespace-nowrap text-text-secondary transition-colors',
               'hover:bg-surface-overlay',
               'data-[state=checked]:bg-brand-500 data-[state=checked]:text-white'
             )}
