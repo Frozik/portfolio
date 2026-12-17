@@ -134,7 +134,7 @@ export const spaceShooterTranslationsEn = {
     level: 'Level',
     max: 'Max',
     power: 'Power',
-    capacity: 'Charges',
+    charges: 'Charges',
   },
   weapons: { impulse: 'Impulse', fan: 'Fan', beam: 'Beam', plasma: 'Plasma', vortex: 'Vortex' },
   modules: {

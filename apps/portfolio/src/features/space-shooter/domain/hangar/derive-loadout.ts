@@ -1,3 +1,5 @@
+import { mapValues } from 'lodash-es';
+
 import { FRONT_WEAPONS, MAX_WEAPON_LEVEL } from './front-weapons';
 import { type Loadout, MAX_SPECIAL_POWER } from './loadout';
 import type { SaveData } from './save-data';
@@ -11,12 +13,10 @@ const BASE = {
 const PER_LEVEL = { hull: 25, barrier: 12, speed: 18, magnet: 14 } as const;
 const SHIELD_SECONDS = { base: 2, perPower: 0.6 } as const;
 const MISSILE_DAMAGE = { base: 14, perPower: 5 } as const;
-const RING_SHOTS = { base: 16, perPower: 4 } as const;
+const RING_SHOTS = { base: 32, perPower: 8 } as const;
 
 export function deriveLoadout(save: SaveData): Loadout {
   const { modules, specials } = save;
-  const chargesOf = (owned: { readonly power: number; readonly capacity: number }): number =>
-    owned.power > 0 ? owned.capacity : 0;
   return {
     hull: BASE.hull + PER_LEVEL.hull * modules.hull,
     barrier: BASE.barrier + PER_LEVEL.barrier * modules.barrier,
@@ -27,11 +27,7 @@ export function deriveLoadout(save: SaveData): Loadout {
       const level = save.weapons[kind] ?? 0;
       return level > 0 ? [{ kind, level }] : [];
     }),
-    charges: {
-      shield: chargesOf(specials.shield),
-      missiles: chargesOf(specials.missiles),
-      ring: chargesOf(specials.ring),
-    },
+    charges: mapValues(specials, owned => owned.charges),
     ...specialStrength(specials.shield.power, specials.missiles.power, specials.ring.power),
   };
 }

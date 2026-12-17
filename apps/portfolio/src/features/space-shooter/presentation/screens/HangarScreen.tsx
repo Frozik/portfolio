@@ -199,7 +199,7 @@ const ModuleItem = observer(({ module }: { readonly module: ModuleKind }) => {
 
 const SpecialItem = observer(({ special }: { readonly special: SpecialKind }) => {
   const store = useSpaceShooterStore();
-  const { power, capacity } = store.save.specials[special];
+  const { power, charges } = store.save.specials[special];
   const Icon = SPECIAL_ICONS[special];
   const owned = power > 0;
   return (
@@ -212,7 +212,7 @@ const SpecialItem = observer(({ special }: { readonly special: SpecialKind }) =>
           <div className="flex items-center gap-3">
             <LevelPips level={power} max={SPECIAL_POWER_MAX} />
             <span className="font-mono text-[11px] text-white/70">
-              {spaceShooterT.shop.capacity} ×{capacity}
+              {spaceShooterT.shop.charges} ×{charges}
             </span>
           </div>
         ) : (
@@ -231,9 +231,9 @@ const SpecialItem = observer(({ special }: { readonly special: SpecialKind }) =>
         label={spaceShooterT.shop.power}
       />
       <BuyButton
-        purchase={{ kind: 'special-capacity', special }}
+        purchase={{ kind: 'special-charge', special }}
         icon={BatteryPlus}
-        label={spaceShooterT.shop.capacity}
+        label={spaceShooterT.shop.charges}
       />
     </Item>
   );

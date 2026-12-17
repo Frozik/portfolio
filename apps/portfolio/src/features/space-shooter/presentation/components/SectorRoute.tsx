@@ -6,11 +6,13 @@ import { useEventCallback } from 'usehooks-ts';
 
 import { useSpaceShooterStore } from '../../application/useSpaceShooterStore';
 import { isLevelOpen } from '../../domain/campaign/campaign';
+import { sectorMedals } from '../../domain/campaign/sector-medals';
 import type { LevelDefinition } from '../../domain/level/level-definition';
 import { sectorTitle } from '../level-title';
 import { spaceShooterT } from '../translations';
 import { HudPanel } from './HudPanel';
 import { LevelStop } from './LevelStop';
+import { MedalRow } from './MedalRow';
 
 /**
  * One sector's route of levels. The sector being played opens by itself; a finished or a locked
@@ -37,6 +39,9 @@ export const SectorRoute = observer(
           <span className="flex items-center gap-2">
             {!reached && <Lock className="size-3.5" />}
             {cleared} / {levels.length} · {spaceShooterT.cleared}
+          </span>
+          <span className="ml-auto" data-testid="sector-medals">
+            <MedalRow earned={sectorMedals(store.save.records, levels)} />
           </span>
           <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
         </button>

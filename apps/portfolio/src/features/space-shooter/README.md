@@ -15,7 +15,8 @@ sorties, eleven weapon levels, switching weapons in flight).
   the hull is drawn from; beams and rams test against that outline too. Each shot is first
   turned down by a bounding-box test, so only the few near the ship pay for the exact one.
 - **Sector map**: the levels sit on a route; a tap anywhere on a level's row — its diamond,
-  name or medals — launches it, and a locked one stays shut.
+  name or medals — launches it, and a locked one stays shut. A sector's header wears a medal once
+  every level of the sector has won it, so a folded sector shows what is still missing there.
 - **Control**: on a desktop WASD and the arrows fly the ship; the mouse never steers, so it stays
   free to click the special and weapon buttons. On a touch screen the ship flies at its top speed
   to put its tail (the bottom middle of the hull) under the finger, and stays there when the finger
@@ -26,6 +27,8 @@ sorties, eleven weapon levels, switching weapons in flight).
   The window keeps a 9:16 proportion on every screen. On a screen taller than that (most phones) the
   world is drawn on above and below the window instead of black bars — only drawn: nothing spawns,
   scores or hits there, so the game is the same on every screen; a wider screen gets backdrop at the sides.
+  The ship's shots have no lifetime: one is forgotten once it leaves the screen at the top or bottom
+  (the drawn rows, not the window) or the world at a side; a homing missile only once it also flies away.
 - **Territories**: open space (asteroid belt, nebula) and planet surfaces — mining outpost, dunes,
   lunar plain, ice moon, mossy highlands, lava field, a flagship's hull; turret bases are dressed
   for the ground they stand on (pads, ice bunkers, basalt pillars, riveted hull plates).
@@ -34,11 +37,13 @@ sorties, eleven weapon levels, switching weapons in flight).
 - **Specials** sit in a column on the left, lowest nearest the thumb: shield (F) — a few
   seconds of invulnerability; missiles (E) — a fan of homing missiles, as many as the level's
   `salvoMissiles`, that turn onto the nearest enemies; ring (Q) — round shots thrown out on every
-  side of the ship; the ring spreads and turns clockwise around the ship, sweeping the gaps
-  between its shots, and wipes out the enemy shots they pass through. Each sortie starts with the
-  bought charges plus the level's `specialCharges`, and the level's are spent first; tough enemies
-  sometimes
-  drop a charge of one of them, at the level's `specialDropChance` (0…1, 0.35 in the campaign).
+  side of the ship (32, eight more per power level); every other shot turns clockwise and the rest
+  counterclockwise, so two rings cross each other as they spread, sweeping the gaps between their shots, and wipes out the enemy shots they pass through. Each sortie starts with the
+  bought charges plus the level's `specialCharges`, and the level's are spent first. Bought
+  charges are a stock, not a refill: whatever a sortie spends of them is gone from the hangar,
+  whether the level was cleared, lost or left (a rehearsal and a cheated sortie leave the stock as
+  it was). The hangar sells them one at a time, a quarter of the special's price each, up to four
+  in the hold; the special itself comes with one. Tough enemies sometimes drop a charge of one of them, at the level's `specialDropChance` (0…1, 0.35 in the campaign).
 - **Defence**: hull and barrier share one bar — the green hull from the left, the cyan barrier
   right after it, each as long as its capacity. Hits take the barrier first. The barrier does not
   regrow by itself: cyan barrier cells dropped by enemies restore half of it. Nothing repairs the

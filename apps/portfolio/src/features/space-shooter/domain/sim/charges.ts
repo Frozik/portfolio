@@ -1,3 +1,7 @@
+import { mapValues } from 'lodash-es';
+
+import type { SpecialKind } from '../hangar/loadout';
+
 /**
  * The charges of one special in flight: what the level hands out (and pickups add to) and what
  * the pilot bought in the hangar. The level's are spent first.
@@ -21,3 +25,7 @@ export function spendCharge(pool: ChargePool): boolean {
   }
   return false;
 }
+
+export const boughtChargesLeft = (
+  charges: Readonly<Record<SpecialKind, ChargePool>>
+): Readonly<Record<SpecialKind, number>> => mapValues(charges, pool => pool.bought);

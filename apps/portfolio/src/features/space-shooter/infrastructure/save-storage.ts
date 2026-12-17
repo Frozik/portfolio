@@ -18,7 +18,13 @@ const levelId = z.templateLiteral(['S', z.enum(SECTORS), '-', z.string()]);
 const RENAMED: Readonly<Partial<Record<string, LevelId>>> = { 'S1-L6': 'S1-L4' };
 const renamed = (id: LevelId): LevelId => RENAMED[id] ?? id;
 const level = z.number().int().min(0);
-const special = z.object({ power: level, capacity: level });
+/** Charges used to be a capacity refilled every sortie; an owned special keeps that many. */
+const special = z.union([
+  z.object({ power: level, charges: level }),
+  z
+    .object({ power: level, capacity: level })
+    .transform(({ power, capacity }) => ({ power, charges: power > 0 ? capacity : 0 })),
+]);
 
 const saveSchema = z.object({
   credits: z.number().min(0),

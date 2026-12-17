@@ -8,7 +8,7 @@ import type { CheatCode } from '../domain/sim/cheat-code';
 import { createWorld } from '../domain/sim/create-world';
 import { TAIL_BELOW_CENTRE } from '../domain/sim/player-bounds';
 import { isInFlight, stepWorld } from '../domain/sim/step';
-import type { SimEvent, WeaponChoice, World } from '../domain/sim/world';
+import type { Sight, SimEvent, WeaponChoice, World } from '../domain/sim/world';
 
 const TICKS_PER_SECOND = 60;
 const TICK = 1 / TICKS_PER_SECOND;
@@ -62,6 +62,10 @@ export class Sortie {
       }
     }
     this.simulation.advance(timeSeconds);
+  }
+
+  showSight(sight: Sight): void {
+    this.world.sight = sight;
   }
 
   triggerSpecial(special: SpecialKind): void {

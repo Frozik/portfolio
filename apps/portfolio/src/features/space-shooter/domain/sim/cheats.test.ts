@@ -61,7 +61,7 @@ describe('cheat codes', () => {
   it('idkfa sets the bought charges aside: the fifty are spent, the bought ones never are', () => {
     const save = {
       ...NEW_PILOT,
-      specials: { ...NEW_PILOT.specials, missiles: { power: 1, capacity: 3 } },
+      specials: { ...NEW_PILOT.specials, missiles: { power: 1, charges: 3 } },
     };
     const world = createWorld(getLevel('S1-L1'), deriveLoadout(save));
     const before = { ...world.player.charges.missiles };

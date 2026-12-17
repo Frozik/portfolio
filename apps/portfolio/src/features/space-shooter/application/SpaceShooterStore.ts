@@ -2,6 +2,7 @@ import { isNil } from 'lodash-es';
 import { createAtom, makeAutoObservable, observableRef, runInAction } from 'mobx';
 
 import { getLevel } from '../domain/campaign/campaign';
+import { keepChargesLeft } from '../domain/hangar/charge-stock';
 import { deriveLoadout } from '../domain/hangar/derive-loadout';
 import type { FrontWeaponKind } from '../domain/hangar/front-weapons';
 import type { SpecialKind } from '../domain/hangar/loadout';
@@ -11,6 +12,7 @@ import { buy, canBuy, equip, priceOf, type Purchase } from '../domain/hangar/sho
 import type { HintId, LevelId } from '../domain/level/level-definition';
 import type { QuickMenu } from '../domain/ports/control-source';
 import type { ISaveStorage } from '../domain/ports/save-storage';
+import { boughtChargesLeft } from '../domain/sim/charges';
 import type { SimEvent, World } from '../domain/sim/world';
 import { createSaveStorage } from '../infrastructure/save-storage';
 import { type HudSnapshot, hudOf } from './hud';
@@ -237,6 +239,15 @@ export class SpaceShooterStore {
   }
 
   private endSortie(): void {
+    const world = this.sortie?.world;
+    if (!isNil(world)) {
+      this.persist(
+        keepChargesLeft(this.save, world.level, {
+          cheated: world.stats.cheated,
+          chargesLeft: boughtChargesLeft(world.player.charges),
+        })
+      );
+    }
     for (const id of this.timers) {
       window.clearTimeout(id);
     }

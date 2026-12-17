@@ -15,7 +15,7 @@ const RING = {
   speed: 320,
   radius: 4,
   damage: 6,
-  /** Radians per second the ring turns clockwise around the ship as it spreads. */
+  /** Radians per second the ring turns around the ship as it spreads. */
   spin: 2,
 } as const;
 const LAUNCH_OFFSET = 10;
@@ -26,7 +26,8 @@ function shot(
   angle: number,
   speed: number,
   damage: number,
-  radius: number
+  radius: number,
+  spin = 0
 ): PlayerShot {
   const { player } = world;
   return {
@@ -39,6 +40,7 @@ function shot(
     radius,
     damage,
     phase: 0,
+    spin,
     age: 0,
     dead: false,
   };
@@ -56,25 +58,29 @@ export function launchMissiles(world: World): void {
   }
 }
 
-/** Throws a ring of round shots out on every side of the ship. */
+/**
+ * Throws round shots out on every side of the ship, every other one turning the other way: two
+ * even rings, one clockwise and one counterclockwise, that cross each other as they spread.
+ */
 export function launchRing(world: World): void {
   const count = world.loadout.ringShots;
   for (let index = 0; index < count; index++) {
     const angle = (index / count) * Math.PI * 2;
-    world.playerShots.push(shot(world, 'ring', angle, RING.speed, RING.damage, RING.radius));
+    const spin = index % 2 === 0 ? RING.spin : -RING.spin;
+    world.playerShots.push(shot(world, 'ring', angle, RING.speed, RING.damage, RING.radius, spin));
   }
 }
 
-/** Spreads every ring shot outward from the ship while turning the ring clockwise around it. */
+/** Spreads every ring shot outward from the ship while turning it around the ship its own way. */
 export function spinRing(world: World, dt: number): void {
   const { player } = world;
-  const turn = RING.spin * dt;
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
   for (const shot of world.playerShots) {
     if (shot.kind !== 'ring' || shot.dead) {
       continue;
     }
+    const turn = shot.spin * dt;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
     const dx = shot.x - player.x;
     const dy = shot.y - player.y;
     const distance = Math.hypot(dx, dy);

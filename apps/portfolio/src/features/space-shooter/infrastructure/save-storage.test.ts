@@ -26,8 +26,28 @@ describe('save storage', () => {
     const save = createSaveStorage().read();
     expect(save.credits).toBe(750);
     expect(save.unlocked).toEqual(['S1-L1', 'S1-L2']);
-    expect(save.specials.missiles).toEqual({ power: 1, capacity: 3 });
-    expect(save.specials.ring).toEqual({ power: 2, capacity: 1 });
+    expect(save.specials.missiles).toEqual({ power: 1, charges: 3 });
+    expect(save.specials.ring).toEqual({ power: 2, charges: 1 });
+  });
+
+  it('turns an older capacity into as many bought charges, none for a special never bought', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...olderSave,
+        specials: {
+          shield: { power: 2, capacity: 2 },
+          missiles: { power: 0, capacity: 1 },
+          ring: { power: 1, charges: 0 },
+        },
+      })
+    );
+    const { specials } = createSaveStorage().read();
+    expect(specials).toEqual({
+      shield: { power: 2, charges: 2 },
+      missiles: { power: 0, charges: 0 },
+      ring: { power: 1, charges: 0 },
+    });
   });
 
   it('drops medals the game no longer awards and keeps the rest', () => {

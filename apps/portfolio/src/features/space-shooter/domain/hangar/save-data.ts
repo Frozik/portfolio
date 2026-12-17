@@ -11,7 +11,8 @@ export type MedalId = (typeof MEDALS)[number];
 interface SpecialLevels {
   /** 0 — not bought yet. */
   readonly power: number;
-  readonly capacity: number;
+  /** Bought charges not spent yet; a sortie spends the level's own first. */
+  readonly charges: number;
 }
 
 interface LevelRecord {
@@ -39,9 +40,9 @@ export const NEW_PILOT: SaveData = {
   equipped: 'impulse',
   modules: { hull: 0, engine: 0, magnet: 0, barrier: 0 },
   specials: {
-    shield: { power: 1, capacity: 1 },
-    missiles: { power: 0, capacity: 1 },
-    ring: { power: 0, capacity: 1 },
+    shield: { power: 1, charges: 1 },
+    missiles: { power: 0, charges: 0 },
+    ring: { power: 0, charges: 0 },
   },
   unlocked: ['S1-L1'],
   records: {},

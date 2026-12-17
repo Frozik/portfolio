@@ -13,7 +13,7 @@ import type { PlayerInput, World } from './world';
 const TICK = 1 / 60;
 
 function armedPilot(): World {
-  const owned = { power: 1, capacity: 2 };
+  const owned = { power: 1, charges: 2 };
   const save = { ...NEW_PILOT, specials: { shield: owned, missiles: owned, ring: owned } };
   const world = createWorld(getLevel('S1-L1'), deriveLoadout(save));
   world.player.invulnerable = 1e9;
@@ -85,25 +85,25 @@ describe('ring special', () => {
     expect(chargesLeft(world.player.charges.ring)).toBe(chargesBefore - 1);
   });
 
-  it('turns clockwise around the ship as it spreads', () => {
+  it('turns half its shots clockwise and half counterclockwise around the ship as it spreads', () => {
     const world = armedPilot();
     step(world, 'ring');
     const bearing = (shot: { x: number; y: number }): number =>
       Math.atan2(shot.x - world.player.x, world.player.y - shot.y);
     const distance = (shot: { x: number; y: number }): number =>
       Math.hypot(shot.x - world.player.x, shot.y - world.player.y);
-    const [shot] = shotsOf(world, 'ring').filter(candidate => candidate.vy < 0);
-    assert(!isNil(shot));
-    const before = { bearing: bearing(shot), distance: distance(shot) };
+    const ring = shotsOf(world, 'ring');
+    const before = ring.map(shot => ({ bearing: bearing(shot), distance: distance(shot) }));
     for (let tick = 0; tick < 6; tick++) {
       step(world);
     }
-    const turned = Math.atan2(
-      Math.sin(bearing(shot) - before.bearing),
-      Math.cos(bearing(shot) - before.bearing)
-    );
-    expect(turned).toBeGreaterThan(0);
-    expect(distance(shot)).toBeGreaterThan(before.distance);
+    const turns = ring.map((shot, index) => {
+      const delta = bearing(shot) - before[index].bearing;
+      expect(distance(shot)).toBeGreaterThan(before[index].distance);
+      return Math.sign(Math.atan2(Math.sin(delta), Math.cos(delta)));
+    });
+    expect(turns.filter(turn => turn > 0)).toHaveLength(ring.length / 2);
+    expect(turns.filter(turn => turn < 0)).toHaveLength(ring.length / 2);
   });
 
   it('wipes out the enemy shots its round shots pass through', () => {

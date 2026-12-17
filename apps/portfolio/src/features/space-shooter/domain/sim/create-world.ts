@@ -17,6 +17,7 @@ export function createWorld(level: LevelDefinition, loadout: Loadout): World {
     time: 0,
     scroll: 0,
     cameraX: x - level.view.width / 2,
+    sight: { top: 0, bottom: level.view.height },
     status: 'playing',
     nextId: 1,
     player: {

@@ -1,4 +1,5 @@
 import type { WindowPoint } from '../../application/sortie';
+import type { Sight } from '../../domain/sim/world';
 
 /**
  * Where the level's window lands on the canvas, in device pixels. The window keeps its proportion
@@ -31,6 +32,10 @@ export function fitViewport(
     top: (viewHeight - worldHeight) / 2,
     worldHeight,
   };
+}
+
+export function sightOf(viewport: Viewport): Sight {
+  return { top: viewport.top, bottom: viewport.top + viewport.worldHeight };
 }
 
 /** The window point under a canvas point, both in device pixels. */

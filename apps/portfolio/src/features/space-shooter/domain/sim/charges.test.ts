@@ -17,7 +17,7 @@ function sortie(levelShields: number, boughtShields: number): World {
   };
   const save = {
     ...NEW_PILOT,
-    specials: { ...NEW_PILOT.specials, shield: { power: 1, capacity: boughtShields } },
+    specials: { ...NEW_PILOT.specials, shield: { power: 1, charges: boughtShields } },
   };
   return createWorld(level, deriveLoadout(save));
 }
@@ -46,7 +46,7 @@ describe('special charges', () => {
     const world = sortie(1, 0);
     const save = {
       ...NEW_PILOT,
-      specials: { ...NEW_PILOT.specials, shield: { power: 0, capacity: 1 } },
+      specials: { ...NEW_PILOT.specials, shield: { power: 0, charges: 0 } },
     };
     const bare = createWorld(world.level, deriveLoadout(save));
     raiseShield(bare);

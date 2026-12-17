@@ -6,7 +6,7 @@ import { isNil } from 'lodash-es';
 import type { WindowPoint } from '../../application/sortie';
 import type { ISortieView } from '../../application/sortie-view';
 import type { LevelDefinition } from '../../domain/level/level-definition';
-import type { SimEvent, World } from '../../domain/sim/world';
+import type { Sight, SimEvent, World } from '../../domain/sim/world';
 import { InstanceWriter } from './instance-writer';
 import { Looks } from './looks';
 import { closeMaterials, loadMaterials } from './materials';
@@ -18,7 +18,7 @@ import { SpriteDrawer } from './sprite-drawer';
 import { SurfaceTextures } from './surface-textures';
 import { TerrainDrawer } from './terrain-drawer';
 import { ViewUniforms } from './view-uniforms';
-import { fitViewport, type Viewport, windowPointOf } from './viewport';
+import { fitViewport, sightOf, type Viewport, windowPointOf } from './viewport';
 
 const DEFAULT_VIEW = { width: 360, height: 640 } as const;
 
@@ -42,6 +42,7 @@ export class GpuSortieView implements ISortieView {
   private session: Session | undefined;
   private viewport: Viewport = { x: 0, y: 0, width: 1, height: 1, top: 0, worldHeight: 1 };
   private viewSize: { readonly width: number; readonly height: number } = DEFAULT_VIEW;
+  private shownRows: Sight | undefined;
   private readonly stop: VoidFunction;
 
   constructor(
@@ -61,6 +62,10 @@ export class GpuSortieView implements ISortieView {
   windowPointAt(x: number, y: number): WindowPoint {
     const ratio = window.devicePixelRatio || 1;
     return windowPointOf(this.viewport, this.viewSize.width, x * ratio, y * ratio);
+  }
+
+  sight(): Sight | undefined {
+    return this.shownRows;
   }
 
   draw(world: World, events: readonly SimEvent[], dt: number, time: number): void {
@@ -108,6 +113,7 @@ export class GpuSortieView implements ISortieView {
       canvas.height = height;
     }
     this.viewport = fitViewport(width, height, world.level.view.width, world.level.view.height);
+    this.shownRows = sightOf(this.viewport);
   }
 
   private async start(): Promise<Session> {

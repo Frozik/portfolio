@@ -1,7 +1,8 @@
 import { assertNever } from '@frozik/utils/assert/assertNever';
 
 import { type FrontWeaponKind, IMPULSE_DAMAGE, MAX_WEAPON_LEVEL } from '../hangar/front-weapons';
-import type { World } from './world';
+import { fieldSpanAt } from '../level/track';
+import type { PlayerShot, Sight, World } from './world';
 
 interface Volley {
   readonly interval: number;
@@ -13,8 +14,6 @@ interface Volley {
 
 const DEGREE = Math.PI / 180;
 const MUZZLE_Y = 24;
-
-const SHOT_LIFETIME = 3;
 
 function barrels(level: number): number {
   if (level >= 8) {
@@ -133,6 +132,7 @@ export function stepPlayerWeapons(world: World, dt: number): void {
       y: player.y - MUZZLE_Y,
       x0: player.x + shot.dx,
       phase: kind === 'vortex' ? shot.angle + index : 0,
+      spin: 0,
       vx: Math.sin(angle) * volley.speed,
       vy: -Math.cos(angle) * volley.speed,
       damage: volley.damage,
@@ -147,7 +147,27 @@ export function stepPlayerWeapons(world: World, dt: number): void {
 const VORTEX_SWING = 12;
 const VORTEX_FREQUENCY = 14;
 
+interface ShotArea extends Sight {
+  readonly left: number;
+  readonly right: number;
+}
+
+/** Homing shots may swing out of sight and come back, so they go only once they are heading away. */
+function hasLeft(shot: PlayerShot, area: ShotArea): boolean {
+  const isHoming = shot.kind === 'missile';
+  const isGoneOut = (isOut: boolean, isHeadingOut: boolean): boolean =>
+    isOut && (!isHoming || isHeadingOut);
+  return (
+    isGoneOut(shot.y + shot.radius < area.top, shot.vy < 0) ||
+    isGoneOut(shot.y - shot.radius > area.bottom, shot.vy > 0) ||
+    isGoneOut(shot.x + shot.radius < area.left, shot.vx < 0) ||
+    isGoneOut(shot.x - shot.radius > area.right, shot.vx > 0)
+  );
+}
+
 export function movePlayerShots(world: World, dt: number): void {
+  const [left, right] = fieldSpanAt(world.level.field, world.scroll);
+  const area = { ...world.sight, left, right };
   for (const shot of world.playerShots) {
     shot.age += dt;
     shot.y += shot.vy * dt;
@@ -155,7 +175,7 @@ export function movePlayerShots(world: World, dt: number): void {
       shot.kind === 'vortex'
         ? shot.x0 + Math.sin(shot.age * VORTEX_FREQUENCY + shot.phase) * VORTEX_SWING
         : shot.x + shot.vx * dt;
-    if (shot.y < -20 || shot.y > world.level.view.height + 20 || shot.age > SHOT_LIFETIME) {
+    if (hasLeft(shot, area)) {
       shot.dead = true;
     }
   }

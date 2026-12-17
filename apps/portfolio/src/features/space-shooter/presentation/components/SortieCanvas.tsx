@@ -44,6 +44,10 @@ export const SortieCanvas = ({
       const aim = isNil(snapshot.touch)
         ? undefined
         : view.windowPointAt(snapshot.touch.x, snapshot.touch.y);
+      const sight = view.sight();
+      if (!isNil(sight)) {
+        sortie.showSight(sight);
+      }
       sortie.advance(time, snapshot, aim);
       view.draw(sortie.world, sortie.drainEvents(), store.paused ? 0 : dt, time);
       frameId = requestAnimationFrame(frame);

@@ -153,6 +153,8 @@ export interface PlayerShot extends Body {
   readonly damage: number;
   readonly x0: number;
   readonly phase: number;
+  /** Radians per second a ring shot turns around the ship, clockwise positive; other shots fly straight. */
+  readonly spin: number;
   age: number;
   dead: boolean;
 }
@@ -285,6 +287,12 @@ export interface PlayerInput {
 
 export type WeaponChoice = FrontWeaponKind | 'next' | { readonly slot: number };
 
+/** The world rows the screen shows: a screen taller than the window shows the world above and below it. */
+export interface Sight {
+  readonly top: number;
+  readonly bottom: number;
+}
+
 /** `departing`: the level is done and the ship is flying out of the window. */
 type WorldStatus = 'playing' | 'departing' | 'cleared' | 'failed';
 
@@ -296,6 +304,7 @@ export interface World {
   time: number;
   scroll: number;
   cameraX: number;
+  sight: Sight;
   status: WorldStatus;
   nextId: number;
   readonly player: PlayerState;

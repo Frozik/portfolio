@@ -130,7 +130,7 @@ export const spaceShooterTranslationsRu: TranslationOf<typeof spaceShooterTransl
     level: 'Уровень',
     max: 'Максимум',
     power: 'Мощность',
-    capacity: 'Заряды',
+    charges: 'Заряды',
   },
   weapons: { impulse: 'Импульс', fan: 'Веер', beam: 'Луч', plasma: 'Плазма', vortex: 'Вихрь' },
   modules: {

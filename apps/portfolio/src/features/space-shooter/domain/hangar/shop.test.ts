@@ -50,6 +50,23 @@ describe('hangar shop', () => {
     ).toBe(1);
   });
 
+  it('sells charges one at a time at the same price, up to what the hold takes', () => {
+    const charge = { kind: 'special-charge', special: 'shield' } as const;
+    const price = priceOf(rich, charge);
+    let save = buy(rich, charge);
+    expect(save.specials.shield.charges).toBe(NEW_PILOT.specials.shield.charges + 1);
+    expect(priceOf(save, charge)).toBe(price);
+    while (canBuy(save, charge)) {
+      save = buy(save, charge);
+    }
+    expect(priceOf(save, charge)).toBeUndefined();
+    expect(deriveLoadout(save).charges.shield).toBe(save.specials.shield.charges);
+  });
+
+  it('sells no charges for a special the pilot does not own', () => {
+    expect(priceOf(rich, { kind: 'special-charge', special: 'ring' })).toBeUndefined();
+  });
+
   it('turns modules into ship stats', () => {
     const tougher = buy(rich, { kind: 'module', module: 'hull' });
     expect(deriveLoadout(tougher).hull).toBeGreaterThan(deriveLoadout(rich).hull);

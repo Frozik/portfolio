@@ -12,7 +12,7 @@ export type Purchase =
   | { readonly kind: 'module'; readonly module: ModuleKind }
   | { readonly kind: 'special'; readonly special: SpecialKind }
   | { readonly kind: 'special-power'; readonly special: SpecialKind }
-  | { readonly kind: 'special-capacity'; readonly special: SpecialKind };
+  | { readonly kind: 'special-charge'; readonly special: SpecialKind };
 
 const WEAPON_PRICE: Readonly<Record<FrontWeaponKind, number>> = {
   impulse: 0,
@@ -36,7 +36,8 @@ const upgradeBase = (weapon: FrontWeaponKind): number =>
   Math.max(WEAPON_PRICE[weapon], WEAPON_LEVEL.starter) * WEAPON_LEVEL.share;
 const MODULE_LEVEL = { base: 60, growth: 1.45, max: 8 } as const;
 const SPECIAL_POWER = { share: 0.4, growth: 1.6, max: MAX_SPECIAL_POWER } as const;
-const SPECIAL_CAPACITY = { base: 300, growth: 1.8, max: 4 } as const;
+/** A charge is spent in one sortie, so it costs a share of the special itself; the hold takes a few. */
+const SPECIAL_CHARGE = { share: 0.25, max: 4 } as const;
 
 const geometric = (base: number, growth: number, step: number): number =>
   Math.round(base * growth ** step);
@@ -73,12 +74,11 @@ export function priceOf(save: SaveData, purchase: Purchase): number | undefined 
         power - 1
       );
     }
-    case 'special-capacity': {
-      const { power, capacity } = save.specials[purchase.special];
-      if (power === 0 || capacity >= SPECIAL_CAPACITY.max) {
-        return undefined;
-      }
-      return geometric(SPECIAL_CAPACITY.base, SPECIAL_CAPACITY.growth, capacity - 1);
+    case 'special-charge': {
+      const { power, charges } = save.specials[purchase.special];
+      return power === 0 || charges >= SPECIAL_CHARGE.max
+        ? undefined
+        : Math.round(SPECIAL_PRICE[purchase.special] * SPECIAL_CHARGE.share);
     }
     default:
       return assertNever(purchase);
@@ -88,6 +88,16 @@ export function priceOf(save: SaveData, purchase: Purchase): number | undefined 
 export function canBuy(save: SaveData, purchase: Purchase): boolean {
   const price = priceOf(save, purchase);
   return !isNil(price) && price <= save.credits;
+}
+
+type OwnedSpecial = SaveData['specials'][SpecialKind];
+
+function withSpecial(
+  save: SaveData,
+  special: SpecialKind,
+  change: (owned: OwnedSpecial) => OwnedSpecial
+): SaveData {
+  return { ...save, specials: { ...save.specials, [special]: change(save.specials[special]) } };
 }
 
 function granted(save: SaveData, purchase: Purchase): SaveData {
@@ -109,15 +119,17 @@ function granted(save: SaveData, purchase: Purchase): SaveData {
         modules: { ...save.modules, [purchase.module]: save.modules[purchase.module] + 1 },
       };
     case 'special':
+      return withSpecial(save, purchase.special, ({ charges }) => ({
+        power: 1,
+        charges: charges + 1,
+      }));
     case 'special-power':
-    case 'special-capacity': {
-      const current = save.specials[purchase.special];
-      const next =
-        purchase.kind === 'special-capacity'
-          ? { ...current, capacity: current.capacity + 1 }
-          : { ...current, power: current.power + 1 };
-      return { ...save, specials: { ...save.specials, [purchase.special]: next } };
-    }
+      return withSpecial(save, purchase.special, owned => ({ ...owned, power: owned.power + 1 }));
+    case 'special-charge':
+      return withSpecial(save, purchase.special, owned => ({
+        ...owned,
+        charges: owned.charges + 1,
+      }));
     default:
       return assertNever(purchase);
   }
